@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>H.K Hind Public School</title>
+<meta name="description" content="H.K Hind Public School. Attendance, fees, exams, the class diary and notices, on the phone.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2301204F'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='44' font-weight='bold' fill='%23F1A504' text-anchor='middle'%3EHK%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --navy:#01204F; --navy-2:#0A2C63; --navy-soft:#EDF1F8;
+    --gold:#F1A504; --gold-2:#FFC23D; --gold-soft:#FDF3DC;
+    --ink:#16202B; --muted:#6B7480; --line:#E7E4DC; --paper:#fff; --bg:#FBFAF7;
+    --r:18px;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+    --serif:Georgia,"Times New Roman","Noto Serif",serif;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--sans);
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3,p{margin:0}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  [hidden]{display:none!important}
+
+  .site-hdr{
+    position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+    padding:10px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{width:36px;height:36px;flex:0 0 auto}
+  .brand .mark svg{width:100%;height:100%;display:block}
+  .brand-t{min-width:0}
+  .brand-t b{display:block;font-family:var(--serif);font-size:15.5px;color:var(--navy);
+    letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-t em{display:block;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .nav{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .nav a{font-size:13.5px;color:var(--ink);padding:8px 10px;border-radius:10px}
+  .nav a:hover{background:var(--navy-soft)}
+  .nav .btn-sign{background:var(--navy);color:#fff;font-weight:600;padding:9px 14px;white-space:nowrap}
+  .nav .btn-sign:hover{background:var(--navy-2)}
+  .nav .link-only{display:none}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9A7A21}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+    padding:0 22px;border-radius:13px;font-weight:650;font-size:15.5px;
+    transition:transform .15s ease,background .18s ease,box-shadow .18s ease}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--navy);color:#fff;box-shadow:0 10px 24px -14px rgba(1,32,79,.8)}
+  .btn-primary:hover{background:var(--navy-2)}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid #D9DEE8}
+  .btn-ghost:hover{border-color:var(--navy);background:#F7F9FC}
+  .btn svg{width:17px;height:17px}
+
+  .hero{padding:26px 0 8px;display:grid;gap:22px}
+  .hero-copy>*{opacity:0;transform:translateY(14px);animation:rise .62s cubic-bezier(.2,.8,.25,1) both}
+  .hero-copy>*:nth-child(1){animation-delay:.05s}
+  .hero-copy>*:nth-child(2){animation-delay:.12s}
+  .hero-copy>*:nth-child(3){animation-delay:.2s}
+  .hero-copy>*:nth-child(4){animation-delay:.28s}
+  .hero-copy>*:nth-child(5){animation-delay:.36s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .hero h1{font-family:var(--serif);font-weight:700;color:var(--navy);
+    font-size:clamp(31px,8.4vw,56px);line-height:1.06;letter-spacing:-.025em;margin-top:12px}
+  .hero h1 .accent{position:relative;white-space:nowrap;color:var(--navy)}
+  .hero h1 .accent::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.06em;height:.3em;
+    background:var(--gold-soft);z-index:-1;border-radius:3px}
+  .hero p{margin-top:14px;font-size:16px;line-height:1.65;color:#48525E;max-width:33em}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .hero-cta .btn{flex:1 1 100%}
+  .hero-note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+  .hero-note svg{width:15px;height:15px;flex:0 0 auto;color:var(--gold)}
+
+  .hero-art{position:relative;display:grid;place-items:center;padding:8px 0 0;
+    opacity:0;transform:scale(.97);animation:popIn .8s cubic-bezier(.2,.8,.25,1) .1s both}
+  @keyframes popIn{to{opacity:1;transform:none}}
+  .art-card{position:relative;width:100%;max-width:420px;background:#fff;border:1px solid var(--line);
+    border-radius:26px;padding:22px 22px 16px;box-shadow:0 22px 60px -34px rgba(1,32,79,.45);
+    overflow:hidden}
+  .art-card::before{content:"";position:absolute;top:-40%;left:50%;width:130%;height:90%;
+    transform:translateX(-50%);border-radius:50%;
+    background:radial-gradient(circle,rgba(241,165,4,.14),rgba(241,165,4,0) 65%)}
+  .hero-emblem{width:100%;height:auto;display:block;position:relative}
+  .art-foot{position:relative;text-align:center;margin-top:6px;font-size:10.5px;font-weight:700;
+    letter-spacing:.2em;text-transform:uppercase;color:#9A7A21}
+
+  section{padding:34px 0 0}
+  .sec-h{font-family:var(--serif);font-size:clamp(22px,5.4vw,30px);color:var(--navy);
+    letter-spacing:-.02em;font-weight:700}
+  .sec-p{margin-top:8px;color:var(--muted);font-size:14.5px;max-width:40em}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.25,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  .areas{display:grid;gap:12px;margin-top:18px}
+  .area{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;
+    background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;
+    box-shadow:0 1px 2px rgba(22,32,43,.04);transition:transform .16s ease,box-shadow .2s ease,border-color .2s ease}
+  .area:hover{transform:translateY(-2px);border-color:#CFD8E6;box-shadow:0 16px 34px -22px rgba(1,32,79,.5)}
+  .area-ic{flex:0 0 auto;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}
+  .area-ic svg{width:22px;height:22px}
+  .area-b{min-width:0}
+  .area-t{font-family:var(--serif);font-size:18px;color:var(--navy);font-weight:700;letter-spacing:-.01em;
+    display:flex;align-items:center;gap:8px}
+  .area-s{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.55;display:block}
+  .area-go{margin-left:auto;align-self:center;flex:0 0 auto;color:#B9C2CE}
+  .area-go svg{width:18px;height:18px;display:block}
+
+  .inside{display:grid;gap:10px;margin-top:18px}
+  .feat{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:13px 14px}
+  .feat-ic{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--navy-soft);
+    color:var(--navy);display:grid;place-items:center}
+  .feat-ic svg{width:18px;height:18px}
+  .feat-t{font-weight:650;font-size:14.5px;color:var(--ink);display:block}
+  .feat-s{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5;display:block}
+
+  .how{margin-top:34px;background:var(--navy);color:#fff;border-radius:22px;padding:24px 20px;
+    display:grid;gap:16px;position:relative;overflow:hidden}
+  .how::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(241,165,4,.22),rgba(241,165,4,0) 70%)}
+  .how h2{font-family:var(--serif);font-size:clamp(20px,5vw,26px);letter-spacing:-.02em}
+  .how ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;position:relative}
+  .how li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.55;color:#DDE4EE}
+  .how .n{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:rgba(241,165,4,.18);
+    color:var(--gold-2);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .how b{color:#fff;font-weight:650}
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0 34px;text-align:center}
+  .foot-tag{font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#9A7A21}
+  .foot-n{font-family:var(--serif);color:var(--navy);font-size:15px;margin-top:8px}
+  .foot-s{font-size:12px;color:var(--muted);margin-top:4px}
+
+  .scrim{position:fixed;inset:0;z-index:60;background:rgba(1,20,45,.45);opacity:0;pointer-events:none;
+    transition:opacity .2s ease}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;
+    border-radius:20px 20px 0 0;padding:8px 18px 22px;transform:translateY(102%);
+    transition:transform .26s cubic-bezier(.2,.8,.25,1);box-shadow:0 -12px 40px rgba(1,20,45,.25)}
+  .sheet.on{transform:none}
+  .sheet .grab{width:40px;height:4px;border-radius:99px;background:#E3E0D8;margin:6px auto 14px}
+  .sheet h3{font-family:var(--serif);color:var(--navy);font-size:19px;letter-spacing:-.01em}
+  .sheet p{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+  .sheet .btn{margin-top:16px;width:100%}
+
+  @media (max-width:360px){
+    .site-hdr{padding:9px 12px;gap:8px}
+    .brand{gap:8px}
+    .brand .mark{width:32px;height:32px}
+    .brand-t b{font-size:13.5px;letter-spacing:-.015em;white-space:normal;line-height:1.18}
+    .brand-t em{display:none}
+    .nav .btn-sign{padding:9px 12px;font-size:13px}
+  }
+  @media (min-width:361px) and (max-width:430px){
+    .brand-t b{font-size:14.5px}
+    .brand-t em{font-size:8.5px;letter-spacing:.14em}
+    .nav .btn-sign{padding:9px 13px;font-size:13.5px}
+  }
+  @media (min-width:760px){
+    .wrap{padding:0 24px}
+    .hero{grid-template-columns:1.08fr .92fr;align-items:center;gap:34px;padding:44px 0 10px}
+    .hero p{font-size:16.5px}
+    .hero-cta .btn{flex:0 0 auto}
+    .areas{grid-template-columns:repeat(3,1fr)}
+    .area{flex-direction:column;align-items:flex-start;padding:20px;min-height:196px}
+    .area-go{display:none}
+    .inside{grid-template-columns:1fr 1fr}
+    .how{grid-template-columns:1fr 1.1fr;align-items:center;padding:30px 32px;gap:26px}
+    .how ol{grid-template-columns:1fr 1fr}
+    .nav .link-only{display:inline-flex}
+    .sheet{left:50%;right:auto;transform:translate(-50%,102%);width:460px;border-radius:20px;bottom:26px}
+    .sheet.on{transform:translate(-50%,0)}
+    section{padding-top:52px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;transition-duration:.001s!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-hdr">
+  <a class="brand" href="home.html" aria-label="H.K Hind Public School, home">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <path d="M9 38 A23 23 0 0 1 55 38" fill="none" stroke="#F1A504" stroke-width="7" stroke-linecap="round"/>
+        <path d="M32 54 C23 45 13 43 6 48" fill="none" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M32 54 C41 45 51 43 58 48" fill="none" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M32 46 C25 39 16 38 10 42" fill="none" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M32 46 C39 39 48 38 54 42" fill="none" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="brand-t">
+      <b>H.K Hind Public School</b>
+      <em>Learn &middot; Grow &middot; Excel</em>
+    </span>
+  </a>
+  <nav class="nav">
+    <a class="link-only" href="#areas">Areas</a>
+    <a class="link-only" href="#inside">What is inside</a>
+    <a class="btn-sign" href="login.html">Sign in</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="hero" style="padding-top:24px">
+      <div class="hero-copy">
+        <div class="eyebrow">Session 2027-28</div>
+        <h1>Every school day, <span class="accent">in one place</span>.</h1>
+        <p>Attendance, fees, exams, the class diary and notices, on the phone in your hand. The office, the teachers and the drivers each get their own way in, and see only their own screens.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" data-area="office">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg>
+            Open the office
+          </button>
+          <button class="btn btn-ghost" data-area="teacher">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0"/></svg>
+            I am a teacher
+          </button>
+        </div>
+        <div class="hero-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+          Sign in with the ID the school office gave you.
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="art-card">
+          <svg class="hero-emblem" viewBox="0 0 1060 830" role="img" aria-label="H.K Hind Public School emblem">
+      <path fill="#F1A504" d="M 506.3 45 L 593.8 48.7 L 676.3 70.5 L 750.6 108.3 L 809 155.7 L 846.9 199.6 L 861.5 221.6 L 893.2 287.4 L 910.2 360.4 L 912.7 399.1 L 910.2 433.4 L 905.4 376 L 889.5 316.3 L 862.8 259.3 L 818.9 199.5 L 789.7 170.3 L 759.1 145.8 L 691 106.9 L 621.6 83.8 L 554.9 74.1 L 488.1 76.5 L 417.6 91.1 L 373.8 106.9 L 338.6 123.9 L 280.1 162.9 L 227.6 214.2 L 189.9 270.2 L 163.1 334.7 L 153.4 374.8 L 150.9 404.4 L 154.6 340.9 L 170.4 282.4 L 209.4 208.3 L 247.9 161.4 L 305.7 113.1 L 365.4 80.2 L 422.4 59.6 L 465 49.9 L 506.2 45 Z"/>
+      <path fill="#F1A504" d="M 195.1 656.6 L 276.5 659 L 311.6 665.1 L 361.4 679.6 L 405.3 699.1 L 440.6 719.8 L 466.2 738.1 L 489.7 760.4 L 437.9 733 L 380.8 712.3 L 343.1 702.6 L 280 692.9 L 163.6 688 L 89.7 692.9 L 14.4 704.9 L 34.8 694.2 L 103.9 671.1 L 194.9 656.6 Z"/>
+      <path fill="#F1A504" d="M 800.6 657.8 L 856.4 657.8 L 923.2 666.3 L 992.4 685.7 L 1039.5 706.2 L 963 694.1 L 895.2 689.3 L 769.1 694.1 L 713.2 702.6 L 668.3 713.5 L 606.4 736.6 L 559.1 761.5 L 582.9 739.3 L 610.9 719.8 L 668.1 689.4 L 725.3 669.9 L 800.4 657.8 Z"/>
+      <path fill="#01204F" d="M 238.7 606.9 L 283.6 606.9 L 332.3 613 L 331.6 615.3 L 349.2 616.6 L 376.4 627.4 L 380.8 626.3 L 386 631 L 406.5 637.4 L 415 644.3 L 421.1 644.6 L 450.4 664.2 L 478.7 690.1 L 501.9 721.9 L 512.9 742.6 L 514.1 751.1 L 486.6 727.1 L 421.1 684.6 L 377.5 667.3 L 376 663.9 L 349.9 657.8 L 351 655.6 L 346.2 656.6 L 347.8 654.8 L 343.3 653 L 332.9 652.9 L 334.5 651.2 L 329.8 649.3 L 317.1 649.2 L 314.1 645.7 L 291.7 644.4 L 295.9 643 L 285.7 643.2 L 289.9 641.8 L 281.2 639.6 L 272.6 642 L 246.1 637.2 L 230 638.4 L 241.4 638.4 L 241.2 636 L 167.2 637.2 L 125.9 642.9 L 128.8 644.4 L 117.4 643.3 L 103.5 649.2 L 85.9 650.5 L 86.5 652.9 L 75 652.9 L 68.4 657.7 L 53.2 660.1 L 88 640.9 L 98.6 639.5 L 133 625.1 L 138.5 626.3 L 167.1 616.6 L 183.3 616.6 L 182.7 614.2 L 188.1 615.4 L 187.6 613 L 193.7 611.8 L 227.9 610.5 L 225.1 608.1 L 236.4 609.3 L 238.5 606.9 Z"/>
+      <path fill="#01204F" d="M 754.6 609.3 L 824.9 610.5 L 884.5 620.2 L 883.8 622.6 L 889.4 621.4 L 887.5 623.8 L 902.7 625.1 L 906.8 628.6 L 911.1 627.5 L 909.3 629.9 L 924.5 631.2 L 926.2 634.7 L 951.3 640.9 L 995.9 662.3 L 990.5 663.8 L 965 656.5 L 962.1 653 L 931.2 649.3 L 908.7 642 L 893.8 640.8 L 893.2 643 L 897.8 643.2 L 892.6 643.2 L 866.1 638.4 L 798.1 638.4 L 737.4 645.7 L 733.9 647.7 L 735.6 649.3 L 724.1 649.3 L 718.5 650.9 L 719.8 652.9 L 681.6 661.5 L 682.3 663.8 L 678 662.7 L 670.4 668.6 L 629.2 683.4 L 629.4 686.6 L 605 697.9 L 579.9 716.8 L 578 715.1 L 536.6 752.9 L 533.9 751.2 L 544.7 725.5 L 564.4 697.2 L 591.4 670.3 L 618.2 650.8 L 650.3 634.8 L 653.6 635.8 L 657.2 631.2 L 685.2 621.5 L 718.5 616.6 L 724.1 613 L 761 610.6 L 754.4 609.3 Z"/>
+      <path fill="#01204F" d="M 231.4 711.1 L 313.9 712.3 L 391.7 728.1 L 393.2 731.5 L 412.2 735.3 L 411.4 737.6 L 424.6 740.2 L 425.9 743.6 L 433 743.9 L 442.5 748.6 L 441.5 750.8 L 459.5 757.1 L 489 775.5 L 513.9 796.9 L 511.9 799.3 L 463.2 777.7 L 428.6 770.4 L 430.5 768 L 398.3 763.1 L 400 760.7 L 385 760.7 L 353.3 752.5 L 330.5 752.2 L 335.1 752 L 334.5 749.8 L 305.3 749.8 L 304.2 747.4 L 227.8 745 L 149.1 748.6 L 148.4 750.8 L 153.1 751 L 112.6 753.5 L 54.4 764.3 L 63.8 757.2 L 78.4 753.2 L 79.6 749.9 L 91.7 747.2 L 92.9 743.9 L 118 737.6 L 117.3 735.3 L 139.1 728.1 L 178 718.3 L 231.3 711.1 Z"/>
+      <path fill="#01204F" d="M 788.5 711.1 L 839.7 713.5 L 839 715.8 L 866.2 717.1 L 884.5 720.7 L 882.9 722.5 L 887.6 724.4 L 895.2 723.2 L 914.7 728 L 917.7 731.6 L 930.6 732.9 L 970.7 747.5 L 974.3 752 L 981.6 752.3 L 1010.5 767.7 L 1004 769.2 L 999.5 765.6 L 977.1 764.3 L 978.4 762.3 L 972.8 760.7 L 936 758.3 L 937.6 755.9 L 893.6 753.4 L 895.2 751 L 758.2 749.8 L 757.9 752.2 L 765.8 752.2 L 742.4 751 L 742.1 753.4 L 750.1 753.4 L 732.8 752.2 L 683 759.1 L 685.9 760.7 L 668.4 760.7 L 657.9 765.5 L 623.5 770.4 L 624.1 772.8 L 617.4 771.7 L 601.2 778.8 L 583.5 781.3 L 585.4 783.7 L 581.8 784.9 L 569 786.2 L 569.6 788.6 L 563 790.7 L 558.1 789.8 L 544.3 798.2 L 538.5 796.7 L 584.4 763.3 L 651.3 732.9 L 689 722 L 694.5 723.1 L 693.8 720.7 L 698.7 719.5 L 720.9 718.3 L 718 715.9 L 725.3 714.7 L 787.4 713.5 L 788.3 711.1 Z"/>
+      <path d="M 200.6 512.5 C 267.2 312 751.6 312 819.4 502.8" fill="none" stroke="#01204F" stroke-width="37" stroke-linecap="round"/>
+      <path d="M 507 541.5 C 528.8 488.2 693.5 483.4 720.1 539.1" fill="none" stroke="#01204F" stroke-width="27" stroke-linecap="round"/>
+      <circle cx="485.2" cy="260.6" r="110.8" fill="#fff" stroke="#01204F" stroke-width="37"/>
+      <circle cx="606.3" cy="432.5" r="71.4" fill="#fff" stroke="#01204F" stroke-width="27"/>
+    </svg>
+          <div class="art-foot">Learn &middot; Grow &middot; Excel</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="areas">
+      <div class="reveal">
+        <h2 class="sec-h">Three ways in</h2>
+        <p class="sec-p">Pick the door that belongs to you. The office opens everything, a teacher opens their own class work, a driver opens their own register.</p>
+      </div>
+      <div class="areas">
+        <button class="area reveal" data-area="office">
+          <span class="area-ic" style="background:#EDF1F8;color:#01204F">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9 9v11M15 9v11"/></svg>
+          </span>
+          <span class="area-b">
+            <span class="area-t">Office</span>
+            <span class="area-s">Students, staff, attendance, fees, exams, salary, stock and notices, all from one dashboard.</span>
+          </span>
+          <span class="area-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+
+        <button class="area reveal" data-area="teacher">
+          <span class="area-ic" style="background:#FDF3DC;color:#8A6410">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0"/></svg>
+          </span>
+          <span class="area-b">
+            <span class="area-t">Teacher</span>
+            <span class="area-s">Mark yourself present, follow your syllabus, write the class diary and see your salary.</span>
+          </span>
+          <span class="area-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+
+        <button class="area reveal" data-area="driver">
+          <span class="area-ic" style="background:#EAF4EF;color:#1C6B4B">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M3 11h18"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></svg>
+          </span>
+          <span class="area-b">
+            <span class="area-t">Driver</span>
+            <span class="area-s">Your attendance, your bus and your route, in two taps before the first stop.</span>
+          </span>
+          <span class="area-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="inside">
+      <div class="reveal">
+        <h2 class="sec-h">What is inside</h2>
+        <p class="sec-p">The parts of the school day that used to live in registers, paper slips and phone calls.</p>
+      </div>
+      <div class="inside">
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M3.5 9.5h17"/><path d="M8.6 14.4l2.2 2.2 4.4-4.4"/></svg></span>
+          <span><span class="feat-t">Attendance in a tap</span><span class="feat-s">Class registers, staff and drivers, with a monthly view of who was present.</span></span>
+        </div>
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h10M7 9h10M7 4.5c5.2 0 7.4 2 7.4 5s-2.2 5-7.4 5l8.2 6"/></svg></span>
+          <span><span class="feat-t">Fees and receipts</span><span class="feat-s">What each family has paid, what is due, and a receipt they can keep.</span></span>
+        </div>
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h7M9 16.5h5"/></svg></span>
+          <span><span class="feat-t">Exams and report cards</span><span class="feat-s">FA1 to Yearly, marks by subject, totals, rank and a printed report card.</span></span>
+        </div>
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v14.5H6.2A2.2 2.2 0 0 0 4 19.7z"/><path d="M4 17.7A2.2 2.2 0 0 1 6.2 15.5H20"/><path d="M8.5 7.5h7"/></svg></span>
+          <span><span class="feat-t">The class diary</span><span class="feat-s">Class work and homework for each class, written from the teacher's phone.</span></span>
+        </div>
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5.5-2 6.5-2 6.5h16s-2-1-2-6.5"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/></svg></span>
+          <span><span class="feat-t">Notices</span><span class="feat-s">One board for the whole school, so nothing waits for a paper slip.</span></span>
+        </div>
+        <div class="feat reveal">
+          <span class="feat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5v11M15 9.5v11"/></svg></span>
+          <span><span class="feat-t">Time table and calendar</span><span class="feat-s">The week for each class, and the year from April to March with holidays marked.</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="how reveal">
+      <div>
+        <h2>How signing in works</h2>
+        <p style="margin-top:8px;color:#C9D3E2;font-size:14px">No email needed. The school office makes one login for each person and hands them the ID and the PIN.</p>
+      </div>
+      <ol>
+        <li><span class="n">1</span><span><b>Open your area</b> from the buttons above.</span></li>
+        <li><span class="n">2</span><span><b>Type your ID</b>, or pick your name from the staff list.</span></li>
+        <li><span class="n">3</span><span><b>Enter your PIN</b> and you are on your own screens.</span></li>
+      </ol>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-tag">Learn &middot; Grow &middot; Excel</div>
+    <div class="foot-n">H.K Hind Public School</div>
+    <div class="foot-s">Session 2027-28</div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="grab"></div>
+  <h3 id="sheet-t">The office area is next</h3>
+  <p id="sheet-p">This page is being built page by page. The sign-in and the screens behind it open here as soon as they are ready.</p>
+  <button class="btn btn-primary" id="sheet-close">Got it</button>
+</div>
+
+<script>
+(function () {
+  var copy = {
+    office: ['The office area is next', 'The office screens (students, attendance, fees, exams) are the next pages to be built. They open from here as soon as they are ready.'],
+    teacher: ['The teacher area is next', 'The teacher screens (my attendance, syllabus, diary, salary) are being built after the office pages. They open from here as soon as they are ready.'],
+    driver: ['The driver area is next', 'The driver screens (my attendance, my vehicle) come after the teacher pages. They open from here as soon as they are ready.']
+  };
+  var scrim = document.getElementById('scrim');
+  var sheet = document.getElementById('sheet');
+  var t = document.getElementById('sheet-t');
+  var p = document.getElementById('sheet-p');
+
+  function open(key) {
+    var c = copy[key] || copy.office;
+    t.textContent = c[0]; p.textContent = c[1];
+    scrim.hidden = false; sheet.hidden = false;
+    requestAnimationFrame(function () { scrim.classList.add('on'); sheet.classList.add('on'); });
+  }
+  function close() {
+    scrim.classList.remove('on'); sheet.classList.remove('on');
+    setTimeout(function () { scrim.hidden = true; sheet.hidden = true; }, 240);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-area]'), function (el) {
+    el.addEventListener('click', function () { open(el.getAttribute('data-area')); });
+  });
+  scrim.addEventListener('click', close);
+  document.getElementById('sheet-close').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    Array.prototype.forEach.call(items, function (el, i) {
+      el.style.transitionDelay = Math.min(i * 45, 220) + 'ms';
+      io.observe(el);
+    });
+  } else {
+    Array.prototype.forEach.call(items, function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
