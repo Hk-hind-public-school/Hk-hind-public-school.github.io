@@ -557,6 +557,15 @@ h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;heigh
 .cvcover.gone{transform:rotateY(-107deg);opacity:0;pointer-events:none}
 /* while the cover is on, nothing underneath takes a tap */
 body.covered .shell{pointer-events:none}
+
+/* ---------- going in through the door ---------- */
+.portal{position:fixed;z-index:70;pointer-events:none;opacity:0;
+  background:radial-gradient(120% 92% at 22% 26%, #1D4E92 0%, #0A2E67 45%, #041B41 100%);
+  box-shadow:0 0 0 2px rgba(241,165,4,.85), inset 0 0 70px rgba(0,0,0,.55);
+  transform-origin:50% 50%;will-change:transform;
+  transition:transform .78s cubic-bezier(.55,.02,.18,1), border-radius .78s ease, opacity .42s ease}
+.portal.go{opacity:1}
+body.through .shell{transform-origin:50% 45%;transform:scale(1.035)}
 .cvcover::before{content:"";position:absolute;inset:13px;border:2px solid rgba(241,165,4,.88);border-radius:2px;pointer-events:none;z-index:4}
 .cvcover::after{content:"";position:absolute;inset:20px;border:1px solid rgba(241,165,4,.46);border-radius:1px;pointer-events:none;z-index:4}
 .cvlabel{font-family:'HKHand','Segoe Script','Bradley Hand','Snell Roundhand','Chalkboard SE',cursive;position:relative;width:100%;height:100%;background:none;border-radius:0;padding:0;
@@ -784,7 +793,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
   <div class="doors-wrap">
     <div class="doors">
 
-      <a class="door" href="adminlogin.html" data-door="admin">
+      <a class="door" href="admin.html" data-door="admin">
         <span class="stage">
           <span class="doorway">
             <span class="gap" aria-hidden="true"></span>
@@ -1011,20 +1020,42 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       if (!busy && !inside) setOn(false);
     });
 
-    var TURN_MS = 820;
+    /* the leaf swings wide, then the page goes in through the open doorway */
+    var PORTAL_MS = 780;
+    function openPortal(el, done){
+      var d = el.querySelector('.doorway') || el;
+      var r = d.getBoundingClientRect();
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var p = document.createElement('div');
+      p.className = 'portal';
+      p.setAttribute('aria-hidden','true');
+      p.style.left = r.left + 'px';
+      p.style.top = r.top + 'px';
+      p.style.width = r.width + 'px';
+      p.style.height = r.height + 'px';
+      p.style.borderRadius = '48% 48% 11px 11px / 25% 25% 11px 11px';
+      document.body.appendChild(p);
+      document.body.classList.add('through');
+      var s = Math.max(vw / r.width, vh / r.height) * 1.08;
+      var dx = (vw / 2) - (r.left + r.width / 2);
+      var dy = (vh / 2) - (r.top + r.height / 2);
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          p.classList.add('go');
+          p.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+          p.style.borderRadius = '0px';
+        });
+      });
+      setTimeout(done, PORTAL_MS);
+    }
+
     function go(){
       var href = door.getAttribute('href');
       if (!href) return;
       if (reduce){ location.href = href; return; }
       try { sessionStorage.setItem('hk-turn','fwd'); } catch (e) {}
-      document.body.classList.add('turning');
-      var t0 = Date.now();
-      function nav(){
-        setTimeout(function(){ location.href = href; }, Math.max(0, TURN_MS - (Date.now() - t0)));
-      }
-      try {
-        fetch(href, {method:'GET', cache:'no-store'}).then(nav).catch(nav);
-      } catch (e) { nav(); }
+      try { fetch(href, {method:'GET', cache:'no-store'}).catch(function(){}); } catch (e) {}
+      openPortal(door, function(){ location.href = href; });
     }
 
     door.addEventListener('click', function(e){
@@ -1033,15 +1064,8 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       e.preventDefault();
       if (busy) return;
       busy = true;
-      door.classList.add('opening');
-      setTimeout(function(){
-        door.classList.remove('opening');          /* swings shut */
-        setTimeout(function(){
-          busy = false;
-          if (inside) setOn(true); else setOn(false);
-          go();
-        }, SHUT_MS);
-      }, OPEN_MS + HOLD_MS);
+      door.classList.add('opening');        /* it swings wide and stays wide */
+      setTimeout(go, reduce ? 0 : OPEN_MS);
     });
   });
 
