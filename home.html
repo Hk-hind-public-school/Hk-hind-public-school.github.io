@@ -555,6 +555,8 @@ h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;heigh
   transform-origin:0 50%;cursor:pointer;
   transition:transform 1.05s cubic-bezier(.42,.02,.24,1),opacity 1.05s ease}
 .cvcover.gone{transform:rotateY(-107deg);opacity:0;pointer-events:none}
+/* while the cover is on, nothing underneath takes a tap */
+body.covered .shell{pointer-events:none}
 .cvcover::before{content:"";position:absolute;inset:13px;border:2px solid rgba(241,165,4,.88);border-radius:2px;pointer-events:none;z-index:4}
 .cvcover::after{content:"";position:absolute;inset:20px;border:1px solid rgba(241,165,4,.46);border-radius:1px;pointer-events:none;z-index:4}
 .cvlabel{font-family:'HKHand','Segoe Script','Bradley Hand','Snell Roundhand','Chalkboard SE',cursive;position:relative;width:100%;height:100%;background:none;border-radius:0;padding:0;
@@ -1027,6 +1029,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 
     door.addEventListener('click', function(e){
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (document.body.classList.contains('covered')) return;   /* the cover is still on the page */
       e.preventDefault();
       if (busy) return;
       busy = true;
@@ -1388,11 +1391,36 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
   if (!cover) return;
   var reduce = false;
   try{ reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+  function hideCover(){
+    cover.classList.add('gone');
+    cover.style.display = 'none';
+    cover.setAttribute('aria-hidden','true');
+    document.body.classList.remove('covered');
+  }
+
+  /* the address carries #login: the cover has been opened already, so start on the login page */
+  if (location.hash === '#login'){
+    opened = true;
+    hideCover();
+    return;
+  }
+
+  /* the cover is on the page: nothing under it may take a tap until it has fully gone */
+  document.body.classList.add('covered');
+
+  function mark(){
+    if (location.hash === '#login') return;
+    try{ history.replaceState(null, '', '#login'); }
+    catch(e){ try{ location.replace('#login'); }catch(e2){} }
+  }
+
   function open(){
     if (opened) return;
     opened = true;
+    mark();
     cover.classList.add('gone');
-    setTimeout(function(){ cover.style.display = 'none'; }, 1150);
+    setTimeout(hideCover, 1150);
   }
   var t = setTimeout(open, reduce ? 1400 : 5000);
   cover.addEventListener('click', function(){ clearTimeout(t); open(); });
