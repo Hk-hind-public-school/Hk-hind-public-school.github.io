@@ -81,32 +81,40 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
 .label p{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:12.5px;line-height:1.55;color:#4A5670}
 .label .sess{margin-top:12px;font-family:Georgia,'Times New Roman',serif;font-size:10.5px;font-weight:700;
   letter-spacing:.2em;text-transform:uppercase;color:#8A6516}
-.hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;letter-spacing:.16em;
-  text-transform:uppercase;color:rgba(246,235,210,.5);font-family:Georgia,serif}
 
-/* the cover builds itself: emblem drawn, name written along its curve, then the rest - all done inside two seconds */
-.cover.anim .label{animation:rise .42s cubic-bezier(.2,.8,.25,1) 0s both}
+/* the cover builds itself in the order her splash draws the crest: emblem stroke by stroke,
+   then the name written along its curve, then the rule, the address and the session. Two seconds. */
+.cover.anim .label{animation:rise .34s cubic-bezier(.2,.8,.25,1) 0s both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 .cover .mark path{stroke-dasharray:none;stroke-dashoffset:0}
-.cover.anim .mark{animation:markIn .66s cubic-bezier(.2,.8,.25,1) 0s both}
-@keyframes markIn{from{opacity:0;transform:scale(.9)}60%{opacity:1}to{opacity:1;transform:scale(1)}}
-.cover.anim .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .58s cubic-bezier(.45,.05,.25,1) forwards}
-.cover.anim .mark path:nth-child(1){animation-delay:.02s}
-.cover.anim .mark path:nth-child(2){animation-delay:.24s}
-.cover.anim .mark path:nth-child(3){animation-delay:.24s}
-.cover.anim .mark path:nth-child(4){animation-delay:.42s}
-.cover.anim .mark path:nth-child(5){animation-delay:.42s}
+.cover.anim .mark{animation:markIn .40s cubic-bezier(.2,.8,.25,1) 0s both}
+@keyframes markIn{from{opacity:0;transform:scale(.92)}70%{opacity:1}to{opacity:1;transform:scale(1)}}
+.cover.anim .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .42s cubic-bezier(.55,.06,.28,1) forwards}
+.cover.anim .mark path:nth-child(1){animation-delay:.09s;animation-duration:.42s}
+.cover.anim .mark path:nth-child(2){animation-delay:.56s;animation-duration:.26s}
+.cover.anim .mark path:nth-child(3){animation-delay:.56s;animation-duration:.26s}
+.cover.anim .mark path:nth-child(4){animation-delay:.80s;animation-duration:.26s}
+.cover.anim .mark path:nth-child(5){animation-delay:.80s;animation-duration:.26s}
 @keyframes draw{to{stroke-dashoffset:0}}
 
-.cover.anim .namewrap{animation:write .62s cubic-bezier(.45,.05,.25,1) .82s both}
-@keyframes write{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+.cover.anim .namewrap{animation:write .39s cubic-bezier(.4,.06,.28,1) .99s both}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
-.cover.anim .label .rule{animation:ruleIn .38s cubic-bezier(.2,.8,.25,1) 1.28s both}
+.cover.anim .label .rule{animation:ruleIn .20s cubic-bezier(.3,.8,.3,1) 1.29s both}
 @keyframes ruleIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-.cover.anim .label p{animation:settle .32s ease 1.40s both}
-.cover.anim .label .sess{animation:settle .32s ease 1.56s both}
+.cover.anim .label p{animation:settle .25s ease 1.45s both}
+.cover.anim .label .sess{animation:settle .24s ease 1.56s both}
 @keyframes settle{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.shine{position:absolute;inset:0;overflow:hidden;border-radius:2px;pointer-events:none;z-index:2;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.shine::after{content:"";position:absolute;top:-6%;left:-45%;width:22%;height:112%;opacity:0;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 46%,rgba(255,214,120,.5) 56%,rgba(255,255,255,0) 100%);
+  transform:skewX(-16deg)}
+.cover.anim .shine::after{animation:shine .40s cubic-bezier(.4,0,.5,1) 1.60s both}
+@keyframes shine{0%{opacity:0;left:-45%}20%{opacity:1}80%{opacity:1}100%{opacity:0;left:120%}}
 
 @media (prefers-reduced-motion:reduce){
   .cover{transition:none}
@@ -124,7 +132,6 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
   .label h1{font-size:29px}
   .label p{font-size:14px}
   .label .sess{font-size:11.5px;margin-top:14px}
-  .hint{bottom:34px;font-size:12.5px}
   .cover::before{inset:16px}
   .cover::after{inset:23px}
   .work{font-size:25px}
@@ -179,8 +186,8 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
     <div class="rule"></div>
     <p>Vidhipur, Bisawar, Sadabad<br>Hathras, Uttar Pradesh</p>
     <div class="sess">Session 2027-28</div>
+    <div class="shine" aria-hidden="true"></div>
   </div>
-  <div class="hint">Tap to open</div>
 </div>
 
 </div><!-- /page -->
@@ -190,21 +197,20 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
 (function(){
   'use strict';
 
-  /* ---------- the cover: three seconds, or a tap ---------- */
+  /* ---------- the cover: it builds itself, then turns the page on its own ---------- */
   var cover = document.getElementById('cover'), opened = false;
-  try{
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      cover.classList.add('anim');
-      setTimeout(function(){ cover.classList.remove('anim'); }, 2060);
-    }
-  }catch(e){}
+  var reduce = false;
+  try{ reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if (!reduce) cover.classList.add('anim');
   function open(){
     if (opened) return;
     opened = true;
     cover.classList.add('gone');
     setTimeout(function(){ cover.style.display = 'none'; }, 1150);
   }
-  var t = setTimeout(open, 3000);
+  /* the build finishes at two seconds; the page then turns by itself, no tap needed */
+  var t = setTimeout(open, reduce ? 900 : 2000);
+  setTimeout(function(){ cover.classList.remove('anim'); }, 2060);
   cover.addEventListener('click', function(){ clearTimeout(t); open(); });
   cover.addEventListener('keydown', function(e){
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); clearTimeout(t); open(); }
