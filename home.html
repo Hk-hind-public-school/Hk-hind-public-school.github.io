@@ -70,68 +70,112 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
 .cover.gone{transform:rotateY(-107deg);opacity:0;pointer-events:none}
 .cover::before{content:"";position:absolute;inset:14px;border:1.5px solid rgba(241,165,4,.62);border-radius:2px;pointer-events:none}
 .cover::after{content:"";position:absolute;inset:20px;border:1px solid rgba(241,165,4,.28);border-radius:1px;pointer-events:none}
-.label{position:relative;width:min(84%,400px);background:#FCF5E2;border-radius:2px;padding:26px 20px 22px;
-  text-align:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.6) inset}
-.label .mark{width:54px;height:54px;margin:0 auto 6px;display:block;transform-origin:50% 60%}
-.label .mark svg{width:100%;height:100%;display:block;overflow:visible}
+.label{position:relative;width:min(92%,440px);background:#FCF5E2;border-radius:2px;padding:20px 18px;
+  overflow:hidden;text-align:center;
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.6) inset}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.namewrap{display:block;width:100%;margin:0 auto}
-.nameline{display:block;width:100%;height:auto;overflow:visible}
-.label .rule{width:52px;height:2px;margin:10px auto;background:linear-gradient(90deg,rgba(241,165,4,0),var(--gold),rgba(241,165,4,0))}
-.label p{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:12.5px;line-height:1.55;color:#4A5670}
-.label .sess{margin-top:12px;font-family:Georgia,'Times New Roman',serif;font-size:10.5px;font-weight:700;
-  letter-spacing:.2em;text-transform:uppercase;color:#8A6516}
 
-/* the cover builds itself in the order her splash draws the crest: emblem stroke by stroke,
-   then the name written along its curve, then the rule, the address and the session. Two seconds. */
-.cover.anim .label{animation:rise .34s cubic-bezier(.2,.8,.25,1) 0s both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* her own splash animation, unchanged, played inside the plate */
+.label .stage{position:relative;width:100%;--emblem:min(56vw,250px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--emblem) * .028);text-align:center;
+  animation:settle 5.4s cubic-bezier(.22,.7,.3,1) both}
+@keyframes settle{from{transform:scale(1.012)}to{transform:scale(1)}}
 
-.cover .mark path{stroke-dasharray:none;stroke-dashoffset:0}
-.cover.anim .mark{animation:markIn .40s cubic-bezier(.2,.8,.25,1) 0s both}
-@keyframes markIn{from{opacity:0;transform:scale(.92)}70%{opacity:1}to{opacity:1;transform:scale(1)}}
-.cover.anim .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .42s cubic-bezier(.55,.06,.28,1) forwards}
-.cover.anim .mark path:nth-child(1){animation-delay:.09s;animation-duration:.42s}
-.cover.anim .mark path:nth-child(2){animation-delay:.56s;animation-duration:.26s}
-.cover.anim .mark path:nth-child(3){animation-delay:.56s;animation-duration:.26s}
-.cover.anim .mark path:nth-child(4){animation-delay:.80s;animation-duration:.26s}
-.cover.anim .mark path:nth-child(5){animation-delay:.80s;animation-duration:.26s}
+.stage .glow{position:absolute;top:46%;left:50%;width:min(190vw,900px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(241,165,4,.13) 0%,rgba(241,165,4,.06) 38%,rgba(241,165,4,0) 66%);
+  opacity:0;animation:glowIn 2.6s ease-out .1s both}
+@keyframes glowIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.84)}
+  50%{opacity:1}100%{opacity:.8;transform:translate(-50%,-50%) scale(1)}}
+
+.stage .emblem{width:var(--emblem);height:auto;display:block;overflow:visible;
+  filter:drop-shadow(0 12px 26px rgba(1,32,79,.06))}
+.stage .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.55,.06,.28,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{to{opacity:1}}
 
-.cover.anim .namewrap{animation:write .39s cubic-bezier(.4,.06,.28,1) .99s both}
-@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.stage .gold-fill{fill:var(--gold)}
+.stage .apex{opacity:0;animation:softIn .4s ease 1.28s forwards}
+.stage .navy-fill{fill:var(--navy)}
+.stage .head,.stage .shoulder{stroke:var(--navy);stroke-linecap:round}
+.stage .shoulder{fill:none}
+.stage .head{fill:#fff}
+.stage .head-big{stroke-width:37}
+.stage .sh-big{stroke-width:37}
+.stage .head-small{stroke-width:28}
+.stage .sh-small{stroke-width:28}
 
-.cover.anim .label .rule{animation:ruleIn .20s cubic-bezier(.3,.8,.3,1) 1.29s both}
-@keyframes ruleIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-.cover.anim .label p{animation:settle .25s ease 1.45s both}
-.cover.anim .label .sess{animation:settle .24s ease 1.56s both}
-@keyframes settle{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stage .page{fill:none;stroke-linecap:round}
+.stage .page.navy{stroke:var(--navy)}
+.stage .page.gold{stroke:var(--gold)}
+.stage .p1{stroke-width:18}
+.stage .p2{stroke-width:13}
+.stage .p3{stroke-width:15}
 
-.shine{position:absolute;inset:0;overflow:hidden;border-radius:2px;pointer-events:none;z-index:2;
+.stage .wordmark{display:flex;flex-direction:column;align-items:center;position:relative;isolation:isolate}
+.stage .name{
+  font-size:calc(var(--emblem) * .288);line-height:.96;font-weight:700;
+  letter-spacing:-.02em;color:var(--navy);
+  display:flex;justify-content:center;white-space:nowrap}
+.stage .name span{display:inline-block;opacity:0;transform:translateY(.32em);filter:blur(7px);
+  animation:letterIn .62s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--d) * 1ms)}
+.stage .name .sp{width:.24em}
+@keyframes letterIn{to{opacity:1;transform:none;filter:blur(0)}}
+
+.stage .sub{display:flex;align-items:center;justify-content:center;width:100%;
+  gap:calc(var(--emblem) * .05);margin-top:calc(var(--emblem) * .035)}
+.stage .sub-t{
+  font-size:calc(var(--emblem) * .108);letter-spacing:.05em;font-weight:700;color:var(--navy);
+  white-space:nowrap;opacity:0;animation:softIn .7s ease 2.88s both}
+.stage .rule{height:calc(var(--emblem) * .012);min-height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-2));
+  width:calc(var(--emblem) * .17);transform:scaleX(0);opacity:0;
+  animation:ruleIn .55s cubic-bezier(.3,.8,.3,1) 2.64s both}
+.stage .rule.l{transform-origin:right center}
+.stage .rule.r{transform-origin:left center}
+@keyframes ruleIn{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes softIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.stage .tagline{
+  margin-top:calc(var(--emblem) * .045);
+  font-size:calc(var(--emblem) * .043);letter-spacing:.32em;color:var(--navy);
+  opacity:0;white-space:nowrap;
+  animation:tagIn .95s cubic-bezier(.2,.8,.3,1) 3.22s both}
+.stage .tagline i{font-style:normal;color:var(--gold);font-size:.86em;padding:0 .16em}
+@keyframes tagIn{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:.32em}}
+
+.stage .smile{width:calc(var(--emblem) * .78);height:auto;margin-top:calc(var(--emblem) * .04);overflow:visible}
+.stage .smile path{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round}
+
+.stage .shine{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
-.shine::after{content:"";position:absolute;top:-6%;left:-45%;width:22%;height:112%;opacity:0;
-  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 46%,rgba(255,214,120,.5) 56%,rgba(255,255,255,0) 100%);
-  transform:skewX(-16deg)}
-.cover.anim .shine::after{animation:shine .40s cubic-bezier(.4,0,.5,1) 1.60s both}
-@keyframes shine{0%{opacity:0;left:-45%}20%{opacity:1}80%{opacity:1}100%{opacity:0;left:120%}}
+.stage .shine::after{
+  content:"";position:absolute;top:-6%;left:-40%;width:18%;height:112%;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 46%,rgba(255,214,120,.45) 56%,rgba(255,255,255,0) 100%);
+  transform:skewX(-16deg);opacity:0;
+  animation:shine 1.05s cubic-bezier(.4,0,.5,1) 3.9s both}
+@keyframes shine{0%{opacity:0;left:-40%}16%{opacity:1}84%{opacity:1}100%{opacity:0;left:122%}}
 
 @media (prefers-reduced-motion:reduce){
   .cover{transition:none}
   body.turning .shell{transform:none}
+  .stage .draw{animation:none;stroke-dashoffset:0}
+  .stage .name span,.stage .sub-t,.stage .rule,.stage .tagline,.stage .glow{animation:none;opacity:1;transform:none;filter:none}
+  .stage .shine::after{display:none}
+  .label .stage{animation:none}
 }
 @media (max-height:620px){
   :root{--rule:30px}
-  .label{padding:18px 16px 16px}
+  .label{padding:14px 14px}
+  .label .stage{--emblem:min(46vw,190px)}
 }
 @media (min-width:900px){
   :root{--rule:36px}
   .chapter{font-size:25px}
-  .label{width:min(86%,470px);padding:34px 26px 30px}
-  .label .mark{width:66px;height:66px;margin-bottom:14px}
-  .label h1{font-size:29px}
-  .label p{font-size:14px}
-  .label .sess{font-size:11.5px;margin-top:14px}
+  .label{width:min(86%,520px);padding:30px 30px}
   .cover::before{inset:16px}
   .cover::after{inset:23px}
   .work{font-size:25px}
@@ -163,30 +207,52 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
 
 </div>
 
-<div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the register">
+<div class="cover" id="cover" role="button" tabindex="0" aria-label="H.K Hind Public School">
   <div class="label">
-    <span class="mark" aria-hidden="true">
-      <svg viewBox="0 0 64 64" fill="none">
-        <path pathLength="1" d="M9 38A23 23 0 0 1 55 38" stroke="#F1A504" stroke-width="7" stroke-linecap="round"/>
-        <path pathLength="1" d="M32 54C23 45 13 43 6 48" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
-        <path pathLength="1" d="M32 54C41 45 51 43 58 48" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
-        <path pathLength="1" d="M32 46C25 39 16 38 10 42" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
-        <path pathLength="1" d="M32 46C39 39 48 38 54 42" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
-      </svg>
-    </span>
     <h1 class="vh">H.K Hind Public School</h1>
-    <span class="namewrap" aria-hidden="true">
-      <svg class="nameline" viewBox="0 0 300 52" fill="none">
-        <defs><path id="arcName" d="M16 45 Q150 7 284 45"/></defs>
-        <text font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="21.5" fill="#01204F" letter-spacing="0.2">
-          <textPath href="#arcName" startOffset="50%" text-anchor="middle" textLength="262">H.K Hind Public School</textPath>
-        </text>
-      </svg>
-    </span>
-    <div class="rule"></div>
-    <p>Vidhipur, Bisawar, Sadabad<br>Hathras, Uttar Pradesh</p>
-    <div class="sess">Session 2027-28</div>
-    <div class="shine" aria-hidden="true"></div>
+    <div class="stage" id="stage" aria-label="H.K Hind Public School">
+      <svg class="emblem" viewBox="0 0 1060 830" role="img" aria-label="H.K Hind Public School emblem">
+          <defs>
+            <mask id="mA1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 552 62.6 L 481.5 62.6 L 406.5 79.5 L 341.1 107.4 L 280.5 147.3 L 228.4 198.2 L 190.9 253.9 L 167.9 305.4 L 154.6 356.8 L 150.9 386.5" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:.24s;animation-duration:1.05s"/></mask>
+            <mask id="mA2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 515.2 59.5 L 555.4 59.5 L 619.6 68.6 L 682.6 88 L 731 111.6 L 792.8 157 L 847.3 217.6 L 875.1 264.8 L 898.1 323.5 L 912.7 401" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:.24s;animation-duration:1.05s"/></mask>
+            <mask id="mL1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 52.9 660.2 L 118.2 636.6 L 193.3 623.9 L 281.7 623.3 L 326.5 630.5 L 389.5 649.9 L 445.2 679.6 L 477.9 705 L 515.5 748.6" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.92s;animation-duration:.64s"/></mask>
+            <mask id="mR1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 533.6 749.8 L 578.4 698.3 L 625.7 666.8 L 677.7 643.2 L 723.7 631.1 L 783.1 624.5 L 866.6 627.5 L 924.8 638.4 L 996.2 662.6" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.92s;animation-duration:.64s"/></mask>
+            <mask id="mL2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 14.1 705 L 73.4 687.4 L 137.6 676.5 L 194.5 672.3 L 276.9 675.9 L 330.2 685 L 384.7 701.4 L 440.4 726.8 L 490 760.7" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:2.10s;animation-duration:.64s"/></mask>
+            <mask id="mR2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 559.1 761.3 L 603.9 731 L 668 701.4 L 712.8 688 L 783.1 675.9 L 857 673.5 L 921.1 678.4 L 989 691.1 L 1039.8 706.2" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:2.10s;animation-duration:.64s"/></mask>
+            <mask id="mL3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 54.1 764.3 L 113.4 745 L 190.9 731 L 230.9 728 L 314.4 730.4 L 364.1 737.7 L 435.5 757.7 L 463.4 768.6 L 514.2 797" fill="none" stroke="#fff" stroke-width="62" style="animation-delay:2.26s;animation-duration:.64s"/></mask>
+            <mask id="mR3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 538.5 796.4 L 586.9 771 L 635.3 753.4 L 698.3 737.7 L 751.6 731.6 L 827.9 730.4 L 884.8 735.9 L 973.2 754.6 L 1010.8 768" fill="none" stroke="#fff" stroke-width="68" style="animation-delay:2.26s;animation-duration:.64s"/></mask>
+          </defs>
+
+          <path class="gold-fill" d="M 506.3 45 L 593.8 48.7 L 676.3 70.5 L 750.6 108.3 L 809 155.7 L 846.9 199.6 L 861.5 221.6 L 893.2 287.4 L 910.2 360.4 L 912.7 399.1 L 910.2 433.4 L 905.4 376 L 889.5 316.3 L 862.8 259.3 L 818.9 199.5 L 789.7 170.3 L 759.1 145.8 L 691 106.9 L 621.6 83.8 L 554.9 74.1 L 488.1 76.5 L 417.6 91.1 L 373.8 106.9 L 338.6 123.9 L 280.1 162.9 L 227.6 214.2 L 189.9 270.2 L 163.1 334.7 L 153.4 374.8 L 150.9 404.4 L 154.6 340.9 L 170.4 282.4 L 209.4 208.3 L 247.9 161.4 L 305.7 113.1 L 365.4 80.2 L 422.4 59.6 L 465 49.9 L 506.2 45 Z" mask="url(#mA1)"/>
+          <path class="gold-fill" d="M 506.3 45 L 593.8 48.7 L 676.3 70.5 L 750.6 108.3 L 809 155.7 L 846.9 199.6 L 861.5 221.6 L 893.2 287.4 L 910.2 360.4 L 912.7 399.1 L 910.2 433.4 L 905.4 376 L 889.5 316.3 L 862.8 259.3 L 818.9 199.5 L 789.7 170.3 L 759.1 145.8 L 691 106.9 L 621.6 83.8 L 554.9 74.1 L 488.1 76.5 L 417.6 91.1 L 373.8 106.9 L 338.6 123.9 L 280.1 162.9 L 227.6 214.2 L 189.9 270.2 L 163.1 334.7 L 153.4 374.8 L 150.9 404.4 L 154.6 340.9 L 170.4 282.4 L 209.4 208.3 L 247.9 161.4 L 305.7 113.1 L 365.4 80.2 L 422.4 59.6 L 465 49.9 L 506.2 45 Z" mask="url(#mA2)"/>
+          <path class="draw shoulder sh-big" pathLength="1" d="M 200.6 512.5 C 267.2 312 751.6 312 819.4 502.8" style="animation-delay:1.26s;animation-duration:.72s"/>
+          <path class="draw shoulder sh-small" pathLength="1" d="M 507 541.5 C 528.8 488.2 693.5 483.4 720.1 539.1" style="animation-delay:1.62s;animation-duration:.56s"/>
+          <g style="opacity:0;animation:fadeIn .22s ease 1.2s forwards"><circle class="draw head head-big" pathLength="1" cx="485.2" cy="260.6" r="110.8" style="animation-delay:1.04s;animation-duration:.72s"/></g>
+          <g style="opacity:0;animation:fadeIn .22s ease 1.62s forwards"><circle class="draw head head-small" pathLength="1" cx="606.3" cy="432.5" r="71.4" style="animation-delay:1.46s;animation-duration:.56s"/></g>
+          <path class="navy-fill" d="M 238.7 606.9 L 283.6 606.9 L 332.3 613 L 331.6 615.3 L 349.2 616.6 L 376.4 627.4 L 380.8 626.3 L 386 631 L 406.5 637.4 L 415 644.3 L 421.1 644.6 L 450.4 664.2 L 478.7 690.1 L 501.9 721.9 L 512.9 742.6 L 514.1 751.1 L 486.6 727.1 L 421.1 684.6 L 377.5 667.3 L 376 663.9 L 349.9 657.8 L 351 655.6 L 346.2 656.6 L 347.8 654.8 L 343.3 653 L 332.9 652.9 L 334.5 651.2 L 329.8 649.3 L 317.1 649.2 L 314.1 645.7 L 291.7 644.4 L 295.9 643 L 285.7 643.2 L 289.9 641.8 L 281.2 639.6 L 272.6 642 L 246.1 637.2 L 230 638.4 L 241.4 638.4 L 241.2 636 L 167.2 637.2 L 125.9 642.9 L 128.8 644.4 L 117.4 643.3 L 103.5 649.2 L 85.9 650.5 L 86.5 652.9 L 75 652.9 L 68.4 657.7 L 53.2 660.1 L 88 640.9 L 98.6 639.5 L 133 625.1 L 138.5 626.3 L 167.1 616.6 L 183.3 616.6 L 182.7 614.2 L 188.1 615.4 L 187.6 613 L 193.7 611.8 L 227.9 610.5 L 225.1 608.1 L 236.4 609.3 L 238.5 606.9 Z" mask="url(#mL1)"/>
+          <path class="navy-fill" d="M 754.6 609.3 L 824.9 610.5 L 884.5 620.2 L 883.8 622.6 L 889.4 621.4 L 887.5 623.8 L 902.7 625.1 L 906.8 628.6 L 911.1 627.5 L 909.3 629.9 L 924.5 631.2 L 926.2 634.7 L 951.3 640.9 L 995.9 662.3 L 990.5 663.8 L 965 656.5 L 962.1 653 L 931.2 649.3 L 908.7 642 L 893.8 640.8 L 893.2 643 L 897.8 643.2 L 892.6 643.2 L 866.1 638.4 L 798.1 638.4 L 737.4 645.7 L 733.9 647.7 L 735.6 649.3 L 724.1 649.3 L 718.5 650.9 L 719.8 652.9 L 681.6 661.5 L 682.3 663.8 L 678 662.7 L 670.4 668.6 L 629.2 683.4 L 629.4 686.6 L 605 697.9 L 579.9 716.8 L 578 715.1 L 536.6 752.9 L 533.9 751.2 L 544.7 725.5 L 564.4 697.2 L 591.4 670.3 L 618.2 650.8 L 650.3 634.8 L 653.6 635.8 L 657.2 631.2 L 685.2 621.5 L 718.5 616.6 L 724.1 613 L 761 610.6 L 754.4 609.3 Z" mask="url(#mR1)"/>
+          <path class="gold-fill" d="M 195.1 656.6 L 276.5 659 L 311.6 665.1 L 361.4 679.6 L 405.3 699.1 L 440.6 719.8 L 466.2 738.1 L 489.7 760.4 L 437.9 733 L 380.8 712.3 L 343.1 702.6 L 280 692.9 L 163.6 688 L 89.7 692.9 L 14.4 704.9 L 34.8 694.2 L 103.9 671.1 L 194.9 656.6 Z" mask="url(#mL2)"/>
+          <path class="gold-fill" d="M 800.6 657.8 L 856.4 657.8 L 923.2 666.3 L 992.4 685.7 L 1039.5 706.2 L 963 694.1 L 895.2 689.3 L 769.1 694.1 L 713.2 702.6 L 668.3 713.5 L 606.4 736.6 L 559.1 761.5 L 582.9 739.3 L 610.9 719.8 L 668.1 689.4 L 725.3 669.9 L 800.4 657.8 Z" mask="url(#mR2)"/>
+          <path class="navy-fill" d="M 231.4 711.1 L 313.9 712.3 L 391.7 728.1 L 393.2 731.5 L 412.2 735.3 L 411.4 737.6 L 424.6 740.2 L 425.9 743.6 L 433 743.9 L 442.5 748.6 L 441.5 750.8 L 459.5 757.1 L 489 775.5 L 513.9 796.9 L 511.9 799.3 L 463.2 777.7 L 428.6 770.4 L 430.5 768 L 398.3 763.1 L 400 760.7 L 385 760.7 L 353.3 752.5 L 330.5 752.2 L 335.1 752 L 334.5 749.8 L 305.3 749.8 L 304.2 747.4 L 227.8 745 L 149.1 748.6 L 148.4 750.8 L 153.1 751 L 112.6 753.5 L 54.4 764.3 L 63.8 757.2 L 78.4 753.2 L 79.6 749.9 L 91.7 747.2 L 92.9 743.9 L 118 737.6 L 117.3 735.3 L 139.1 728.1 L 178 718.3 L 231.3 711.1 Z" mask="url(#mL3)"/>
+          <path class="navy-fill" d="M 788.5 711.1 L 839.7 713.5 L 839 715.8 L 866.2 717.1 L 884.5 720.7 L 882.9 722.5 L 887.6 724.4 L 895.2 723.2 L 914.7 728 L 917.7 731.6 L 930.6 732.9 L 970.7 747.5 L 974.3 752 L 981.6 752.3 L 1010.5 767.7 L 1004 769.2 L 999.5 765.6 L 977.1 764.3 L 978.4 762.3 L 972.8 760.7 L 936 758.3 L 937.6 755.9 L 893.6 753.4 L 895.2 751 L 758.2 749.8 L 757.9 752.2 L 765.8 752.2 L 742.4 751 L 742.1 753.4 L 750.1 753.4 L 732.8 752.2 L 683 759.1 L 685.9 760.7 L 668.4 760.7 L 657.9 765.5 L 623.5 770.4 L 624.1 772.8 L 617.4 771.7 L 601.2 778.8 L 583.5 781.3 L 585.4 783.7 L 581.8 784.9 L 569 786.2 L 569.6 788.6 L 563 790.7 L 558.1 789.8 L 544.3 798.2 L 538.5 796.7 L 584.4 763.3 L 651.3 732.9 L 689 722 L 694.5 723.1 L 693.8 720.7 L 698.7 719.5 L 720.9 718.3 L 718 715.9 L 725.3 714.7 L 787.4 713.5 L 788.3 711.1 Z" mask="url(#mR3)"/>
+        </svg>
+
+        <div class="wordmark">
+          <div class="name" aria-label="H.K Hind">
+            <span style="--d:2460">H</span><span style="--d:2510">.</span><span style="--d:2560">K</span><span class="sp"></span><span style="--d:2640">H</span><span style="--d:2690">i</span><span style="--d:2740">n</span><span style="--d:2790">d</span>
+          </div>
+          <div class="sub">
+            <span class="rule l" aria-hidden="true"></span>
+            <span class="sub-t">Public School</span>
+            <span class="rule r" aria-hidden="true"></span>
+          </div>
+          <div class="tagline">Learn <i>&bull;</i> Grow <i>&bull;</i> Excel</div>
+          <svg class="smile" viewBox="0 0 400 26" aria-hidden="true">
+            <path class="draw" pathLength="1" d="M6 6 C 110 24, 290 24, 394 6" style="animation-delay:3.6s;animation-duration:.75s"/>
+          </svg>
+          <div class="shine" aria-hidden="true"></div>
+        </div>
+    </div>
   </div>
 </div>
 
@@ -197,20 +263,18 @@ body.turning .shell{transform:rotateY(-104deg);filter:brightness(.92)}
 (function(){
   'use strict';
 
-  /* ---------- the cover: it builds itself, then turns the page on its own ---------- */
+  /* ---------- the cover: her splash plays in full, then the page turns on its own ---------- */
   var cover = document.getElementById('cover'), opened = false;
   var reduce = false;
   try{ reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  if (!reduce) cover.classList.add('anim');
   function open(){
     if (opened) return;
     opened = true;
     cover.classList.add('gone');
     setTimeout(function(){ cover.style.display = 'none'; }, 1150);
   }
-  /* the build finishes at two seconds; the page then turns by itself, no tap needed */
-  var t = setTimeout(open, reduce ? 900 : 2000);
-  setTimeout(function(){ cover.classList.remove('anim'); }, 2060);
+  /* her animation runs its own length, 4.9s; the cover then turns by itself, no tap needed */
+  var t = setTimeout(open, reduce ? 1400 : 5000);
   cover.addEventListener('click', function(){ clearTimeout(t); open(); });
   cover.addEventListener('keydown', function(e){
     if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); clearTimeout(t); open(); }
