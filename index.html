@@ -425,7 +425,7 @@ body{margin:0;background:var(--cream);color:var(--navy);overflow:hidden;
   }
   var gone = false;
   var born = (window.performance && performance.now) ? performance.now() : Date.now();
-  var GUARD_MS = 900;
+  var GUARD_MS = 2000;
   function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function skip(e) {
     if (gone) return;
