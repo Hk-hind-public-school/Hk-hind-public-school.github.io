@@ -742,6 +742,20 @@ body.arrive-in .shell{animation:arriveIn .72s cubic-bezier(.3,.7,.2,1) both}
   .signwrap{padding:0}
   .signform{max-width:420px;margin:16px auto 0}
 }
+
+/* ---------- fit to the window, and a clean restore (added) ---------- */
+body.hk-settled .door,
+body.hk-settled .eb,
+body.hk-settled .sub,
+body.hk-settled .tick,
+body.hk-settled .bb,
+body.hk-settled h1 .ln>span{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
+body.hk-settled .mark .dr{animation:none!important;stroke-dashoffset:0!important}
+body.hk-settled h1::after{animation:none!important;transform:scaleX(1)!important}
+body.hk-settled .tick-in{animation:marq 42s linear infinite}
+body.hk-settled .arrive,body.hk-settled .portal{display:none!important}
+
+
 </style>
 </head>
 <body>
@@ -749,9 +763,17 @@ body.arrive-in .shell{animation:arriveIn .72s cubic-bezier(.3,.7,.2,1) both}
 <div class="rules" id="rules" aria-hidden="true"></div>
 <div class="hlines" id="hlines" aria-hidden="true"></div>
 <div class="turnshade" aria-hidden="true"></div>
-<script>try{if(sessionStorage.getItem('hk-turn')==='back'){sessionStorage.removeItem('hk-turn');
-document.body.classList.add('turning-back');
-requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove('turning-back');});});}}catch(e){}</script>
+<script>/* arriving by back or forward: land on the finished page, not on a half-played entrance */
+(function(){
+  var bt = '';
+  try{ var n = performance.getEntriesByType('navigation'); bt = n && n[0] ? n[0].type : ''; }catch(e){}
+  window.hkBack = (bt === 'back_forward');
+  if (window.hkBack){ try{ document.body.classList.add('hk-settled'); }catch(e){} }
+  try{if(sessionStorage.getItem('hk-turn')==='back'){sessionStorage.removeItem('hk-turn');
+    document.body.classList.add('turning-back');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.classList.remove('turning-back');});});
+    setTimeout(function(){document.body.classList.remove('turning-back');},140);}}catch(e){}
+})();</script>
 
 <svg width="0" height="0" style="position:absolute;left:-9999px" aria-hidden="true" focusable="false">
   <filter id="chalk" x="-8%" y="-30%" width="116%" height="160%">
@@ -968,6 +990,11 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       if (!queued){ queued = true; requestAnimationFrame(paint); }
     }, {passive:true});
 
+    (window.hkDoorResets = window.hkDoorResets || []).push(function(){
+      busy = false; inside = false;
+      door.classList.remove('opening','on'); wrap.classList.remove('has-on');
+    });
+
     function setOn(v){
       if (v){
         door.classList.add('on'); wrap.classList.add('has-on');
@@ -1076,6 +1103,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
         if (hl) hl.style.top = first.toFixed(2) + 'px';
       }
     }
+    window.hkAlign = align;
     align();
     setTimeout(align, 1500);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(align, 60); });
@@ -1104,6 +1132,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
         shell.appendChild(g);
       });
     }
+    window.hkGrounds = build;
     build(); setTimeout(build, 800); setTimeout(build, 2100);
     var t; addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(build, 180); });
   })();
@@ -1139,6 +1168,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       var v = parts.join(',');
       layer.style.webkitMaskImage = v; layer.style.maskImage = v;
     }
+    window.hkRules = set;
     set();
     var t; addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(set, 150); });
   })();
@@ -1361,6 +1391,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     }, 1000);
   }
 
+  window.hkFitBoard = fit;
   fit();
   addEventListener('resize', function(){ fit(); });
   if (reduce || isSunday){
@@ -1382,11 +1413,11 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 <script>
 (function(){
   'use strict';
-  /* back is the browser's own back: one press, one entry, one step. On a page with nothing behind it
-     one spare entry keeps the first press from closing the site; after that there is nothing to undo. */
-  try{ if (history.length <= 1) history.pushState({hk:1}, '', location.href); }catch(e){}
+  /* back is the browser's own back: one press, one step, straight back to the page she came from.
+     No spare entry is pushed, so the first press never lands on a copy of this same page. */
   var b = document.getElementById('goback');
-  if (b) b.addEventListener('click', function(e){ e.preventDefault(); history.back(); });
+  if (b) b.addEventListener('click', function(e){ e.preventDefault();
+    if (history.length > 1) history.back(); else location.href = 'home.html#login'; });
 })();
 </script>
 <script>
@@ -1412,6 +1443,41 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     noteT.textContent = 'Sign-in is not connected yet. The school office can set up your access.';
     note.hidden = false;
   });
+})();
+</script>
+
+<script>/* one clean state however the page is reached: a link, a door, or the back button */
+(function(){
+  'use strict';
+  function settle(){
+    try{
+      var b = document.body;
+      b.classList.remove('through','turning','turning-back','arrive-in','covered','settling');
+      b.classList.add('hk-settled');
+      var junk = document.querySelectorAll('.portal,.arrive');
+      for (var i = 0; i < junk.length; i++){ if (junk[i].parentNode) junk[i].parentNode.removeChild(junk[i]); }
+      var sh = document.querySelector('.shell');
+      if (sh){
+        sh.style.transition = 'none';
+        sh.style.transform = '';
+        sh.style.filter = '';
+        void sh.offsetWidth;
+        setTimeout(function(){ sh.style.transition = ''; }, 60);
+      }
+      var ts = document.querySelector('.turnshade');
+      if (ts){ ts.style.opacity = ''; }
+      if (window.hkDoorResets){ for (var k = 0; k < window.hkDoorResets.length; k++){ window.hkDoorResets[k](); } }
+      if (window.hkRestore){ window.hkRestore(); }
+      if (window.hkAlign) window.hkAlign();
+      if (window.hkFitBoard) window.hkFitBoard();
+      if (window.hkGrounds) window.hkGrounds();
+      if (window.hkRules) window.hkRules();
+    }catch(e){}
+  }
+  window.hkSettle = settle;
+  if (window.hkBack){ settle(); }
+  addEventListener('pageshow', function(e){ if (e.persisted){ settle(); } });
+  addEventListener('popstate', function(){ if (document.body.classList.contains('through')) settle(); });
 })();
 </script>
 </body>
