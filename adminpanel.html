@@ -55,19 +55,12 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
 .wrap{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:clamp(8px,1.6vh,16px) clamp(10px,2.4vw,24px) clamp(10px,2vh,20px);
   display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 /* ---------- the register ---------- */
-.book{position:relative;flex:1 1 auto;min-height:0;display:flex;border-radius:4px 10px 10px 4px;
+.book{position:relative;flex:1 1 auto;min-height:0;display:flex;border-radius:8px;
   background:var(--paper);
   box-shadow:0 1px 0 rgba(255,255,255,.9),0 22px 40px -30px rgba(1,32,79,.6),0 4px 12px -8px rgba(1,32,79,.28)}
-.spine{position:relative;flex:0 0 auto;width:clamp(16px,3.4vw,30px);border-radius:4px 0 0 4px;
-  background:linear-gradient(90deg,#08203F 0%,#0C2C5C 42%,#12386E 72%,#0A2448 100%);
-  box-shadow:inset -2px 0 6px rgba(0,0,0,.45),inset 2px 0 0 rgba(255,255,255,.06)}
-.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:2px;background:rgba(241,165,4,.5)}
-.spine::before{top:12%}.spine::after{bottom:12%}
-.spine i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);
-  font-family:var(--serif);font-size:8.5px;letter-spacing:.34em;color:rgba(255,232,170,.55);white-space:nowrap}
 .leaf{position:relative;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
-  background-image:repeating-linear-gradient(to bottom,rgba(120,150,190,.26) 0 1px,transparent 1px var(--rule));
-  background-position:0 34px;border-radius:0 10px 10px 0;overflow:hidden}
+  background-image:repeating-linear-gradient(to bottom,rgba(120,150,190,.13) 0 1px,transparent 1px var(--rule));
+  background-position:0 34px;border-radius:8px;overflow:hidden}
 .leaf::before{content:"";position:absolute;left:var(--mx);top:0;bottom:0;width:1px;background:rgba(198,74,74,.45);pointer-events:none}
 .leaf::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(120% 60% at 50% 0%,rgba(200,160,90,.05),transparent 60%),
@@ -77,27 +70,18 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
 .phead .ph-l{min-width:0}
 .phead .ph-k{font-family:var(--hand);font-size:11px;color:var(--terra);letter-spacing:.04em;transform:rotate(-.8deg)}
 .phead h2{font-family:var(--serif);font-weight:700;font-size:clamp(15px,3.6vw,20px);color:var(--navy);line-height:1.15}
-.phead .ph-r{font-family:var(--hand);font-size:10.5px;color:var(--muted);white-space:nowrap;text-align:right}
-/* ---------- the cloth tabs ---------- */
-.tabs{position:relative;z-index:3;flex:0 0 auto;width:clamp(40px,7vw,64px);display:flex;flex-direction:column;
-  gap:3px;padding:8px 0 8px 0;background:linear-gradient(90deg,rgba(200,160,90,.10),rgba(200,160,90,0));
-  border-left:1px solid rgba(120,150,190,.35)}
-.tab{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  border-radius:3px 0 0 3px;margin-left:4px;color:#F3E4B4;cursor:pointer;
-  background:linear-gradient(180deg,#1A4480,#0B2A57 62%,#08203F);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),-1px 1px 3px -1px rgba(0,0,0,.5);
-  transition:transform .22s cubic-bezier(.2,.8,.25,1),background .22s ease,box-shadow .22s ease}
-.tab::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(60% 40% at 30% 12%,rgba(255,255,255,.16),transparent 70%)}
-.tab .ti{width:13px;height:13px;opacity:.92}
-.tab .ti svg{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab .tn{font-family:var(--sans);font-size:6.6px;letter-spacing:.04em;text-align:center;line-height:1.1;
-  text-transform:uppercase;opacity:.85;padding:0 1px;max-width:100%;overflow:hidden}
-.tab:hover{transform:translateX(-3px);background:linear-gradient(180deg,#1F4E92,#0D3164 62%,#0A2748)}
-.tab.on{transform:translateX(-7px);color:#FFF3CE;
-  background:linear-gradient(180deg,#C9901C,#8E6410 60%,#6B4A0A);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),-3px 2px 6px -3px rgba(0,0,0,.5)}
-.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* ---------- the section menu ---------- */
+.menu{position:relative;z-index:3;flex:0 0 auto;width:178px;display:none;flex-direction:column;
+  padding:12px 8px 12px 6px;border-right:1px solid rgba(120,150,190,.3);overflow:auto;scrollbar-width:thin}
+.menu .mk{font-family:var(--hand);font-size:10.5px;color:var(--terra);padding:0 8px 8px;letter-spacing:.03em}
+.mi{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;border-radius:4px;
+  font-family:var(--sans);font-size:12.4px;color:#54637A;line-height:1.25;
+  transition:color .16s ease,background .16s ease}
+.mi i{width:4px;height:4px;border-radius:50%;background:transparent;flex:0 0 auto}
+.mi:hover{color:var(--navy);background:rgba(241,165,4,.07)}
+.mi.on{color:var(--navy);font-weight:650}
+.mi.on i{background:var(--terra)}
+.mi:focus-visible{outline:2px solid var(--gold);outline-offset:-1px}
 /* ---------- the writing on the page ---------- */
 .pbody{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
   padding:8px calc(var(--mx) + 8px) 12px;scrollbar-width:thin}
@@ -122,6 +106,17 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
 .tile .tn{font-family:var(--serif);font-weight:700;font-size:11.5px;color:var(--navy);letter-spacing:.02em}
 .tile .tv{font-family:var(--hand);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.wide{grid-column:1/-1}
+/* ---------- the first page: five calm numbers ---------- */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:2px 0 0}
+.mc{display:flex;flex-direction:column;padding:15px 8px 15px 6px;text-align:left;border-radius:8px;
+  transition:background .16s ease,transform .16s ease}
+.mc:hover{background:rgba(241,165,4,.07)}
+.mc:active{transform:scale(.99)}
+.mc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mc .n{font-family:var(--serif);font-weight:700;font-size:clamp(27px,7.8vw,33px);line-height:1.02;
+  color:var(--navy);letter-spacing:-.015em}
+.mc .l{font-family:var(--sans);font-size:10.2px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted);margin-top:6px}
 /* ---------- a list on ruled paper ---------- */
 .rows{display:flex;flex-direction:column}
 .row{position:relative;display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px dashed rgba(120,150,190,.4);
@@ -197,11 +192,11 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
   padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 .sheet.in .panel{transform:none;opacity:1}
 .sheet .panel h3{font-family:var(--serif);font-size:13px;color:var(--navy);margin-bottom:6px}
-.sheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.sheet .mi{display:flex;align-items:center;gap:7px;padding:8px;border-radius:7px;background:#FFFDF8;
-  border:1px solid rgba(120,150,190,.4);font-size:11.5px;color:var(--navy);text-align:left}
-.sheet .mi.on{border-color:var(--gold);background:#FFFBEC}
-.sheet .mi svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.sheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.sheet .si{display:block;padding:10px 2px;text-align:left;font-family:var(--sans);font-size:12.6px;
+  color:#54637A;border-bottom:1px solid rgba(120,150,190,.18)}
+.sheet .si.on{color:var(--navy);font-weight:650}
+.sheet .si:focus-visible{outline:2px solid var(--gold);outline-offset:-1px}
 /* ---------- wide: the register opens up ---------- */
 @media (min-width:860px){
   :root{--rule:29px;--mx:30px}
@@ -209,27 +204,30 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
   .ttl .k{font-size:12px}.ttl h1{font-size:18px}
   .when .d{font-size:11px}.when .t{font-size:21px}
   .wrap{padding:clamp(10px,2vh,20px) clamp(18px,2.6vw,36px)}
-  .tabs{width:clamp(54px,5vw,72px)}
-  .tab .tn{font-size:7.4px}
-  .tab .ti{width:15px;height:15px}
   .phead{padding:8px clamp(16px,2.4vw,26px) 6px calc(var(--mx) + 12px)}
   .phead h2{font-size:21px}
   .pbody{padding:10px calc(var(--mx) + 12px) 16px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:10px}
+  .menu{display:flex}
+  .leaf::before{display:none}
+  .mgrid{display:flex;flex-wrap:wrap;gap:clamp(22px,3.2vw,54px)}
+  .mc{padding:20px 0 18px}
+  .mc .n{font-size:40px}
+  .mc .l{font-size:10.6px;margin-top:7px}
   .row{padding:8px 2px}
   .row .rn{font-size:13.5px}
   .row .rv{font-size:13.5px}
   .flds{grid-template-columns:repeat(4,1fr)}
 }
 @media (max-width:859px){
-  .tabs{display:none}
+  .menu{display:none}
   .menubtn{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:7px;
     border:1px solid rgba(120,150,190,.45);background:#FFFDF8;font-size:10.5px;color:var(--navy);
     box-shadow:0 3px 8px -7px rgba(1,32,79,.6)}
   .menubtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
   .menubtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-  .book{border-radius:4px 8px 8px 4px}
-  .leaf{border-radius:0 8px 8px 0}
+  .book{border-radius:8px}
+  .leaf{border-radius:8px}
   .tile .tn{font-size:11px}
   .tile .tv{font-size:10.5px}
 }
@@ -265,7 +263,6 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Sections
       </button>
       <div class="when">
-        <span class="d"><i class="dot" aria-hidden="true"></i><span id="today">Sun 27 Dec</span></span>
         <span class="t" id="clock">8:02 pm</span>
       </div>
     </div>
@@ -274,18 +271,16 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
   <main class="main">
     <div class="wrap">
       <div class="book">
-        <div class="spine" aria-hidden="true"><i>H.K HIND · REGISTER</i></div>
+        <nav class="menu" id="menu" aria-label="Sections"></nav>
         <div class="leaf" id="leaf">
           <div class="phead">
             <div class="ph-l">
               <span class="ph-k" id="phK">Sunday, 27 December</span>
               <h2 id="phTitle">The school at a glance</h2>
             </div>
-            <div class="ph-r" id="phR">Session 2027-28<br>16 students</div>
           </div>
           <div class="pbody" id="pbody"></div>
         </div>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
       </div>
     </div>
   </main>
@@ -561,7 +556,7 @@ var SECTIONS = [
 ];
 
 /* ================= drawing the page ================= */
-var leaf=$('#leaf'), pbody=$('#pbody'), tabsEl=$('#tabs'), sheet=$('#sheet'), sheetGrid=$('#sheetGrid');
+var leaf=$('#leaf'), pbody=$('#pbody'), menuEl=$('#menu'), sheet=$('#sheet'), sheetGrid=$('#sheetGrid');
 var current='main';
 var ui={};   /* small per-section state: search, filter, open form, expanded row */
 
@@ -606,37 +601,20 @@ function stamp(text){
 }
 
 /* ================= Main ================= */
+function mc(go,label,num){
+  return '<button class="mc" type="button" data-act="go" data-go="'+go+'">'+
+    '<span class="n">'+esc(String(num))+'</span><span class="l">'+esc(label)+'</span></button>';
+}
 function viewMain(){
-  var att=todayAtt();
-  var present=DB.students.filter(function(s){ return att[s.id]==='P'; }).length;
   var totalDue=DB.fees.reduce(function(a,f){ return a+dueOf(f); },0);
-  var collected=DB.fees.reduce(function(a,f){ return a+paidOf(f); },0);
-  var monthExp=DB.expenses.reduce(function(a,e){ return a+(Number(e.amount)||0); },0);
-  var unpaidSal=DB.salary.filter(function(s){ return !s.paid; }).length;
-  var out='';
-  out+='<div class="tiles">';
-  out+=tile({go:'students',icon:ICON.users,name:'Students',value:DB.students.length+' on the roll',bg:'#EAF1FA',col:'#0B3B7A'});
-  out+=tile({go:'attendance',icon:ICON.check,name:'Attendance',value:present+' of '+DB.students.length+' present',bg:'#EAF4EF',col:'#1C6B4B'});
-  out+=tile({go:'teachers',icon:ICON.teacher,name:'Staff',value:(DB.teachers.length+DB.drivers.length)+' people',bg:'#F3EDF8',col:'#6B3F8C'});
-  out+=tile({go:'fees',icon:ICON.fees,name:'Fees due',value:totalDue?inr(totalDue)+' to collect':'all clear',bg:totalDue?'#FBEBE7':'#EAF4EF',col:totalDue?'#8A2F1C':'#1C6B4B'});
-  out+=tile({go:'salary',icon:ICON.rupee,name:'Salary',value:unpaidSal?unpaidSal+' unpaid this month':'all paid',bg:'#FBF2E2',col:'#8A5A12'});
-  out+=tile({go:'expenses',icon:ICON.expense,name:'Expenses',value:inr(monthExp)+' this month',bg:'#FBF2E2',col:'#8A5A12'});
-  out+=tile({go:'notices',icon:ICON.notice,name:'Notices',value:DB.notices.length+' on the board',bg:'#EAF1FA',col:'#0B3B7A'});
-  out+=tile({go:'stock',icon:ICON.stock,name:'Stock',value:DB.items.length+' items in the store',bg:'#EAF4EF',col:'#1C6B4B'});
-  (DB.extras||[]).forEach(function(x,i){
-    out+=tile({go:'main',extra:'x'+i,icon:ICON.plus,name:x.name,value:x.value||'your own tile',bg:'#FFF7E2',col:'#8A5A12'});
-  });
+  var staff=DB.teachers.length+DB.drivers.length;
+  var out='<div class="mgrid">';
+  out+=mc('students','Students',DB.students.length);
+  out+=mc('teachers','Staff',staff);
+  out+=mc('fees','Fees due',inr(totalDue));
+  out+=mc('diary','Diary',(DB.diary||[]).length);
+  out+=mc('calendar','Holidays',(DB.holidays||[]).length);
   out+='</div>';
-  out+='<div style="margin-top:12px"><div class="ph-k" style="font-family:var(--hand);font-size:11px;color:var(--terra)">written in this morning</div>';
-  out+='<div class="rows">';
-  DB.notices.slice(0,3).forEach(function(n){
-    out+=row({title:n.title,sub:fmtLong(n.date)+' · '+(n.pinned?'pinned':''),act:'open-notice',id:n.id});
-  });
-  out+='</div></div>';
-  out+='<div class="bar" style="margin-top:10px">'+
-    '<button class="btn" data-act="go" data-go="students">'+svg(ICON.users)+'Add a student</button>'+
-    '<button class="btn" data-act="go" data-go="fees">'+svg(ICON.fees)+'Take a payment</button>'+
-    '<button class="btn" data-act="go" data-go="notices">'+svg(ICON.notice)+'Write a notice</button></div>';
   return out;
 }
 
@@ -1066,13 +1044,14 @@ var VIEWS={main:viewMain,students:viewStudents,attendance:viewAttendance,teacher
 
 function meta(id){ return SECTIONS.filter(function(s){ return s.id===id; })[0]||SECTIONS[0]; }
 
-function buildTabs(){
-  tabsEl.innerHTML = SECTIONS.map(function(s){
-    return '<button class="tab'+(s.id===current?' on':'')+'" role="tab" aria-selected="'+(s.id===current)+'" data-act="go" data-go="'+s.id+'" title="'+esc(s.name)+'">'+
-      '<span class="ti">'+svg(ICON[s.icon])+'</span><span class="tn">'+esc(s.tab)+'</span></button>';
+function buildMenu(){
+  menuEl.innerHTML='<span class="mk">Sections</span>'+SECTIONS.map(function(s){
+    return '<button class="mi'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'"'+
+      (s.id===current?' aria-current="page"':'')+'>'+
+      '<i aria-hidden="true"></i>'+esc(s.name)+'</button>';
   }).join('');
-  sheetGrid.innerHTML = SECTIONS.map(function(s){
-    return '<button class="mi'+(s.id===current?' on':'')+'" data-act="go" data-go="'+s.id+'">'+svg(ICON[s.icon])+esc(s.name)+'</button>';
+  sheetGrid.innerHTML=SECTIONS.map(function(s){
+    return '<button class="si'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'">'+esc(s.name)+'</button>';
   }).join('');
 }
 
@@ -1081,9 +1060,8 @@ function render(){
   $('#phTitle').textContent=m.title;
   $('#phK').textContent=DOW[new Date().getDay()]+', '+new Date().getDate()+' '+MON[new Date().getMonth()];
   $('#pageTitle').textContent='Admin panel';
-  $('#phR').innerHTML=SESSION+'<br>'+DB.students.length+' students';
   pbody.innerHTML=(VIEWS[current]||viewMain)();
-  buildTabs();
+  buildMenu();
   pbody.classList.remove('turn'); void pbody.offsetWidth; pbody.classList.add('turn');
   pbody.scrollTop=0;
   save();
@@ -1113,7 +1091,7 @@ function load(){
   }catch(e){}
 }
 
-tabsEl.addEventListener('click', function(e){
+menuEl.addEventListener('click', function(e){
   var el=e.target.closest('[data-act]'); if(!el) return;
   if(el.getAttribute('data-act')==='go') go(el.getAttribute('data-go'));
 });
@@ -1274,7 +1252,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeShee
 /* ---------- the clock ---------- */
 function tick(){
   var d=new Date();
-  try{ $('#today').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }catch(e){}
+  try{ var td=$('#today'); if(td) td.textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}); }catch(e){}
   try{ $('#clock').textContent=d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}); }catch(e){}
 }
 tick(); setInterval(tick,1000);
