@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* the office door: without the signed-in marker there is no admin page */
+try{var v=sessionStorage.getItem("hkAdminSession");if(!v||(Date.now()-Number(v))>43200000)location.replace("adminlogin.html");}
+catch(e){location.replace("adminlogin.html");}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF7F0">
