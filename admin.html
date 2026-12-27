@@ -62,7 +62,10 @@ body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 
 /* ---------- things written on the page ---------- */
 .pmeta{position:absolute;left:clamp(16px,5vw,34px);right:clamp(16px,5vw,34px);top:0;z-index:2;
-  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;line-height:var(--rule);pointer-events:none}
+  display:flex;justify-content:flex-end;align-items:flex-end;gap:12px;line-height:var(--rule);pointer-events:none}
+.gday{font-family:'HKHand','Segoe Script','Bradley Hand','Snell Roundhand','Chalkboard SE','Comic Sans MS',cursive;
+  font-size:clamp(14px,1.7vw,18px);color:#3B4E8C;text-transform:uppercase;letter-spacing:.04em;
+  transform:rotate(-1.1deg);white-space:nowrap}
 .pdate{font-family:'HKHand','Segoe Script','Bradley Hand','Snell Roundhand','Chalkboard SE','Comic Sans MS',cursive;
   font-size:clamp(16px,2vw,21px);color:#12265F;letter-spacing:.004em;white-space:nowrap;
   transform:rotate(-.5deg);transform-origin:0 80%}
@@ -128,14 +131,14 @@ body.turning .turnshade,body.turning-back .turnshade{opacity:1}
 .hero{width:100%;max-width:1080px;margin:0 auto;text-align:center;
   padding:clamp(12px,2.1vh,20px) clamp(16px,5vw,34px) 0;
   }
-.eb{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:800;
+.eb{display:inline-flex;align-items:center;gap:10px;font-size:clamp(11.5px,1.15vw + 7px,14px);font-weight:800;
   line-height:var(--rule);
   letter-spacing:.21em;text-transform:uppercase;color:var(--gold-d);
   opacity:0;animation:up .7s cubic-bezier(.2,.8,.25,1) .1s forwards}
 .eb i{display:block;width:16px;height:1px;background:currentColor;opacity:.55}
 .eb .gm{color:var(--navy)}
 h1{font-family:var(--serif);font-weight:700;color:var(--navy);
-  font-size:clamp(27px,5.6vw,46px);line-height:calc(var(--rule) * 2);letter-spacing:-.032em;
+  font-size:clamp(24px,4.6vw,38px);line-height:calc(var(--rule) * 1.55);letter-spacing:-.03em;
   margin:0;text-wrap:balance}
 h1 .ln{display:block;overflow:hidden;padding-bottom:.15em;margin-bottom:-.15em}
 h1 .ln>span{display:block;transform:translateY(108%);
@@ -143,13 +146,15 @@ h1 .ln>span{display:block;transform:translateY(108%);
 h1 .ln:nth-child(1)>span{animation-delay:.18s}
 h1 .ln:nth-child(2)>span{animation-delay:.3s}
 h1 .sw{position:relative;display:inline-block;white-space:nowrap}
-h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;height:.07em;
-  background:linear-gradient(90deg,rgba(241,165,4,0),var(--gold) 18%,var(--gold-2) 60%,rgba(241,165,4,0));
+h1{position:relative}
+h1 .sw::after{content:none}
+h1::after{content:"";position:absolute;left:0;right:0;bottom:.17em;height:.075em;
+  background:linear-gradient(90deg,rgba(241,165,4,.10),var(--gold) 10%,var(--gold-2) 68%,rgba(241,165,4,.10));
   border-radius:99px;transform:scaleX(0);transform-origin:0 50%;
   animation:ruleIn .9s cubic-bezier(.2,.8,.25,1) .95s forwards}
 @keyframes lineUp{to{transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.sub{margin:0 auto;max-width:42em;color:#4E5C72;
+.sub{margin:5px auto 0;max-width:42em;color:#4E5C72;
   font-size:clamp(13px,1.45vw,15.8px);line-height:var(--rule);
   opacity:0;animation:up .8s cubic-bezier(.2,.8,.25,1) .55s forwards}
 .sub b{color:var(--navy);font-weight:700}
@@ -157,7 +162,7 @@ h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;heigh
 /* ---------- doors ---------- */
 .doors-wrap{width:100%;padding:0 clamp(14px,4.6vw,34px);}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(13px,3vw,44px);
-  max-width:660px;margin:clamp(11px,2vh,20px) auto 0}
+  max-width:660px;margin:clamp(6px,1.1vh,12px) auto 0}
 
 .door{position:relative;display:flex;flex-direction:column;align-items:center;
   gap:0;border-radius:20px;outline:none;
@@ -495,14 +500,14 @@ h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;heigh
 }
 @media (min-width:900px){
   .main{display:grid;grid-template-columns:1fr auto;align-items:center;gap:clamp(30px,4vw,64px);
-    max-width:1200px;margin:0 auto;padding:clamp(16px,4.4vh,46px) clamp(24px,4vw,40px) 0;}
+    max-width:1200px;margin:0 auto;padding:clamp(14px,3vh,34px) clamp(24px,4vw,40px) 0;}
   .hero{text-align:left;padding:0;max-width:none;margin:0}
   .sub{margin-left:0;margin-right:0;max-width:26em}
   .eb{justify-content:flex-start}
   h1{letter-spacing:-.036em}
   .doors-wrap{padding:0}
   .doors{max-width:none;margin:0;gap:clamp(12px,1.2vw,18px)}
-  .doorway{height:clamp(300px,46.5vh,432px);width:calc(clamp(300px,46.5vh,432px) * .8197)}
+  .doorway{height:clamp(300px,42vh,432px);width:calc(clamp(300px,42vh,432px) * .8197)}
 }
 @media (max-width:700px){
 }
@@ -517,7 +522,7 @@ h1 .sw::after{content:"";position:absolute;left:1%;right:1%;bottom:-.085em;heigh
   .doors{gap:11px}
 }
 @media (max-width:520px){
-  .eb{margin-top:var(--rule)}
+  .eb{margin-top:calc(var(--rule) * 1.7)}
   .bb{max-width:calc(100% - 9px)}
   .hero{padding-top:12px}
   .bb-wrap{padding-top:12px;padding-bottom:9px}
@@ -696,6 +701,16 @@ body.arrive-in .shell{animation:arriveIn .72s cubic-bezier(.3,.7,.2,1) both}
 .chip .dot{display:inline-block}
 .chip>svg{display:block}
 .chip .ct #clock{letter-spacing:.06em}
+
+/* ---------- the two ways on ---------- */
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  width:100%;max-width:660px;margin:clamp(10px,1.8vh,18px) auto 0;padding:0 clamp(14px,4.6vw,34px)}
+.navbtn{font-family:var(--serif);font-weight:700;font-size:clamp(11px,1vw + 7px,13.5px);letter-spacing:.02em;
+  color:#0A2A5C;padding:8px 16px;border-radius:9px;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,#F9E3AB,#EFC25E 46%,#D8A038);
+  box-shadow:0 2px 0 rgba(120,80,10,.4), inset 0 1px 0 rgba(255,250,225,.95)}
+.navbtn:active{transform:translateY(1px)}
+@media (min-width:900px){.navrow{max-width:1200px;padding:0 clamp(24px,4vw,40px)}}
 </style>
 </head>
 <body>
@@ -735,15 +750,14 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     <span class="chip" id="chip"><span class="dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5"/></svg><span class="ct"><span id="today">&nbsp;</span><i class="cs" aria-hidden="true"></i><span id="clock">&nbsp;</span></span></span>
   </header>
 
-  <div class="pmeta"><span class="pdate" id="pdate">&nbsp;</span><span class="offnote" id="offnote">No school today.</span></div>
+  <div class="pmeta"><span class="gday" id="greet">Good evening</span></div>
   <span class="pnum" id="pnum" aria-hidden="true">2</span>
 
   <div class="main">
   <section class="hero">
-    <div class="eb"><span class="gm" id="greet">Good evening</span><i></i><span>Session 2027-28</span></div>
+    <div class="eb"><span class="ses">Session 2027-28</span></div>
     <h1>
-      <span class="ln"><span>Who are</span></span>
-      <span class="ln"><span><span class="sw">you</span></span></span>
+      <span class="ln"><span>Who are <span class="sw">you</span></span></span>
     </h1>
     <p class="sub"><b>New</b> starts your record at the school. <b>Existing</b> opens the one already kept for you.</p>
   </section>
@@ -818,6 +832,11 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     </div>
   </div>
 
+  </div>
+
+  <div class="navrow">
+    <a class="navbtn" href="home.html#login" id="gohome">Go to home page</a>
+    <button class="navbtn" type="button" id="goback">Go back</button>
   </div>
 
   <div class="tick" aria-hidden="true"><div class="tick-in" id="tickIn"></div></div>
@@ -1060,14 +1079,14 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       var off = ((baselineOf(sub) % R) + R) % R;
       document.documentElement.style.setProperty('--rule-y', off.toFixed(2) + 'px');
 
-      /* the date is written on the first rule of the sheet */
-      var pm = document.querySelector('.pmeta'), pd = document.getElementById('pdate');
-      if (pm && pd){
+      /* the day sits on the first rule under the header */
+      var pm = document.querySelector('.pmeta'), gd = document.getElementById('greet');
+      if (pm && gd){
         pm.style.top = '0px';
         var head = document.querySelector('header');
         var hb = head ? head.getBoundingClientRect().bottom : 0;
-        var base = baselineOf(pd);
-        var k = Math.ceil((hb + 6 + base - off) / R);
+        var base = baselineOf(gd);
+        var k = Math.ceil((hb + 4 + base - off) / R);
         var first = off + k * R;
         pm.style.top = (first - base).toFixed(2) + 'px';
         var hl = document.getElementById('hlines');
@@ -1376,5 +1395,12 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 })();
 </script>
 
+
+<script>
+(function(){
+  var b = document.getElementById('goback');
+  if (b) b.addEventListener('click', function(){ history.back(); });
+})();
+</script>
 </body>
 </html>
