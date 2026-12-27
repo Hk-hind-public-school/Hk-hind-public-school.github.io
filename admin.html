@@ -1399,24 +1399,11 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 <script>
 (function(){
   'use strict';
-  /* one back model on every page: back moves exactly one page, inside the site, and never leaves it */
-  var IS_HOME = /(^|\/)home\.html$/.test(location.pathname);
-  var PARENT = 'home.html#login';
-  function parentNow(){
-    if (IS_HOME) return location.hash === '#login' ? 'home.html' : null;
-    return PARENT;
-  }
-  function stepBack(){
-    var p = parentNow();
-    if (p){ location.replace(p); return; }
-    /* the top of the site: stay where we are and re-arm the spare entry */
-    try{ history.pushState({hk:1}, '', location.href); }catch(e){}
-  }
-  /* one spare entry so the first press of the phone's back stays in this document and we can catch it */
-  try{ history.pushState({hk:1}, '', location.href); }catch(e){}
-  window.addEventListener('popstate', stepBack);
+  /* back is the browser's own back: one press, one entry, one step. On a page with nothing behind it
+     one spare entry keeps the first press from closing the site; after that there is nothing to undo. */
+  try{ if (history.length <= 1) history.pushState({hk:1}, '', location.href); }catch(e){}
   var b = document.getElementById('goback');
-  if (b) b.addEventListener('click', function(e){ e.preventDefault(); stepBack(); });
+  if (b) b.addEventListener('click', function(e){ e.preventDefault(); history.back(); });
 })();
 </script>
 </body>

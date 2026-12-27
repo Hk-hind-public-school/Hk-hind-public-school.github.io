@@ -1421,6 +1421,43 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
   if (!wrap || !doors || !main) return;
   var board = null, role = null, mode = null;
 
+  /* ---------- history: every step is one entry, so back undoes exactly that step ---------- */
+  function HS(o){ var s = {hk:1}; for (var k in o) s[k] = o[k]; return s; }
+  function mark(o){ try{ history.pushState(HS(o), '', location.href); }catch(e){} }
+  function dropBoard(){
+    if (wrap.querySelector('.board')) return;
+    board = document.createElement('div');
+    board.className = 'board drop';
+    board.innerHTML = '';
+    wrap.appendChild(board);
+  }
+  function resetDoors(){
+    var b = wrap.querySelector('.board');
+    if (b && b.parentNode) b.parentNode.removeChild(b);
+    board = null;
+    doors.classList.remove('breaking','gone');
+    Array.prototype.forEach.call(doors.querySelectorAll('.door'), function(d){ d.classList.remove('opening'); });
+  }
+  function restore(st){
+    st = st && st.hk ? st : {s:'doors'};
+    if (st.s === 'doors'){ role = null; mode = null; resetDoors(); return; }
+    if (st.s === 'door'){
+      mode = null; role = st.role; resetDoors();
+      var d = doors.querySelector('.door[data-door="' + role + '"]');
+      if (d) d.classList.add('opening');
+      return;
+    }
+    role = st.role; mode = st.mode;
+    resetDoors(); dropBoard();
+    doors.classList.add('breaking'); doors.classList.add('gone');
+    if (st.sub === 'creds'){
+      var rec = db()[role === 'teacher' ? 'teachers' : 'drivers'][st.id];
+      if (rec){ el_creds(st.id, rec.pass, rec); return; }
+    }
+    if (st.sub === 'change'){ formChange(); return; }
+    render();
+  }
+
   function db(){ try { var d = JSON.parse(localStorage.getItem(KEY)); return (d && d.teachers && d.drivers) ? d : {teachers:{}, drivers:{}}; } catch(e){ return {teachers:{}, drivers:{}}; } }
   function put(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
   function pass(){ var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', o=''; for (var i=0;i<6;i++) o+=a.charAt(Math.floor(Math.random()*a.length)); return o; }
@@ -1431,6 +1468,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     Array.prototype.forEach.call(doors.querySelectorAll('.door'), function(d){ if (d !== door) d.classList.remove('opening'); });
     door.classList.add('opening');
     role = door.getAttribute('data-door');
+    mark({s:'door', role:role});
   }
 
   doors.addEventListener('click', function(e){
@@ -1444,6 +1482,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
   function choose(r, m){
     if (!r || !m || doors.classList.contains('breaking')) return;
     role = r; mode = m;
+    mark({s:'board', role:r, mode:m, sub:'form'});
     breakAndDrop();
   }
 
@@ -1511,6 +1550,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
     var pw = pass();
     d[key][id] = {id:id, name:name, cls:cls, teacher:tea, mobile:mob, dob:dob, pass:pw, role:role, created:new Date().toISOString()};
     put(d);
+    mark({s:'board', role:role, mode:mode, sub:'creds', id:id});
     el_creds(id, pw, d[key][id]);
   }
 
@@ -1549,6 +1589,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
   }
 
   function formChange(){
+    mark({s:'board', role:role, mode:mode, sub:'change'});
     var el = ui();
     el.innerHTML =
       '<h3>Change password</h3>' +
@@ -1571,13 +1612,21 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
       note.textContent = 'Password changed.';
       setTimeout(formSignin, 700);
     });
-    el.querySelector('#u-back').addEventListener('click', formSignin);
+    el.querySelector('#u-back').addEventListener('click', function(){
+      mark({s:'board', role:role, mode:mode, sub:'form'});
+      formSignin();
+    });
   }
 
   function signIn(rec){
     try { sessionStorage.setItem('hk-session', JSON.stringify({id:rec.id, name:rec.name, role:rec.role})); } catch(e){}
     location.href = 'signedin.html';
   }
+
+  /* the page starts on the doors, and one spare entry keeps the very first back from closing the site */
+  try{ history.replaceState(HS({s:'doors'}), '', location.href); }catch(e){}
+  try{ if (history.length <= 1) history.pushState(HS({s:'doors'}), '', location.href); }catch(e){}
+  window.addEventListener('popstate', function(e){ restore(e.state); });
 })();
 </script>
 
@@ -1585,24 +1634,11 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 <script>
 (function(){
   'use strict';
-  /* one back model on every page: back moves exactly one page, inside the site, and never leaves it */
-  var IS_HOME = /(^|\/)home\.html$/.test(location.pathname);
-  var PARENT = 'home.html#login';
-  function parentNow(){
-    if (IS_HOME) return location.hash === '#login' ? 'home.html' : null;
-    return PARENT;
-  }
-  function stepBack(){
-    var p = parentNow();
-    if (p){ location.replace(p); return; }
-    /* the top of the site: stay where we are and re-arm the spare entry */
-    try{ history.pushState({hk:1}, '', location.href); }catch(e){}
-  }
-  /* one spare entry so the first press of the phone's back stays in this document and we can catch it */
-  try{ history.pushState({hk:1}, '', location.href); }catch(e){}
-  window.addEventListener('popstate', stepBack);
+  /* back is the browser's own back: one press, one entry, one step. On a page with nothing behind it
+     one spare entry keeps the first press from closing the site; after that there is nothing to undo. */
+  try{ if (history.length <= 1) history.pushState({hk:1}, '', location.href); }catch(e){}
   var b = document.getElementById('goback');
-  if (b) b.addEventListener('click', function(e){ e.preventDefault(); stepBack(); });
+  if (b) b.addEventListener('click', function(e){ e.preventDefault(); history.back(); });
 })();
 </script>
 </body>
