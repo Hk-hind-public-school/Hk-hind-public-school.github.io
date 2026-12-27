@@ -94,6 +94,11 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
 .book .block::after{content:"";position:absolute;inset:0;border-radius:inherit;
   background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,0) 45%)}
 /* the cover */
+.cover::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(241,165,4,.045) 0 1px,transparent 1px 7px);
+  opacity:.5}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;border-radius:5px 0 0 5px;
+  background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.12) 62%,rgba(255,255,255,.07));pointer-events:none;z-index:2}
 .cover{position:absolute;inset:0;z-index:6;transform-origin:1.5% 50%;transform-style:preserve-3d;
   border-radius:5px 8px 8px 5px;
   background:linear-gradient(104deg,#0A2347 0%,#01204F 46%,#0B2A5C 80%,#12356E 100%);
@@ -114,7 +119,7 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
 .plate{position:absolute;left:12%;right:12%;bottom:13%;text-align:center;transform:rotateY(180deg);
   backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:0;transition:opacity .5s ease .45s}
 .bk.open .plate{opacity:1}
-.bk.shut .pages{opacity:0;transition:opacity .22s ease}
+
 .plate b{display:block;font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.15em;
   text-transform:uppercase;color:rgba(241,165,4,.95)}
 .plate i{display:block;margin:6px auto 0;width:34px;height:1px;background:rgba(241,165,4,.5)}
@@ -122,7 +127,7 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
   text-transform:uppercase;color:rgba(241,165,4,.6)}
 .cvfoot{backface-visibility:hidden;-webkit-backface-visibility:hidden;position:absolute;left:0;right:0;bottom:34px;font-size:7.6px;font-weight:700;letter-spacing:.16em;
   text-transform:uppercase;color:rgba(247,231,190,.72)}
-.bk.open .cover{transform:rotateY(-180deg)}
+.bk.open .cover{transform:perspective(1400px) rotateY(-180deg)}
 /* the page under it */
 .pages{position:absolute;inset:0;z-index:4;border-radius:5px 8px 8px 5px;overflow:hidden;
   background:linear-gradient(180deg,#FFFDF6,#FBF6E8 60%,#F7F0DE);
@@ -159,6 +164,8 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
 .mark .ink-book{fill:var(--gold-lt)}
 .mark .ink-book2{fill:var(--gold)}
 .mark .ink-line{stroke:var(--navy);stroke-linecap:round;fill:none}
+.mark .draw,.mark .sketch{animation-play-state:paused}
+.bk.writing .mark .draw,.bk.writing .mark .sketch{animation-play-state:running}
 .mark .shoulder{fill:none}
 .mark .head{fill:var(--paper);stroke:var(--navy);fill-opacity:0;animation-name:draw,fillIn}
 @keyframes fillIn{to{fill-opacity:1}}
@@ -227,6 +234,11 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
 .bkw.on{opacity:1;pointer-events:auto}
 .bk{position:relative;width:min(88vw,400px);height:min(74vh,540px);perspective:1500px;transform-origin:50% 50%;will-change:transform;transition:transform .92s cubic-bezier(.5,.05,.3,1)}
 .bk.open{transform:translateX(26%) scale(.52)}
+.bk.forward{transform:translateX(0) scale(1)}
+.bk.forward .cover{opacity:0;transition:opacity .45s ease}
+.bk.forward .plate{opacity:0}
+.bk.turnout{transform:none}
+.bk.turnout .block{opacity:0}
 .bk .shadow{position:absolute;left:4%;right:4%;bottom:-7%;height:8%;border-radius:50%;
   background:radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.6), rgba(0,0,0,0) 72%);filter:blur(3px)}
 .bk .block{position:absolute;top:1.4%;bottom:1.4%;right:-8px;width:10px;border-radius:2px 4px 4px 2px;
@@ -275,23 +287,23 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
       <line x1="150" y1="806" x2="910" y2="806"/>
     </g>
     <defs>
-      <mask id="mA1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 552 62.6 L 481.5 62.6 L 406.5 79.5 L 341.1 107.4 L 280.5 147.3 L 228.4 198.2 L 190.9 253.9 L 167.9 305.4 L 154.6 356.8 L 150.9 386.5" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:0.62s;animation-duration:0.34s;animation-timing-function:linear"/></mask>
-      <mask id="mA2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 515.2 59.5 L 555.4 59.5 L 619.6 68.6 L 682.6 88 L 731 111.6 L 792.8 157 L 847.3 217.6 L 875.1 264.8 L 898.1 323.5 L 912.7 401" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:0.30s;animation-duration:0.34s;animation-timing-function:linear"/></mask>
-      <mask id="mL1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 515.5 748.6 L 477.9 705 L 445.2 679.6 L 389.5 649.9 L 326.5 630.5 L 281.7 623.3 L 193.3 623.9 L 118.2 636.6 L 52.9 660.2" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.24s;animation-duration:0.34s"/></mask>
-      <mask id="mR1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 533.6 749.8 L 578.4 698.3 L 625.7 666.8 L 677.7 643.2 L 723.7 631.1 L 783.1 624.5 L 866.6 627.5 L 924.8 638.4 L 996.2 662.6" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.24s;animation-duration:0.34s"/></mask>
-      <mask id="mL2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 490 760.7 L 440.4 726.8 L 384.7 701.4 L 330.2 685 L 276.9 675.9 L 194.5 672.3 L 137.6 676.5 L 73.4 687.4 L 14.1 705" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:1.38s;animation-duration:0.30s"/></mask>
-      <mask id="mR2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 559.1 761.3 L 603.9 731 L 668 701.4 L 712.8 688 L 783.1 675.9 L 857 673.5 L 921.1 678.4 L 989 691.1 L 1039.8 706.2" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:1.38s;animation-duration:0.30s"/></mask>
-      <mask id="mL3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 514.2 797 L 463.4 768.6 L 435.5 757.7 L 364.1 737.7 L 314.4 730.4 L 230.9 728 L 190.9 731 L 113.4 745 L 54.1 764.3" fill="none" stroke="#fff" stroke-width="62" style="animation-delay:1.52s;animation-duration:0.28s"/></mask>
-      <mask id="mR3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 538.5 796.4 L 586.9 771 L 635.3 753.4 L 698.3 737.7 L 751.6 731.6 L 827.9 730.4 L 884.8 735.9 L 973.2 754.6 L 1010.8 768" fill="none" stroke="#fff" stroke-width="68" style="animation-delay:1.52s;animation-duration:0.28s"/></mask>
+      <mask id="mA1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 552 62.6 L 481.5 62.6 L 406.5 79.5 L 341.1 107.4 L 280.5 147.3 L 228.4 198.2 L 190.9 253.9 L 167.9 305.4 L 154.6 356.8 L 150.9 386.5" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:0.24s;animation-duration:1.05s;animation-timing-function:linear"/></mask>
+      <mask id="mA2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 515.2 59.5 L 555.4 59.5 L 619.6 68.6 L 682.6 88 L 731 111.6 L 792.8 157 L 847.3 217.6 L 875.1 264.8 L 898.1 323.5 L 912.7 401" fill="none" stroke="#fff" stroke-width="121" style="animation-delay:0.24s;animation-duration:1.05s;animation-timing-function:linear"/></mask>
+      <mask id="mL1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 515.5 748.6 L 477.9 705 L 445.2 679.6 L 389.5 649.9 L 326.5 630.5 L 281.7 623.3 L 193.3 623.9 L 118.2 636.6 L 52.9 660.2" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.92s;animation-duration:0.64s"/></mask>
+      <mask id="mR1" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 533.6 749.8 L 578.4 698.3 L 625.7 666.8 L 677.7 643.2 L 723.7 631.1 L 783.1 624.5 L 866.6 627.5 L 924.8 638.4 L 996.2 662.6" fill="none" stroke="#fff" stroke-width="70" style="animation-delay:1.92s;animation-duration:0.64s"/></mask>
+      <mask id="mL2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 490 760.7 L 440.4 726.8 L 384.7 701.4 L 330.2 685 L 276.9 675.9 L 194.5 672.3 L 137.6 676.5 L 73.4 687.4 L 14.1 705" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:2.10s;animation-duration:0.64s"/></mask>
+      <mask id="mR2" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 559.1 761.3 L 603.9 731 L 668 701.4 L 712.8 688 L 783.1 675.9 L 857 673.5 L 921.1 678.4 L 989 691.1 L 1039.8 706.2" fill="none" stroke="#fff" stroke-width="56" style="animation-delay:2.10s;animation-duration:0.64s"/></mask>
+      <mask id="mL3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 514.2 797 L 463.4 768.6 L 435.5 757.7 L 364.1 737.7 L 314.4 730.4 L 230.9 728 L 190.9 731 L 113.4 745 L 54.1 764.3" fill="none" stroke="#fff" stroke-width="62" style="animation-delay:2.26s;animation-duration:0.64s"/></mask>
+      <mask id="mR3" maskUnits="userSpaceOnUse"><path class="draw" pathLength="1" d="M 538.5 796.4 L 586.9 771 L 635.3 753.4 L 698.3 737.7 L 751.6 731.6 L 827.9 730.4 L 884.8 735.9 L 973.2 754.6 L 1010.8 768" fill="none" stroke="#fff" stroke-width="68" style="animation-delay:2.26s;animation-duration:0.64s"/></mask>
     <path id="mA1p" d="M 552 62.6 L 481.5 62.6 L 406.5 79.5 L 341.1 107.4 L 280.5 147.3 L 228.4 198.2 L 190.9 253.9 L 167.9 305.4 L 154.6 356.8 L 150.9 386.5" fill="none"/>
     </defs>
 
     <path id="arcPath" class="ink-arc" d="M 506.3 45 L 593.8 48.7 L 676.3 70.5 L 750.6 108.3 L 809 155.7 L 846.9 199.6 L 861.5 221.6 L 893.2 287.4 L 910.2 360.4 L 912.7 399.1 L 910.2 433.4 L 905.4 376 L 889.5 316.3 L 862.8 259.3 L 818.9 199.5 L 789.7 170.3 L 759.1 145.8 L 691 106.9 L 621.6 83.8 L 554.9 74.1 L 488.1 76.5 L 417.6 91.1 L 373.8 106.9 L 338.6 123.9 L 280.1 162.9 L 227.6 214.2 L 189.9 270.2 L 163.1 334.7 L 153.4 374.8 L 150.9 404.4 L 154.6 340.9 L 170.4 282.4 L 209.4 208.3 L 247.9 161.4 L 305.7 113.1 L 365.4 80.2 L 422.4 59.6 L 465 49.9 L 506.2 45 Z" mask="url(#mA1)"/>
     <path class="ink-arc" d="M 506.3 45 L 593.8 48.7 L 676.3 70.5 L 750.6 108.3 L 809 155.7 L 846.9 199.6 L 861.5 221.6 L 893.2 287.4 L 910.2 360.4 L 912.7 399.1 L 910.2 433.4 L 905.4 376 L 889.5 316.3 L 862.8 259.3 L 818.9 199.5 L 789.7 170.3 L 759.1 145.8 L 691 106.9 L 621.6 83.8 L 554.9 74.1 L 488.1 76.5 L 417.6 91.1 L 373.8 106.9 L 338.6 123.9 L 280.1 162.9 L 227.6 214.2 L 189.9 270.2 L 163.1 334.7 L 153.4 374.8 L 150.9 404.4 L 154.6 340.9 L 170.4 282.4 L 209.4 208.3 L 247.9 161.4 L 305.7 113.1 L 365.4 80.2 L 422.4 59.6 L 465 49.9 L 506.2 45 Z" mask="url(#mA2)"/>
-    <path class="draw ink-line shoulder sh-big" pathLength="1" d="M 200.6 512.5 C 267.2 312 751.6 312 819.4 502.8" style="animation-delay:0.86s;animation-duration:0.36s"/>
-    <path class="draw ink-line shoulder sh-small" pathLength="1" d="M 507 541.5 C 528.8 488.2 693.5 483.4 720.1 539.1" style="animation-delay:1.02s;animation-duration:0.30s"/>
-    <g><circle class="draw head head-big" pathLength="1" cx="485.2" cy="260.6" r="110.8" style="animation-delay:0.86s,1.17s;animation-duration:0.36s,.01s"/></g>
-    <g><circle class="draw head head-small" pathLength="1" cx="606.3" cy="432.5" r="71.4" style="animation-delay:1.02s,1.27s;animation-duration:0.3s,.01s"/></g>
+    <path class="draw ink-line shoulder sh-big" pathLength="1" d="M 200.6 512.5 C 267.2 312 751.6 312 819.4 502.8" style="animation-delay:1.26s;animation-duration:0.72s"/>
+    <path class="draw ink-line shoulder sh-small" pathLength="1" d="M 507 541.5 C 528.8 488.2 693.5 483.4 720.1 539.1" style="animation-delay:1.62s;animation-duration:0.56s"/>
+    <g><circle class="draw head head-big" pathLength="1" cx="485.2" cy="260.6" r="110.8" style="animation-delay:1.04s,1.20s;animation-duration:0.72s,.01s"/></g>
+    <g><circle class="draw head head-small" pathLength="1" cx="606.3" cy="432.5" r="71.4" style="animation-delay:1.46s,1.62s;animation-duration:0.56s,.01s"/></g>
     <path class="ink-book2" d="M 238.7 606.9 L 283.6 606.9 L 332.3 613 L 331.6 615.3 L 349.2 616.6 L 376.4 627.4 L 380.8 626.3 L 386 631 L 406.5 637.4 L 415 644.3 L 421.1 644.6 L 450.4 664.2 L 478.7 690.1 L 501.9 721.9 L 512.9 742.6 L 514.1 751.1 L 486.6 727.1 L 421.1 684.6 L 377.5 667.3 L 376 663.9 L 349.9 657.8 L 351 655.6 L 346.2 656.6 L 347.8 654.8 L 343.3 653 L 332.9 652.9 L 334.5 651.2 L 329.8 649.3 L 317.1 649.2 L 314.1 645.7 L 291.7 644.4 L 295.9 643 L 285.7 643.2 L 289.9 641.8 L 281.2 639.6 L 272.6 642 L 246.1 637.2 L 230 638.4 L 241.4 638.4 L 241.2 636 L 167.2 637.2 L 125.9 642.9 L 128.8 644.4 L 117.4 643.3 L 103.5 649.2 L 85.9 650.5 L 86.5 652.9 L 75 652.9 L 68.4 657.7 L 53.2 660.1 L 88 640.9 L 98.6 639.5 L 133 625.1 L 138.5 626.3 L 167.1 616.6 L 183.3 616.6 L 182.7 614.2 L 188.1 615.4 L 187.6 613 L 193.7 611.8 L 227.9 610.5 L 225.1 608.1 L 236.4 609.3 L 238.5 606.9 Z" mask="url(#mL1)"/>
     <path class="ink-book2" d="M 754.6 609.3 L 824.9 610.5 L 884.5 620.2 L 883.8 622.6 L 889.4 621.4 L 887.5 623.8 L 902.7 625.1 L 906.8 628.6 L 911.1 627.5 L 909.3 629.9 L 924.5 631.2 L 926.2 634.7 L 951.3 640.9 L 995.9 662.3 L 990.5 663.8 L 965 656.5 L 962.1 653 L 931.2 649.3 L 908.7 642 L 893.8 640.8 L 893.2 643 L 897.8 643.2 L 892.6 643.2 L 866.1 638.4 L 798.1 638.4 L 737.4 645.7 L 733.9 647.7 L 735.6 649.3 L 724.1 649.3 L 718.5 650.9 L 719.8 652.9 L 681.6 661.5 L 682.3 663.8 L 678 662.7 L 670.4 668.6 L 629.2 683.4 L 629.4 686.6 L 605 697.9 L 579.9 716.8 L 578 715.1 L 536.6 752.9 L 533.9 751.2 L 544.7 725.5 L 564.4 697.2 L 591.4 670.3 L 618.2 650.8 L 650.3 634.8 L 653.6 635.8 L 657.2 631.2 L 685.2 621.5 L 718.5 616.6 L 724.1 613 L 761 610.6 L 754.4 609.3 Z" mask="url(#mR1)"/>
     <path class="ink-book" d="M 195.1 656.6 L 276.5 659 L 311.6 665.1 L 361.4 679.6 L 405.3 699.1 L 440.6 719.8 L 466.2 738.1 L 489.7 760.4 L 437.9 733 L 380.8 712.3 L 343.1 702.6 L 280 692.9 L 163.6 688 L 89.7 692.9 L 14.4 704.9 L 34.8 694.2 L 103.9 671.1 L 194.9 656.6 Z" mask="url(#mL2)"/>
@@ -323,6 +335,7 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
         <div class="pnum">1</div>
         <div class="sweep"></div>
       </div>
+      <div class="leaf3" aria-hidden="true"><div class="plines"></div></div>
       <div class="cover" id="cover">
         <div class="cvin">
           <div class="cvmedal"><svg class="crest" viewBox="0 0 100 74" aria-hidden="true">
@@ -399,7 +412,7 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
   var left = false;
   function leave(){ if (left) return; left = true; location.replace('home.html#login'); }
 
-  var SPEED = 480, HOP = 0.045, plan = [], total = 0;
+  var SPEED = 760, HOP = 0.055, plan = [], total = 0;
 
   function pt(p, at, m){
     var q = p.getPointAtLength(at);
@@ -412,7 +425,8 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
     strokes.forEach(function(p){
       var len = p.getTotalLength(); if (!len) return;
       var d = Math.max(.06, len / SPEED);
-      plan.push({p:p, len:len, a:t, b:t + d, m:p.getScreenCTM()});
+      var m = p.getScreenCTM();
+      plan.push({p:p, len:len, a:t, b:t + d, m:m, p0:pt(p,0,m), p1:pt(p,len,m)});
       t += d + HOP;
     });
     total = t; window.__hkt = t;
@@ -432,7 +446,16 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
     if (seg >= 0){
       var s = plan[seg];
       if (t <= s.a){
-        place(pt(s.p, 0, s.m), 0, 0);
+        /* the hand travels to the next stroke instead of jumping */
+        var prev = plan[seg-1];
+        if (prev){
+          var k0 = Math.max(0, Math.min(1, (t - prev.b) / Math.max(.0001, s.a - prev.b)));
+          var gx = prev.p1.x + (s.p0.x - prev.p1.x) * k0;
+          var gy = prev.p1.y + (s.p0.y - prev.p1.y) * k0;
+          place({x:gx, y:gy}, Math.atan2(s.p0.y - prev.p1.y, s.p0.x - prev.p1.x) + Math.PI/2, .45);
+        } else {
+          place(s.p0, 0, 0);
+        }
       } else {
         var k = (t - s.a) / (s.b - s.a), at = k * s.len;
         var q = pt(s.p, at, s.m), q2 = pt(s.p, Math.min(s.len, at + 1.4), s.m);
@@ -449,9 +472,8 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
       if (!done){
         done = true;
         setTimeout(function(){ pages.classList.add('swept'); }, 240);
-        setTimeout(function(){ pages.classList.add('turn'); }, 820);
-        setTimeout(function(){ book.classList.remove('open'); book.classList.add('shut'); }, 1900);
-        setTimeout(leave, 3200);
+        setTimeout(function(){ book.classList.add('turnout'); }, 140);
+        setTimeout(leave, 900);
       }
       return;
     }
@@ -466,16 +488,17 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
       wrap.classList.add('on');
       setTimeout(function(){
         book.classList.add('open');
+        setTimeout(function(){ book.classList.add('forward'); }, 900);
         setTimeout(function(){
+          book.classList.add('writing');
           build();
+          if (!reduce) setTimeout(function(){ requestAnimationFrame(write); }, 1250);
           if (reduce){
             strokes.forEach(function(p){ p.style.strokeDashoffset = 0; });
             if (nib) nib.style.opacity = 0;
-            setTimeout(leave, 900);
-          } else {
-            requestAnimationFrame(write);
+            setTimeout(leave, 620);
           }
-        }, reduce ? 60 : 1000);
+        }, reduce ? 60 : 1900);
       }, 360);
     }, 260);
   }
@@ -516,11 +539,25 @@ html,body{background:radial-gradient(120% 80% at 50% -10%,#123A6E 0%,#0A2347 42%
 .pwork .ps{width:70%;margin-top:10px}
 /* the closed book is the first frame: no card, no fade in */
 .bkw{opacity:1;pointer-events:auto}
-.bk{width:min(88vw,400px);height:min(74vh,540px)}
+.bk{width:min(88vw,400px);height:min(74vh,540px);perspective:none}
 .bk.open{transform:translateX(26%) scale(.52)}
 @media (min-width:900px){
   .bk{width:min(46vw,430px);height:min(78vh,640px)}
 }
+/* last word on the book's geometry and the sequence */
+.bk{width:min(88vw,400px);height:min(74vh,540px)}
+.bk.open{transform:translateX(26%) scale(.52)}
+.bk.forward{transform:translateX(0) scale(1)}
+.bk.forward .cover{opacity:0;transition:opacity .45s ease}
+.bk.forward .plate{opacity:0}
+.bk.turnout{transform:none}
+.bk.turnout .block{opacity:0}
+.leaf3{position:absolute;inset:0;z-index:7;border-radius:5px 8px 8px 5px;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF6,#FBF6E8 60%,#F7F0DE);
+  box-shadow:inset -18px 0 30px -22px rgba(120,100,60,.5),inset 1px 0 0 rgba(255,255,255,.9);
+  transform-origin:1.5% 50%;opacity:0;pointer-events:none;
+  transition:transform 1s cubic-bezier(.42,.04,.3,1),opacity .09s linear}
+.bk.turnout .leaf3{opacity:1;transform:rotateY(-180deg);transition:transform 1s cubic-bezier(.42,.04,.3,1),opacity .09s linear}
 </style>
 </body>
 </html>
