@@ -231,7 +231,7 @@ h1 .app .ring path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:r
 @keyframes sheen{0%,74%{left:-70%;opacity:0}78%{opacity:1}94%{left:130%;opacity:0}100%{left:130%;opacity:0}}
 
 /* ---------- the blackboard ---------- */
-.board{width:100%;max-width:520px;margin:clamp(14px,2.6vh,26px) auto 0;
+.board{position:relative;width:100%;max-width:520px;margin:clamp(14px,2.6vh,26px) auto 0;
   opacity:0;transform:translateY(12px);animation:rise .9s cubic-bezier(.2,.8,.25,1) 1.02s forwards;
   cursor:default}
 .board.live{cursor:pointer}
@@ -280,9 +280,17 @@ h1 .app .ring path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:r
 .stick{position:absolute;left:16px;bottom:9px;width:30px;height:4.5px;border-radius:2.5px;
   background:linear-gradient(180deg,#FFFDF6,#D9D3C0);box-shadow:0 1px 2px rgba(0,0,0,.5);
   transform:rotate(-4deg);pointer-events:none;opacity:.9}
-.board .hint{position:absolute;right:12px;bottom:8px;font-family:var(--hand);font-size:10px;
-  color:rgba(242,239,226,.55);letter-spacing:.03em;pointer-events:none;opacity:0;transition:opacity .4s ease}
-body.off .board.live .hint{opacity:1}
+/* the little line under the board, Sunday only: tap to party */
+.board .tapnote{position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center;
+  font-family:var(--hand);font-size:clamp(11.5px,3.1vw,14px);line-height:1.3;letter-spacing:.035em;
+  color:rgba(18,38,95,.68);pointer-events:none;opacity:0;transform:rotate(-.7deg);
+  transition:opacity .45s ease;white-space:nowrap}
+.board .tapnote .em{font-size:1.18em;vertical-align:-.12em}
+body.off .board.live .tapnote{opacity:1}
+@media (prefers-reduced-motion: no-preference){
+  body.off .board.live .tapnote{animation:tapbreathe 3.6s ease-in-out infinite}
+  @keyframes tapbreathe{0%,100%{opacity:.7}50%{opacity:1}}
+}
 
 /* ---------- the white bottom margin ---------- */
 .bot{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -320,6 +328,8 @@ body.shake .page{animation:shake .5s ease}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
 
 /* ---------- the party, on a Sunday tap of the board ---------- */
+.popper{position:fixed;inset:0;z-index:90;pointer-events:none}
+.popper canvas{position:absolute;inset:0;width:100%;height:100%}
 .party{position:fixed;inset:0;z-index:80;pointer-events:none}
 .party canvas{position:absolute;inset:0;width:100%;height:100%}
 .party .ribbon{position:absolute;left:50%;top:15.5%;transform:translate(-50%,-50%) rotate(-3deg) scale(.8);
@@ -439,7 +449,6 @@ body.off .bldg svg .stamp{opacity:1;animation:stampdown .8s cubic-bezier(.2,1.15
   .brand{gap:6px}
   .locpin{width:15px;height:19px}
   .doodle{display:none}
-  .board .hint{display:none}
   .sub{display:none}
   h1{font-size:clamp(21px,7.2vw,31px);line-height:1.12}
   h1 br{display:none}
@@ -645,9 +654,9 @@ body.off .bldg svg .stamp{opacity:1;animation:stampdown .8s cubic-bezier(.2,1.15
             <span class="eraser" id="eraser" aria-hidden="true"></span>
             <canvas class="dust" id="dust" aria-hidden="true"></canvas>
             <span class="stick" aria-hidden="true"></span>
-            <span class="hint">tap for a party</span>
           </div>
         </div>
+        <span class="tapnote">tap to party <span class="em">🎉</span></span>
       </div>
 
       <div class="rside">
@@ -1123,116 +1132,246 @@ body.off .bldg svg .stamp{opacity:1;animation:stampdown .8s cubic-bezier(.2,1.15
     boardEl.setAttribute('aria-label','Blackboard. Tap for a Sunday party.');
   }
   var partyOn = false;
+  var burstWrap = null;
 
-  function bandParty(){
-    partyOn = true;
-    var el = fxLayer();
-    el.innerHTML = '<div class="fxparty"><canvas></canvas><span class="fxtxt">Sunday! School is off</span></div>';
-    fxPlace();
-    body.classList.add('fx-on');
-    requestAnimationFrame(function(){ el.classList.add('on'); });
-    fxBusy = true;
-    var cnv = el.querySelector('canvas');
-    var c2 = cnv.getContext('2d');
+  /* ---------- the party popper you can hear ---------- */
+  function playPopper(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx){
+        try{ actx = new AC(); }catch(e){ actx = null; return; }
+      }
+      /* the tap is the gesture: resume a suspended context right here, before any sound */
+      if (actx.state === 'suspended' && actx.resume){
+        var pr = actx.resume();
+        if (pr && pr.catch) pr.catch(function(){});
+      }
+      var t0 = actx.currentTime + 0.004;
+
+      var master = actx.createGain();
+      master.gain.value = 0.42;
+      master.connect(actx.destination);
+
+      /* 1. the pop: a short crack of noise through a bandpass that drops fast */
+      var len = Math.floor(actx.sampleRate * 0.22);
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++){
+        var q = i / len;
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - q, 4);
+      }
+      var src = actx.createBufferSource();
+      src.buffer = buf;
+      var bp = actx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2800, t0);
+      bp.frequency.exponentialRampToValueAtTime(700, t0 + 0.18);
+      bp.Q.value = 0.9;
+      var ng = actx.createGain();
+      ng.gain.setValueAtTime(0.85, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.2);
+      src.connect(bp); bp.connect(ng); ng.connect(master);
+      src.start(t0);
+
+      /* the body of the pop: a small low thump under the crack */
+      var thump = actx.createOscillator();
+      thump.type = 'sine';
+      thump.frequency.setValueAtTime(190, t0);
+      thump.frequency.exponentialRampToValueAtTime(72, t0 + 0.13);
+      var tg = actx.createGain();
+      tg.gain.setValueAtTime(0.0001, t0);
+      tg.gain.exponentialRampToValueAtTime(0.45, t0 + 0.008);
+      tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+      thump.connect(tg); tg.connect(master);
+      thump.start(t0); thump.stop(t0 + 0.2);
+
+      /* 2. the shower: bright sparkles tripping down, over a soft hiss of paper */
+      var notes = [2637, 3136, 2349, 3520, 2794, 2093, 2960, 1760, 3322, 2489];
+      for (var n = 0; n < notes.length; n++){
+        var at = t0 + 0.05 + n * 0.055 + Math.random() * 0.02;
+        var o = actx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(notes[n], at);
+        var g2 = actx.createGain();
+        g2.gain.setValueAtTime(0.0001, at);
+        g2.gain.exponentialRampToValueAtTime(0.14, at + 0.006);
+        g2.gain.exponentialRampToValueAtTime(0.0001, at + 0.13);
+        o.connect(g2); g2.connect(master);
+        o.start(at); o.stop(at + 0.16);
+      }
+      var hlen = Math.floor(actx.sampleRate * 0.9);
+      var hbuf = actx.createBuffer(1, hlen, actx.sampleRate);
+      var hc = hbuf.getChannelData(0);
+      for (var k = 0; k < hlen; k++){
+        var q2 = k / hlen;
+        hc[k] = (Math.random() * 2 - 1) * Math.pow(1 - q2, 2.2);
+      }
+      var hsrc = actx.createBufferSource();
+      hsrc.buffer = hbuf;
+      var hp = actx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3200;
+      var hg = actx.createGain();
+      hg.gain.setValueAtTime(0.0001, t0 + 0.04);
+      hg.gain.exponentialRampToValueAtTime(0.11, t0 + 0.13);
+      hg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
+      hsrc.connect(hp); hp.connect(hg); hg.connect(master);
+      hsrc.start(t0 + 0.04);
+
+      master.gain.setValueAtTime(0.42, t0 + 1.0);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15);
+      setTimeout(function(){ try{ master.disconnect(); }catch(e){} }, 1700);
+    }
+    catch(e){}
+  }
+
+  /* ---------- the party popper you can see: one burst out of the board ---------- */
+  function burst(){
+    var r = boardEl.getBoundingClientRect();
     var dpr = Math.min(devicePixelRatio || 1, 2);
-    var W = el.clientWidth, H = el.clientHeight;
-    cnv.width = W * dpr; cnv.height = H * dpr;
+    if (burstWrap){ burstWrap.remove(); burstWrap = null; }
+    burstWrap = document.createElement('div');
+    burstWrap.className = 'popper';
+    burstWrap.setAttribute('aria-hidden','true');
+    var cnv = document.createElement('canvas');
+    burstWrap.appendChild(cnv);
+    document.body.appendChild(burstWrap);
+    var c2 = cnv.getContext('2d');
+    var vw = innerWidth, vh = innerHeight;
+    cnv.width = Math.round(vw * dpr); cnv.height = Math.round(vh * dpr);
     c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var cols = ['#F1A504','#C2562B','#1F6F6B','#6B3F8C','#E85D75','#FFD166','#7FC8A9'];
-    var bits = [];
-    for (var i = 0; i < 64; i++){
+
+    var wide = vw >= 860, sc = wide ? 1.22 : 1;
+    var ox = r.left + r.width / 2, oy = r.top + 8;
+    var cols = ['#F1A504','#C2562B','#1F6F6B','#6B3F8C','#E85D75','#FFD166','#7FC8A9','#FFFDF6'];
+    var bits = [], streamers = [], i, ang, sp;
+    for (i = 0; i < (wide ? 330 : 230); i++){
+      ang = -Math.PI / 2 + (Math.random() - .5) * 2.25;
+      sp = 4.6 + Math.random() * 9.6;
       bits.push({
-        x: W * .5 + (Math.random() - .5) * W * .92,
-        y: H * .98,
-        vx: (Math.random() - .5) * 3.2,
-        vy: -(1.4 + Math.random() * 3.2),
-        w: 2.6 + Math.random() * 3.6, h: 4 + Math.random() * 4.4,
-        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .34,
-        col: cols[(Math.random() * cols.length) | 0]
+        x: ox + (Math.random() - .5) * r.width * .55, y: oy + (Math.random() - .5) * 8,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        w: (3.4 + Math.random() * 3.8) * sc, h: (6 + Math.random() * 5.2) * sc,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .42,
+        col: cols[(Math.random() * cols.length) | 0],
+        ph: Math.random() * 6.28, sw: .5 + Math.random() * 1.7,
+        life: 0, max: 2400 + Math.random() * 1300
       });
     }
+    for (i = 0; i < (wide ? 30 : 22); i++){
+      ang = -Math.PI / 2 + (Math.random() - .5) * 2.0;
+      sp = 6.5 + Math.random() * 7.5;
+      streamers.push({
+        x: ox + (Math.random() - .5) * r.width * .5, y: oy,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        len: (26 + Math.random() * 34) * sc, w: (3 + Math.random() * 2.6) * sc,
+        col: cols[(Math.random() * cols.length) | 0],
+        ph: Math.random() * 6.28, sw: 1.6 + Math.random() * 2.4,
+        life: 0, max: 2000 + Math.random() * 900
+      });
+    }
+
     var t0 = performance.now(), prev = t0;
     (function frame(t){
-      var dt = Math.min(40, t - prev); prev = t;
-      c2.clearRect(0, 0, W, H);
-      for (var i = 0; i < bits.length; i++){
-        var p = bits[i];
-        p.vy += 0.055 * (dt / 16);
-        p.x += p.vx * dt / 16; p.y += p.vy * dt / 16;
-        p.rot += p.vr * dt / 16;
+      var dt = Math.min(34, t - prev); prev = t;
+      var f = dt / 16, age = t - t0, alive = false, j, p, s;
+      c2.clearRect(0, 0, vw, vh);
+
+      /* the flash at the mouth of the popper */
+      if (age < 240){
+        var k = age / 240, rad = 34 + 130 * k;
+        var gr = c2.createRadialGradient(ox, oy, 0, ox, oy, rad);
+        gr.addColorStop(0, 'rgba(255,253,246,.9)');
+        gr.addColorStop(.42, 'rgba(255,209,102,.42)');
+        gr.addColorStop(1, 'rgba(255,209,102,0)');
         c2.save();
-        c2.translate(p.x, p.y); c2.rotate(p.rot);
-        c2.globalAlpha = Math.max(0, 1 - Math.max(0, (t - t0 - 1400) / 800));
+        c2.globalAlpha = 1 - k;
+        c2.fillStyle = gr;
+        c2.beginPath(); c2.arc(ox, oy, rad, 0, 6.2832); c2.fill();
+        c2.restore();
+      }
+
+      /* streamers: a wavy ribbon trailing the head */
+      for (i = 0; i < streamers.length; i++){
+        s = streamers[i];
+        s.life += dt;
+        if (s.life > s.max) continue;
+        alive = true;
+        s.vy += 0.105 * f;
+        s.vx *= Math.pow(0.984, f);
+        s.vy *= Math.pow(0.986, f);
+        s.x += (s.vx + Math.sin(s.life / 190 + s.ph) * s.sw) * f;
+        s.y += s.vy * f;
+        var spd = Math.sqrt(s.vx * s.vx + s.vy * s.vy) || 0.001;
+        var ux = s.vx / spd, uy = s.vy / spd;
+        var fade = Math.min(1, Math.max(0, (s.max - s.life) / (s.max * .45)));
+        c2.save();
+        c2.globalAlpha = fade;
+        c2.strokeStyle = s.col;
+        c2.lineWidth = s.w;
+        c2.lineCap = 'round';
+        c2.beginPath();
+        c2.moveTo(s.x, s.y);
+        for (j = 1; j <= 6; j++){
+          var q = j / 6;
+          var wob = Math.sin(q * 3.4 + s.ph + s.life / 150) * 7 * q;
+          c2.lineTo(s.x - ux * s.len * q - uy * wob, s.y - uy * s.len * q + ux * wob);
+        }
+        c2.stroke();
+        c2.restore();
+      }
+
+      /* confetti: paper squares that twist as they fall */
+      for (i = 0; i < bits.length; i++){
+        p = bits[i];
+        p.life += dt;
+        if (p.life > p.max) continue;
+        alive = true;
+        p.vy += 0.092 * f;
+        p.vx *= Math.pow(0.986, f);
+        p.vy *= Math.pow(0.986, f);
+        p.x += (p.vx + Math.sin(p.life / 210 + p.ph) * p.sw) * f;
+        p.y += p.vy * f;
+        p.rot += p.vr * f;
+        var fade2 = Math.min(1, Math.max(0, (p.max - p.life) / (p.max * .35)));
+        c2.save();
+        c2.globalAlpha = fade2;
+        c2.translate(p.x, p.y);
+        c2.rotate(p.rot);
+        c2.scale(1, .35 + .65 * Math.abs(Math.cos(p.life / 170 + p.ph)));
         c2.fillStyle = p.col;
         c2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         c2.restore();
       }
-      if (t - t0 < 2400) requestAnimationFrame(frame);
-      else c2.clearRect(0, 0, W, H);
+
+      if (alive && age < 3600) requestAnimationFrame(frame);
+      else {
+        c2.clearRect(0, 0, vw, vh);
+        if (burstWrap){ burstWrap.remove(); burstWrap = null; }
+      }
     })(t0);
-    clearTimeout(fxTimer);
-    fxTimer = setTimeout(function(){ fxClear(); partyOn = false; }, 2500);
   }
 
   function party(){
     if (partyOn || !isSunday) return;
     if (fxBusy) fxClear();
-    if (window.innerWidth < 860){ bandParty(); return; }
     partyOn = true;
-    var wrap = document.createElement('div');
-    wrap.className = 'party';
-    wrap.innerHTML = '<canvas></canvas><div class="ribbon">Sunday! School is off &#127881;</div>';
-    document.body.appendChild(wrap);
-    requestAnimationFrame(function(){ wrap.classList.add('on'); });
-    var cnv = wrap.querySelector('canvas');
-    var c2 = cnv.getContext('2d');
-    var dpr = Math.min(devicePixelRatio || 1, 2);
-    var vw = innerWidth, vh = innerHeight;
-    cnv.width = vw * dpr; cnv.height = vh * dpr;
-    c2.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var r = slate.getBoundingClientRect();
-    var cols = ['#F1A504','#C2562B','#1F6F6B','#6B3F8C','#E85D75','#FFD166','#7FC8A9'];
-    var bits = [];
-    for (var i = 0; i < 170; i++){
-      var ang = -Math.PI / 2 + (Math.random() - .5) * 2.2;
-      var sp = 5 + Math.random() * 9;
-      bits.push({
-        x: r.left + r.width / 2 + (Math.random() - .5) * r.width * .5,
-        y: r.top + r.height * .45,
-        vx: Math.cos(ang) * sp * (1 + Math.random()),
-        vy: Math.sin(ang) * sp,
-        w: 4 + Math.random() * 6, h: 6 + Math.random() * 10,
-        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35,
-        col: cols[(Math.random() * cols.length) | 0], life: 0, max: 2200 + Math.random() * 1400
-      });
+    playPopper();
+    burst();
+    if (window.innerWidth < 860){
+      fxOpen('<div class="fxparty"><span class="fxtxt">Sunday! School is off</span></div>');
+      fxTimer = setTimeout(fxClear, 2800);
+    } else {
+      var wrap = document.createElement('div');
+      wrap.className = 'party';
+      wrap.innerHTML = '<div class="ribbon">Sunday! School is off &#127881;</div>';
+      document.body.appendChild(wrap);
+      requestAnimationFrame(function(){ wrap.classList.add('on'); });
+      setTimeout(function(){ wrap.classList.remove('on'); }, 2800);
+      setTimeout(function(){ wrap.remove(); }, 3400);
     }
-    var t0 = performance.now(), prev = t0;
-    (function frame(t){
-      var dt = Math.min(40, t - prev); prev = t;
-      c2.clearRect(0, 0, vw, vh);
-      var alive2 = false;
-      for (var i = 0; i < bits.length; i++){
-        var p = bits[i];
-        p.life += dt;
-        if (p.life > p.max) continue;
-        alive2 = true;
-        p.vy += 0.00035 * dt * 60;
-        p.vx *= 0.995;
-        p.x += p.vx * dt / 16; p.y += p.vy * dt / 16;
-        p.rot += p.vr * dt / 16;
-        var fade = 1 - Math.max(0, (p.life - p.max * .7) / (p.max * .3));
-        c2.save();
-        c2.translate(p.x, p.y); c2.rotate(p.rot);
-        c2.globalAlpha = Math.max(0, fade);
-        c2.fillStyle = p.col;
-        c2.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        c2.restore();
-      }
-      if (alive2 && t - t0 < 4200){ requestAnimationFrame(frame); }
-      else { c2.clearRect(0, 0, vw, vh); }
-    })(t0);
-    setTimeout(function(){ wrap.classList.remove('on'); }, 3200);
-    setTimeout(function(){ wrap.remove(); partyOn = false; }, 4200);
+    setTimeout(function(){ partyOn = false; }, 3600);
   }
   if (isSunday){
     boardEl.addEventListener('click', party);
