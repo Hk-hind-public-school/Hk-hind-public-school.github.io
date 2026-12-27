@@ -114,6 +114,7 @@ h2{margin:22px 0 0;font-family:var(--serif);font-size:16.5px;color:var(--navy)}
 .plate{position:absolute;left:12%;right:12%;bottom:13%;text-align:center;transform:rotateY(180deg);
   backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:0;transition:opacity .5s ease .45s}
 .bk.open .plate{opacity:1}
+.bk.shut .pages{opacity:0;transition:opacity .22s ease}
 .plate b{display:block;font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.15em;
   text-transform:uppercase;color:rgba(241,165,4,.95)}
 .plate i{display:block;margin:6px auto 0;width:34px;height:1px;background:rgba(241,165,4,.5)}
@@ -449,7 +450,8 @@ body{background:radial-gradient(120% 80% at 50% -10%, #2C3644 0%, #1A2432 46%, #
         done = true;
         setTimeout(function(){ pages.classList.add('swept'); }, 240);
         setTimeout(function(){ pages.classList.add('turn'); }, 820);
-        setTimeout(leave, 2100);
+        setTimeout(function(){ book.classList.remove('open'); book.classList.add('shut'); }, 1900);
+        setTimeout(leave, 3200);
       }
       return;
     }
