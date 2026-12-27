@@ -925,6 +925,34 @@ body.off .bldg svg .stamp{opacity:1;animation:stampdown .8s cubic-bezier(.2,1.15
     });
   });
 
+  /* ---------- coming back to this page ---------- */
+  /* a back or forward arrival restores the copy exactly as it was left: mid-turn, doors locked.
+     put it back on the desk so it renders and the doors work again. */
+  var pageEl = document.getElementById('page');
+  function unstick(restored){
+    if (pageEl && restored) pageEl.style.transition = 'none';
+    body.classList.remove('turning');
+    if (restored) body.classList.remove('settling');
+    turning = false;
+    if (pageEl) void pageEl.offsetHeight;
+    var all = document.querySelectorAll('.door');
+    for (var i = 0; i < all.length; i++){
+      all[i].classList.remove('opening');
+      all[i].classList.remove('on');
+      all[i].style.removeProperty('--px');
+      all[i].style.removeProperty('--py');
+    }
+    if (doorsWrap) doorsWrap.classList.remove('has-on');
+    if (fxEl && fxEl.classList.contains('on')) fxClear();
+    try{ sessionStorage.removeItem('hk-turn'); }catch(e){}
+    if (pageEl && restored){
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){ pageEl.style.removeProperty('transition'); });
+      });
+    }
+  }
+  window.addEventListener('pageshow', function(e){ unstick(!!e.persisted); });
+
   /* ---------- the blackboard ---------- */
   var THOUGHTS = [
     ['Ask the question. That is what the class is for.', '#A9E6C1'],
