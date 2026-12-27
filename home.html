@@ -1476,8 +1476,17 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){document.body.
 
 <script>
 (function(){
+  'use strict';
+  /* this page is the top of the site: back does nothing at all, on the cover or on the login page,
+     and it never lets the browser leave */
+  function stepBack(){
+    try{ history.pushState({hk:1}, '', location.href); }catch(e){}
+  }
+  /* one spare entry so the first press of the phone's back stays in this document and we can catch it */
+  try{ history.pushState({hk:1}, '', location.href); }catch(e){}
+  window.addEventListener('popstate', stepBack);
   var b = document.getElementById('goback');
-  if (b) b.addEventListener('click', function(){ history.back(); });
+  if (b) b.addEventListener('click', function(e){ e.preventDefault(); stepBack(); });
 })();
 </script>
 </body>
