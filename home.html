@@ -328,9 +328,12 @@ body.shake .page{animation:shake .5s ease}
 .party.on .ribbon{opacity:1;transform:translate(-50%,-50%) rotate(-3deg) scale(1)}
 
 .doodle{display:block;width:min(56%,210px);margin:16px 8px 6px auto;opacity:.15}
+.motto{display:none}
 /* ---------- wide: an open copy, two pages ---------- */
 @media (min-width:860px){
   :root{--rule:33px;--mx:34px}
+  .page{height:100svh;min-height:0;overflow:hidden}
+  .main{flex:1 1 auto;min-height:0;overflow:hidden;display:flex}
   .top{padding-left:clamp(28px,4vw,54px);padding-right:clamp(28px,4vw,54px)}
   .n1{font-size:16px}
   .n2{font-size:12px}
@@ -338,20 +341,28 @@ body.shake .page{animation:shake .5s ease}
   .ico{width:15px;height:15px}
   .when .d{font-size:11px}
   .when .t{font-size:21px}
-  .wrap{max-width:1080px;padding:0 clamp(30px,4vw,58px);
-    display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(40px,6vw,86px);
-    align-content:start}
-  .wrap::before{content:"";position:absolute;left:50%;top:18px;bottom:18px;width:1px;
+  .wrap{width:100%;max-width:1080px;padding:0 clamp(30px,4vw,58px);
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr);
+    column-gap:clamp(40px,6vw,86px);align-content:start;
+    transform:scale(var(--k,1));transform-origin:top center}
+  .wrap::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:1px;
     background:linear-gradient(180deg,transparent,rgba(90,70,30,.22) 12%,rgba(90,70,30,.22) 88%,transparent);
     box-shadow:8px 0 18px -10px rgba(90,70,30,.5),-8px 0 18px -10px rgba(90,70,30,.5)}
-  .greet{grid-column:1/-1}
-  .hero{grid-column:1;padding-top:clamp(22px,4vh,44px);text-align:left}
-  h1{font-size:clamp(40px,4vw,56px)}
-  .sub{margin-left:0;max-width:34ch}
-  .doors{grid-column:1;margin-left:0;margin-right:0;max-width:470px;gap:36px}
-  .board{grid-column:2;margin-top:clamp(22px,4vh,44px);max-width:none}
-  .slate{height:clamp(210px,26vh,280px)}
-  .doodle{grid-column:2;width:min(100%,330px);margin:clamp(12px,2.4vh,26px) 0 0 auto;opacity:.18}
+  .greet{grid-column:1/-1;grid-row:1}
+  .hero{grid-column:1;grid-row:2;padding-top:clamp(8px,2vh,26px);text-align:left}
+  h1{font-size:clamp(34px,5.2vh,54px)}
+  .sub{margin-left:0;max-width:34ch;font-size:clamp(13px,1.9vh,15.5px)}
+  .doors{grid-column:1;grid-row:3;margin-left:0;margin-right:0;align-self:end;
+    max-width:min(540px,52vh);gap:clamp(20px,3.4vh,36px)}
+  .board{grid-column:2;grid-row:2;margin-top:clamp(10px,2.4vh,30px);max-width:none}
+  .slate{height:clamp(200px,40vh,440px)}
+  .rside{grid-column:2;grid-row:3;display:flex;flex-direction:column;align-items:flex-end;
+    justify-content:space-between;height:100%;margin-top:clamp(10px,2.2vh,26px);gap:clamp(6px,1.4vh,16px)}
+  .motto{display:block;font-family:var(--hand);font-size:clamp(20px,3.2vh,34px);
+    color:#B08018;letter-spacing:.01em;transform:rotate(-1.4deg);text-align:right;
+    text-shadow:0 1px 0 rgba(255,255,255,.8)}
+  .motto b{font-weight:400}
+  .doodle{width:min(100%,560px);margin:0;opacity:.22}
   .bln{font-size:clamp(18px,1.7vw,22px);padding:0 40px}
   .stick{width:40px;left:22px;bottom:12px}
   .bot{padding-left:clamp(28px,4vw,54px);padding-right:clamp(28px,4vw,54px)}
@@ -488,17 +499,23 @@ body.shake .page{animation:shake .5s ease}
         </div>
       </div>
 
-      <svg class="doodle" viewBox="0 0 260 96" fill="none" stroke="#12265F" stroke-width="1.7"
-           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="4" y="30" width="92" height="42" rx="8"/>
-        <path d="M4 50h92M24 72v9M76 72v9"/>
-        <circle cx="24" cy="58" r="3.6"/><circle cx="76" cy="58" r="3.6"/>
-        <path d="M16 38h20M48 38h20"/>
-        <path d="M132 32a16 16 0 0 1 32 0c0 13 5 17 7 20h-46c2-3 7-7 7-20z"/>
-        <path d="M142 58a6 6 0 0 0 12 0"/>
-        <path d="M190 36c7-5 16-6 25-5v36c-9-1-18 0-25 5-7-5-16-6-25-5V31c9-1 18 0 25 5z"/>
-        <path d="M190 36v36"/>
-      </svg>
+      <div class="rside">
+        <p class="motto"><b>Learn</b> &middot; <b>Grow</b> &middot; <b>Excel</b></p>
+        <svg class="doodle" viewBox="0 0 356 96" fill="none" stroke="#12265F" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="30" width="92" height="42" rx="8"/>
+          <path d="M4 50h92M24 72v9M76 72v9"/>
+          <circle cx="24" cy="58" r="3.6"/><circle cx="76" cy="58" r="3.6"/>
+          <path d="M16 38h20M48 38h20"/>
+          <path d="M132 32a16 16 0 0 1 32 0c0 13 5 17 7 20h-46c2-3 7-7 7-20z"/>
+          <path d="M142 58a6 6 0 0 0 12 0"/>
+          <path d="M200 34c7-5 16-6 25-5v36c-9-1-18 0-25 5-7-5-16-6-25-5V29c9-1 18 0 25 5z"/>
+          <path d="M200 34v36"/>
+          <path d="M256 74l58-45 13 16-58 45z"/>
+          <path d="M256 74l-3 16 16-5z"/>
+          <path d="M253 90l7-3"/>
+        </svg>
+      </div>
 
     </div>
   </main>
@@ -852,6 +869,31 @@ body.shake .page{animation:shake .5s ease}
     boardEl.addEventListener('click', party);
     boardEl.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); party(); } });
   }
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  /* the open copy fits the screen it is opened on, footer included */
+  var root = document.documentElement;
+  var pageWrap = document.querySelector('.wrap');
+  function fitPage(){
+    if (!pageWrap) return;
+    if (window.innerWidth < 860){ root.style.removeProperty('--k'); return; }
+    root.style.setProperty('--k','1');
+    var top = document.querySelector('.top'), bot = document.querySelector('.bot');
+    var avail = window.innerHeight - (top ? top.offsetHeight : 0) - (bot ? bot.offsetHeight : 0) - 6;
+    var nat = pageWrap.scrollHeight;
+    if (!nat) return;
+    var k = Math.min(1, avail / nat);
+    root.style.setProperty('--k', (k > 0.6 ? k : 0.6).toFixed(4));
+  }
+  fitPage();
+  window.addEventListener('resize', fitPage);
+  window.addEventListener('orientationchange', function(){ setTimeout(fitPage, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPage);
+  setTimeout(fitPage, 400);
+  setTimeout(fitPage, 1200);
 })();
 </script>
 <script>
