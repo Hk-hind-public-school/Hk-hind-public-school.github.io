@@ -63,11 +63,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   background:rgba(198,74,74,.5);pointer-events:none}
 .wrap{position:relative;max-width:660px;margin:0 auto;padding:0 clamp(16px,4.8vw,34px);
   display:flex;flex-direction:column;flex:1 1 auto;justify-content:center}
-/* ---------- the line written above the board ---------- */
-.lede{display:flex;justify-content:center;align-items:baseline;gap:8px;
-  padding-top:clamp(10px,2.2vh,20px)}
-.lede .h{font-family:var(--hand);font-size:14px;color:var(--ink-2);letter-spacing:.02em;
-  transform:rotate(-1.1deg);text-align:center}
+/* ---------- the note left above the board ---------- */
+.lede{display:flex;flex-direction:column;align-items:center;gap:0;
+  padding-top:clamp(8px,1.8vh,16px);text-align:center}
+.lede .h{font-family:var(--hand);font-size:clamp(16px,4.5vw,20px);line-height:1.32;
+  color:var(--ink);letter-spacing:.01em;transform:rotate(-.9deg);
+  text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.lede .em{position:relative;display:inline-block;color:var(--terra);font-size:1.06em}
+.lede .em .ul{position:absolute;left:-2%;bottom:-7px;width:104%;height:9px;overflow:visible}
+.lede .em .ul path{fill:none;stroke:rgba(194,86,43,.55);stroke-width:2.1;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s cubic-bezier(.5,.05,.3,1) .35s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.lede .arr{width:22px;height:19px;margin-top:2px;overflow:visible;opacity:.75}
+.lede .arr path{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:1;animation:draw .5s cubic-bezier(.5,.05,.3,1) .95s forwards}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* ---------- the blackboard, which is the form ---------- */
@@ -306,10 +315,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .welcome .s{font-family:var(--hand);font-size:clamp(10.5px,3vw,12.5px);color:rgba(255,246,216,.6);
   letter-spacing:.08em;text-transform:uppercase;opacity:0;transform:rotate(-1deg)}
 .welcome.write .s{animation:fade .3s ease .55s forwards}
-.say{min-height:1.6em;margin-top:clamp(4px,1vh,8px);text-align:center;
-  font-family:var(--hand);font-size:clamp(12.5px,3.5vw,14.5px);line-height:1.3;letter-spacing:.02em;
-  color:rgba(18,38,95,.7);transform:rotate(-.6deg);opacity:0;transition:opacity .3s ease,color .3s ease}
+.say{display:flex;align-items:flex-start;justify-content:center;gap:7px;
+  min-height:1.9em;margin-top:clamp(6px,1.4vh,12px);padding:0 10px;text-align:left;
+  font-family:var(--hand);font-size:clamp(14.5px,4.1vw,17px);line-height:1.32;letter-spacing:.015em;
+  color:rgba(18,38,95,.82);transform:rotate(-.6deg);opacity:0;transition:opacity .3s ease,color .3s ease}
+.say::before{content:"";flex:0 0 auto;width:17px;height:20px;margin-top:1px;opacity:0;transition:opacity .3s ease;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M9 22V5' fill='none' stroke='%23A8331F' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 11l6-7 6 7' fill='none' stroke='%23A8331F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .say.on{opacity:1}
+.say.on::before{opacity:.8}
 .say.bad{color:#A8331F}
 .say.good{color:#1F6F6B}
 /* ---------- the white bottom margin ---------- */
@@ -339,11 +352,12 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
   .ttl h1{font-size:18px}
   .when .d{font-size:11px}
   .when .t{font-size:21px}
-  .wrap{width:100%;max-width:760px;padding:0 clamp(24px,3vw,40px)}
-  .lede{padding-top:clamp(14px,2.6vh,26px)}
-  .lede .h{font-size:16px}
-  .board{max-width:640px;margin-top:clamp(12px,2.2vh,22px)}
-  .slate{height:clamp(310px,48vh,400px);padding:20px clamp(22px,3vw,30px) 22px}
+  .wrap{width:100%;max-width:880px;padding:0 clamp(24px,3vw,40px);justify-content:flex-start}
+  .lede{padding-top:clamp(10px,2vh,22px)}
+  .lede .h{font-size:clamp(19px,1.7vw,23px)}
+  .lede .arr{width:26px;height:22px}
+  .board{max-width:760px;margin-top:clamp(10px,1.8vh,20px)}
+  .slate{height:clamp(340px,58vh,470px);padding:22px clamp(24px,3vw,32px) 24px}
   .bhd .bt{font-size:19px}
   .fld .lb{font-size:12.5px}
   .val{font-size:22px}
@@ -352,7 +366,8 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
   .sign{font-size:23px;padding:12px 38px 13px}
   .plate{font-size:8.6px;padding:3px 14px 4px}
   .acts .hint{font-size:11.5px}
-  .say{font-size:15px}
+  .say{font-size:clamp(16px,1.5vw,19px);margin-top:clamp(8px,1.6vh,14px)}
+  .say::before{width:19px;height:23px}
   .chalk{width:26px;height:7px}
   .bot{padding-left:clamp(28px,4vw,54px);padding-right:clamp(28px,4vw,54px)}
   .addr span{font-size:11.5px}
@@ -377,7 +392,7 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
   .ph{font-size:15px}
   .sign{font-size:16px;padding:6px 22px 7px}
   .plate{font-size:6.8px;padding:2px 8px 2px}
-  .say{min-height:1.3em;margin-top:2px}
+  .say{min-height:1.5em;margin-top:4px;font-size:14px}
   .bhd{margin-bottom:0}
   .form{gap:4px}
   .acts{margin-top:2px;gap:3px}
@@ -420,7 +435,14 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
   <main class="main">
     <div class="wrap">
 
-      <p class="lede"><span class="h">Only the office opens this door. Write on the board.</span></p>
+      <p class="lede">
+        <span class="h">This door is for the office.<br>
+          <span class="em">Write your details on the board.
+            <svg class="ul" viewBox="0 0 220 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6c26-4 54 3 86-1s62 2 128-2"/></svg>
+          </span>
+        </span>
+        <svg class="arr" viewBox="0 0 26 22" aria-hidden="true"><path pathLength="1" d="M13 2v15"/><path pathLength="1" d="M6 11l7 8 7-8"/></svg>
+      </p>
 
       <div class="board" id="board">
         <div class="office" aria-hidden="true"></div>
@@ -801,15 +823,30 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
   function placeChalk(where){
     var sr = slate.getBoundingClientRect();
     if (where === 'id' || where === 'pw'){
-      var r = (where === 'pw' ? carPw : carId).getBoundingClientRect();
-      tipX = r.right - sr.left + 2;
-      tipY = r.top - sr.top + 1;
-      chalk.style.left = tipX + 'px';
-      chalk.style.top = tipY + 'px';
+      var line = (where === 'pw' ? linePw : lineId);
+      var inp  = (where === 'pw' ? pwIn : idIn);
+      var lr = line.getBoundingClientRect();
+      var x, y;
+      if (!inp.value){
+        /* nothing written yet: the chalk waits at the far end of the line,
+           well clear of the placeholder, so no letter is ever covered */
+        var pad = (where === 'pw' ? 70 : 8);
+        x = lr.right - sr.left - pad - 24;
+        y = lr.bottom - sr.top - 10;
+      } else {
+        /* after the last letter, a little below the baseline */
+        var cr = (where === 'pw' ? carPw : carId).getBoundingClientRect();
+        var pad2 = (where === 'pw' ? 70 : 8);
+        x = Math.min(cr.right - sr.left + 5, lr.right - sr.left - pad2 - 24);
+        y = lr.bottom - sr.top - 8;
+      }
+      tipX = x; tipY = y;
+      chalk.style.left = x + 'px';
+      chalk.style.top = y + 'px';
       chalk.style.bottom = 'auto';
-      chalk.style.transform = 'rotate(-17deg)';
+      chalk.style.transform = 'rotate(-12deg)';
       chalk.classList.remove('rest');
-      var lh = (where === 'pw' ? linePw : lineId).getBoundingClientRect();
+      var lh = lr;
       glow.style.top = Math.round(lh.top - sr.top - 14) + 'px';
       glow.classList.add('on');
     } else {
