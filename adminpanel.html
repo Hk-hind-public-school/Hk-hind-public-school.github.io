@@ -8751,6 +8751,112 @@ v13ensure();
   }
   markStage();
   try{new MutationObserver(markStage).observe(document.getElementById('stage'),{childList:true,subtree:false})}catch(e){}
+
+  /* ---------- real history: every section is a page of its own ---------- */
+  (function(){
+    var HOME='main';
+    function curK(){var k='';try{k=activeKey()||''}catch(e){}return k||HOME}
+    function viewOf(k){
+      var s=sectionList().filter(function(x){return x.k===k})[0];
+      return s?s.v:'';
+    }
+    function slug(k){return k===HOME?'home':k}
+    function fromSlug(h){
+      h=(h||'').replace(/^#\/?/,'');
+      if(!h)return '';
+      if(h==='home'||h===HOME)return HOME;
+      return viewOf(h)?h:'';
+    }
+    var last=curK();
+    function push(k){
+      var d=((history.state&&history.state.d)||0)+1;
+      try{history.pushState({k:k,d:d},'','#'+slug(k))}catch(e){}
+    }
+    /* a change of section makes an entry, unless history is already there */
+    function settle(){
+      var k=curK();
+      if(k===last)return;
+      last=k;
+      var st=history.state||{};
+      if(st.k===k)return;
+      push(k);
+    }
+    function routeTo(k){
+      k=k||HOME; if(k==='home')k=HOME;
+      if(k===curK())return true;
+      if(k===HOME){goHome();last=curK();return true}
+      var v=viewOf(k);
+      if(!v)return false;
+      goSection(v);
+      last=curK();
+      return true;
+    }
+    /* the app no longer keeps its own history entries; this layer does */
+    try{window.histOK=false}catch(e){}
+    try{
+      var _push=history.pushState.bind(history);
+      history.pushState=function(st,t,u){ if(st&&st.hk)return; return _push(st,t,u) };
+    }catch(e){}
+    try{
+      var _toast=window.toast;
+      window.toast=function(m){ if(m==='You are on the home screen')return; return _toast.apply(window,arguments) };
+    }catch(e){}
+    /* every route change the app makes passes through nav() */
+    try{
+      var _nav=window.nav;
+      window.nav=function(n,p){ _nav(n,p); try{settle()}catch(e){} };
+    }catch(e){}
+    /* going back inside the panel moves the entry too, it does not add one */
+    try{
+      var _doPop=window.doPop;
+      window.doPop=function(){
+        var before=curK();
+        _doPop();
+        var after=curK();
+        if(after!==before){
+          var st=history.state||{};
+          if(st.k!==after){try{history.replaceState({k:after,d:(after===HOME?0:(st.d||0))},'','#'+slug(after))}catch(e){}}
+          last=after;
+        }
+      };
+    }catch(e){}
+    document.addEventListener('click',function(e){
+      var el=e.target&&e.target.closest?e.target.closest('[data-act="side-go"],[data-act="home-go"]'):null;
+      if(el)setTimeout(function(){try{settle()}catch(err){}},0);
+    },false);
+    /* the phone's back gesture and the browser's own back button */
+    window.addEventListener('popstate',function(ev){
+      var s=ev.state||{};
+      if(!s.k){
+        /* the bottom entry: stay on the panel, never leave the site */
+        routeTo(HOME);
+        last=curK();
+        try{history.pushState({k:HOME,d:0},'','#'+slug(HOME))}catch(e){}
+        return;
+      }
+      routeTo(s.k||HOME);
+      last=curK();
+    });
+    /* the strip's back is the same back, so it never grows the stack */
+    document.addEventListener('click',function(e){
+      var el=e.target&&e.target.closest?e.target.closest('[data-act="back"]'):null;
+      if(!el)return;
+      var depth=0;try{depth=stack.length}catch(err){}
+      if(depth>1)return;          /* the panel has a view of its own to close */
+      var st=history.state||{};
+      if((st.d||0)>0){e.preventDefault();e.stopPropagation();history.back()}
+    },true);
+    /* a reload or a shared link lands on the section in the address */
+    (function boot(){
+      var k=fromSlug(location.hash);
+      if(k&&k!==curK())routeTo(k);
+      last=curK();
+      try{
+        if(k)history.replaceState({k:curK(),d:0},'','#'+slug(curK()));
+        else history.replaceState({k:curK(),d:0},'');
+      }catch(e){}
+    })();
+  })();
   try{collapseRows(document.querySelector('.screen:last-child'))}catch(e){}
   setInterval(paintClock,1000);
 })();
