@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var v=sessionStorage.getItem("hkAdminSession");if(!v||(Date.now()-Number(v))>43200000)location.replace("adminlogin.html");}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF7F0">
 <title>Admin panel · H.K Hind Public School</title>
@@ -23,7 +24,7 @@
 }
 html{height:100%}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100svh;overflow-x:hidden;color:var(--ink);background:#EDE3CD;
+body{margin:0;height:100svh;overflow:hidden;color:var(--ink);background:#EDE3CD;
   font:400 14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -33,7 +34,7 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
 ::selection{background:rgba(241,165,4,.28)}
 .desk{position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(120% 80% at 46% 18%,#F7F1E2 0%,#EDE3CD 46%,#DCCFB4 100%)}
-.page{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100svh;background:var(--paper);
+.page{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--paper);
   box-shadow:14px 0 40px -18px rgba(0,0,0,.45)}
 /* ---------- header ---------- */
 .top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -244,6 +245,141 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
   .turn{animation:none!important}
 }
+
+/* ---------- colour and character ---------- */
+.mc.green .n{color:#1C6B4B}
+.mc.warm .n{color:#B4471E}
+.note{position:relative;margin:16px 0 0;padding:12px 15px 13px 17px;border-radius:3px;max-width:520px;
+  background:linear-gradient(180deg,#FFF8E6,#FFF2D2);box-shadow:0 8px 16px -14px rgba(1,32,79,.6);
+  transform:rotate(-.35deg)}
+.note::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--terra)}
+.note .q{font-family:var(--hand);font-size:15px;line-height:1.5;color:#6B4A0A}
+.note .who{font-family:var(--serif);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#A9750F;margin-top:7px}
+.strip{display:flex;align-items:center;gap:9px;margin:14px 0 0;padding:9px 12px;border-radius:7px;text-align:left;
+  background:#FBEBE7;border:1px solid #EFD3CB;color:#8A2F1C;font-size:12px}
+.strip .badge{background:var(--terra)}
+.dayline{margin-top:16px;font-size:11.5px;color:var(--muted)}
+.dayline b{color:var(--navy)}
+/* segmented choices */
+.seg{display:flex;gap:5px;margin:0 0 10px;flex-wrap:wrap}
+.seg button{padding:5px 11px;border-radius:999px;font-size:11.5px;color:#54637A;
+  border:1px solid rgba(120,150,190,.45);background:#FFFDF8;transition:background .16s,color .16s}
+.seg button:hover{border-color:rgba(241,165,4,.7)}
+.seg button.on{background:var(--navy);color:#FFF3CE;border-color:var(--navy)}
+/* present / absent / half */
+.pab{display:inline-flex;gap:3px}
+.pab button{width:27px;height:27px;border-radius:6px;font-size:10.5px;font-weight:650;color:#54637A;
+  border:1px solid rgba(120,150,190,.45);background:#FFFDF8}
+.pab button.on[data-v="P"]{background:#E7F3EC;border-color:#8FC3A6;color:#1C6B4B}
+.pab button.on[data-v="A"]{background:#FBEAE7;border-color:#E3A99E;color:#8A2F1C}
+.pab button.on[data-v="H"]{background:#FBF2E2;border-color:#E4C98C;color:#8A5A12}
+.badge{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--terra);color:#fff;font-size:10px;line-height:18px;text-align:center}
+/* little extras */
+.hint{font-size:10.5px;color:var(--muted);line-height:1.45}
+.empty2{padding:14px 2px;font-size:11.5px;color:var(--muted);font-family:var(--hand)}
+.cap{font-family:var(--hand);font-size:11.5px;color:var(--terra);margin:0 0 6px}
+.mini{font-size:9.5px;color:var(--muted);text-decoration:underline;padding:2px 3px}
+.mini:hover{color:var(--navy)}
+.btn.sm{padding:3px 9px;font-size:10.5px}
+.btn.danger{color:#8A2F1C;border-color:#EFD3CB;background:#FBEBE7}
+.btn.danger:hover{background:#F8E0DA;border-color:#E3A99E}
+.acts{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px 2px}
+.inlineform{margin:2px 0 10px}
+.datelab{display:inline-flex;align-items:center;gap:5px;font-family:var(--hand);font-size:11px;color:var(--ink-2)}
+.datein{width:auto;padding:3px 6px;font-size:11px}
+.monthbar{gap:8px}
+.monthname{font-family:var(--serif);font-size:13.5px;color:var(--navy)}
+/* who is in today */
+.gblock{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#FFFDF8;
+  border:1px solid rgba(120,150,190,.3)}
+.gblock .gt{font-family:var(--serif);font-size:12.5px;color:var(--navy);margin-bottom:8px}
+.gblock .gs{font-family:var(--sans);font-size:10px;color:var(--muted);letter-spacing:.06em}
+.gnum{display:flex;gap:clamp(12px,4vw,34px)}
+.gn{display:flex;flex-direction:column;gap:1px}
+.gn b{font-family:var(--serif);font-size:24px;line-height:1}
+.gn span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.g-p{color:#1C6B4B}.g-a{color:#B4471E}.g-l{color:#8A5A12}.g-n{color:#54637A}
+/* one person */
+.back{font-size:11px;color:var(--ink-2);margin-bottom:8px}
+.back:hover{color:var(--navy)}
+.who2{margin:0 0 10px}
+.who2 .w1{font-family:var(--serif);font-size:19px;color:var(--navy);line-height:1.15}
+.who2 .w2{font-size:11px;color:var(--muted);margin-top:2px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin:0 0 12px}
+.kv div{display:flex;flex-direction:column;gap:1px}
+.kv b{font-family:var(--sans);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kv span{font-size:12.5px;color:var(--ink)}
+.kv i{font-style:normal;font-family:var(--hand);font-size:14px;color:var(--terra)}
+/* a month on one card */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal span{font-size:9.5px;text-align:center;padding:3px 0;border-radius:3px;color:#3B4E5C}
+.cal .dh{font-size:8px;color:var(--muted);letter-spacing:.05em;padding-bottom:1px}
+.cal span.p{background:#E7F3EC;color:#1C6B4B;font-weight:700}
+.cal span.a{background:#FBEAE7;color:#8A2F1C;font-weight:700}
+.cal span.l{background:#FBF2E2;color:#8A5A12;font-weight:700}
+.cal span.hol{background:#FBEAE7;color:#8A2F1C;font-weight:700}
+.mon{border:1px solid rgba(120,150,190,.3);border-radius:6px;padding:6px;background:#FFFDF8}
+.mon .mt{font-family:var(--serif);font-size:10.5px;color:var(--navy);margin-bottom:3px}
+.mongrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* leave cards */
+.leavecard{padding:10px 12px;border-radius:8px;background:#FFFDF8;border:1px solid rgba(120,150,190,.3);margin-bottom:8px}
+.lc-t{font-family:var(--serif);font-size:13px;color:var(--navy);display:flex;align-items:center;gap:7px}
+.lc-s{font-size:11px;color:var(--muted);margin:3px 0 8px;line-height:1.45}
+.row .quiet{color:#93A0AE;font-size:9.5px}
+@media (min-width:860px){
+  .mongrid{grid-template-columns:repeat(4,1fr)}
+  .note .q{font-size:16.5px}
+  .gn b{font-size:28px}
+  .who2 .w1{font-size:22px}
+}
+/* the first page, at a glance */
+.statusline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:12px}
+.statusline b{font-family:var(--serif);font-size:13px;color:var(--navy)}
+.statusline .sl-s{font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.sl-dot{width:7px;height:7px;border-radius:50%;background:#1C6B4B;box-shadow:0 0 0 3px rgba(28,107,75,.14)}
+.statusline.shut .sl-dot{background:#B4471E;box-shadow:0 0 0 3px rgba(180,71,30,.14)}
+.waits{display:flex;flex-direction:column}
+.wait{display:flex;flex-direction:column;gap:1px;text-align:left;padding:7px 0;border-bottom:1px dashed rgba(120,150,190,.35)}
+.wait:last-child{border-bottom:0}
+.wait .wl{font-family:var(--serif);font-size:12.5px;color:#12265F}
+.wait .wd{font-size:10.5px;color:var(--muted)}
+.wait:hover .wl{color:var(--terra)}
+.pin{font-family:var(--sans);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:#A9750F}
+.total{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.total b{font-family:var(--serif);font-size:26px;color:var(--navy)}
+.total span{font-size:10.5px;color:var(--muted)}
+/* coloured tiles on paper */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin:0 0 4px}
+.tl{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;
+  padding:10px 8px;text-align:left;border-radius:10px;transition:background .16s ease}
+.tl:hover{background:rgba(241,165,4,.08)}
+.tl:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tli{grid-row:1/3;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.tli svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tln{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1;color:var(--navy)}
+.tll{font-family:var(--sans);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.av{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:700;font-size:11.5px}
+.av.big{width:44px;height:44px;border-radius:13px;font-size:15px}
+.who2{display:flex;align-items:center;gap:11px;margin:0 0 12px}
+.who2 .w1{display:block;font-family:var(--serif);font-size:19px;color:var(--navy);line-height:1.15}
+.who2 .w2{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.calhead{display:flex;align-items:center;gap:10px;margin:2px 0 6px}
+.calhead b{font-family:var(--serif);font-size:13px;color:var(--navy)}
+.cal span.h{background:#FBF2E2;color:#8A5A12;font-weight:700}
+.calcount{display:flex;gap:14px;margin-top:7px;flex-wrap:wrap}
+.cc{display:flex;flex-direction:column;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1}
+.cc i{font-style:normal;font-family:var(--sans);font-weight:400;font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.cc.p{color:#1C6B4B}.cc.a{color:#B4471E}.cc.h{color:#8A5A12}.cc.l{color:#0B3B7A}
+.kv .wide{grid-column:1/-1}
+@media (min-width:860px){
+  .tgrid{grid-template-columns:repeat(4,1fr);gap:14px}
+  .tli{width:44px;height:44px;border-radius:13px}
+  .tli svg{width:22px;height:22px}
+  .tln{font-size:30px}
+}
+
 </style>
 </head>
 <body>
@@ -304,149 +440,25 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
 
 <div class="stamp" id="stamp" aria-hidden="true">Saved</div>
 
+
 <script>
 (function(){
 'use strict';
 var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ================= the register's contents ================= */
-var SESSION = '2027-28';
-var DB = {
-  students: [
-    {id:'st01',name:'Aarav Sharma',cls:'5',guardian:'Rakesh Sharma',phone:'9876543210',address:'Vidhipur, Bisawar',fee:3600},
-    {id:'st02',name:'Vivaan Gupta',cls:'5',guardian:'Mohan Gupta',phone:'9876543211',address:'Bisawar Road, Sadabad',fee:3600},
-    {id:'st03',name:'Anaya Verma',cls:'3',guardian:'Sunil Verma',phone:'9876543212',address:'Nagar, Sadabad',fee:3000},
-    {id:'st04',name:'Diya Singh',cls:'3',guardian:'Pramod Singh',phone:'9876543213',address:'Vidhipur',fee:3000},
-    {id:'st05',name:'Kabir Yadav',cls:'7',guardian:'Ramesh Yadav',phone:'9876543214',address:'Bisawar',fee:4200},
-    {id:'st06',name:'Ishita Agarwal',cls:'7',guardian:'Anil Agarwal',phone:'9876543215',address:'Hathras Road',fee:4200},
-    {id:'st07',name:'Reyansh Chauhan',cls:'2',guardian:'Devendra Chauhan',phone:'9876543216',address:'Sadabad',fee:3000},
-    {id:'st08',name:'Myra Rathore',cls:'2',guardian:'Vikram Rathore',phone:'9876543217',address:'Bisawar',fee:3000},
-    {id:'st09',name:'Advik Tyagi',cls:'8',guardian:'Sanjay Tyagi',phone:'9876543218',address:'Vidhipur',fee:4500},
-    {id:'st10',name:'Kiara Bansal',cls:'8',guardian:'Naveen Bansal',phone:'9876543219',address:'Hathras',fee:4500},
-    {id:'st11',name:'Shivansh Kumar',cls:'1',guardian:'Deepak Kumar',phone:'9876543220',address:'Bisawar',fee:2800},
-    {id:'st12',name:'Aarohi Jain',cls:'1',guardian:'Manish Jain',phone:'9876543221',address:'Sadabad',fee:2800},
-    {id:'st13',name:'Vihaan Chaudhary',cls:'UKG',guardian:'Neeraj Chaudhary',phone:'9876543222',address:'Vidhipur',fee:2600},
-    {id:'st14',name:'Saisha Yadav',cls:'LKG',guardian:'Arvind Yadav',phone:'9876543223',address:'Bisawar',fee:2600},
-    {id:'st15',name:'Rudra Pratap',cls:'10',guardian:'Ajay Pratap',phone:'9876543224',address:'Hathras Road',fee:4800},
-    {id:'st16',name:'Nitya Sharma',cls:'10',guardian:'Vivek Sharma',phone:'9876543225',address:'Sadabad',fee:4800}
-  ],
-  teachers: [
-    {id:'te01',name:'Sunita Sharma',subject:'Hindi, Sanskrit',classes:'3-8',phone:'9876500011',qualification:'M.A. Hindi, B.Ed',salary:18000},
-    {id:'te02',name:'Rakesh Kumar',subject:'Maths, Science',classes:'5-8',phone:'9876500012',qualification:'B.Sc, B.Ed',salary:17000},
-    {id:'te03',name:'Pooja Verma',subject:'English',classes:'1-5',phone:'9876500013',qualification:'B.A. English, D.El.Ed',salary:14000},
-    {id:'te04',name:'Mahesh Chaudhary',subject:'Computer, Drawing',classes:'2-8',phone:'9876500014',qualification:'B.C.A',salary:12000},
-    {id:'te05',name:'Neelam Singh',subject:'Social Science',classes:'6-10',phone:'9876500015',qualification:'M.A. History, B.Ed',salary:15500}
-  ],
-  drivers: [
-    {id:'dr01',name:'Rafiq Khan',phone:'9876511122',route:'Bisawar – Sadabad',vehicle:'UP 85 AB 1234'},
-    {id:'dr02',name:'Hariom Singh',phone:'9876511123',route:'Vidhipur – Hathras',vehicle:'UP 85 CD 5678'},
-    {id:'dr03',name:'Munna Lal',phone:'9876511124',route:'Nagar – Bisawar',vehicle:'UP 85 EF 9012'},
-    {id:'dr04',name:'Sonu Yadav',phone:'9876511125',route:'Sadabad town',vehicle:'UP 85 GH 3456'}
-  ],
-  att: {},
-  fees: [
-    {id:'fe01',sid:'st01',total:3600,pay:[{id:'p01',date:'2026-04-10',amount:1800,note:'First instalment'},{id:'p02',date:'2026-10-05',amount:900,note:'Second instalment'}]},
-    {id:'fe02',sid:'st02',total:3600,pay:[{id:'p03',date:'2026-04-12',amount:3600,note:'Full year, receipt 041'}]},
-    {id:'fe03',sid:'st03',total:3000,pay:[{id:'p04',date:'2026-05-02',amount:1500,note:'Half paid'}]},
-    {id:'fe04',sid:'st04',total:3000,pay:[]},
-    {id:'fe05',sid:'st05',total:4200,pay:[{id:'p05',date:'2026-04-08',amount:4200,note:'Full year'}]},
-    {id:'fe06',sid:'st06',total:4200,pay:[{id:'p06',date:'2026-07-19',amount:2000,note:''}]},
-    {id:'fe07',sid:'st07',total:3000,pay:[{id:'p07',date:'2026-04-14',amount:3000,note:'Full year'}]},
-    {id:'fe08',sid:'st09',total:4500,pay:[{id:'p08',date:'2026-06-11',amount:2500,note:'Balance after Diwali'}]},
-    {id:'fe09',sid:'st15',total:4800,pay:[{id:'p09',date:'2026-04-20',amount:4800,note:'Full year'}]},
-    {id:'fe10',sid:'st10',total:4500,pay:[{id:'p10',date:'2026-08-02',amount:1500,note:'First instalment'}]}
-  ],
-  expenses: [
-    {id:'xp01',date:'2026-12-05',head:'Books and copies',amount:18500,paidTo:'Sharma Book Depot, Hathras',note:'Bulk order for new session'},
-    {id:'xp02',date:'2026-12-08',head:'Electricity bill',amount:2400,paidTo:'UP Power Corp',note:'November'},
-    {id:'xp03',date:'2026-12-12',head:'Repair – classroom fans',amount:3200,paidTo:'Rafiq Electrician',note:'3 fans rewound'},
-    {id:'xp04',date:'2026-12-19',head:'Stationery',amount:5400,paidTo:'Gupta Traders',note:'Chalk, registers, markers'}
-  ],
-  notices: [
-    {id:'no01',title:'Winter timing from 1 January',body:'School will run from 8:00 am to 1:00 pm. The gate closes at 7:45 am.',date:'2026-12-20',pinned:true},
-    {id:'no02',title:'New session admission open',body:'Admissions for session 2027-28 are open. Collect the form from the office, 9 am to 2 pm.',date:'2026-12-22',pinned:false}
-  ],
-  holidays: [
-    {id:'ho01',date:'2026-12-25',type:'holiday',title:'Christmas Day'},
-    {id:'ho02',date:'2026-12-26',type:'function',title:'Annual day'},
-    {id:'ho03',date:'2027-01-01',type:'holiday',title:'New Year'},
-    {id:'ho04',date:'2027-01-14',type:'holiday',title:'Makar Sankranti'},
-    {id:'ho05',date:'2027-01-26',type:'holiday',title:'Republic Day'},
-    {id:'ho06',date:'2027-02-15',type:'function',title:'Sports day'},
-    {id:'ho07',date:'2027-03-04',type:'holiday',title:'Holi'}
-  ],
-  exams: {
-    fa1:[{id:'ex01',cls:'5',subject:'Mathematics',date:'2027-07-14',time:'09:00'},
-         {id:'ex02',cls:'5',subject:'English',date:'2027-07-16',time:'09:00'},
-         {id:'ex03',cls:'8',subject:'Science',date:'2027-07-15',time:'09:00'}],
-    fa2:[{id:'ex04',cls:'5',subject:'Mathematics',date:'2027-08-20',time:'09:00'},
-         {id:'ex05',cls:'10',subject:'Science',date:'2027-08-21',time:'09:00'}],
-    fa3:[{id:'ex06',cls:'7',subject:'Hindi',date:'2027-11-10',time:'09:00'}],
-    fa4:[{id:'ex07',cls:'5',subject:'Environmental Studies',date:'2028-01-18',time:'09:00'}],
-    half:[{id:'ex08',cls:'5',subject:'Mathematics',date:'2027-09-22',time:'09:00'},
-          {id:'ex09',cls:'5',subject:'English',date:'2027-09-24',time:'09:00'},
-          {id:'ex10',cls:'8',subject:'Mathematics',date:'2027-09-23',time:'09:00'},
-          {id:'ex11',cls:'10',subject:'Mathematics',date:'2027-09-25',time:'09:00'}],
-    yearly:[{id:'ex12',cls:'5',subject:'Mathematics',date:'2028-03-12',time:'09:00'},
-            {id:'ex13',cls:'10',subject:'Science',date:'2028-03-14',time:'09:00'}]
-  },
-  items: [
-    {id:'it01',name:'School shirt (white)',size:'28',received:60,price:450},
-    {id:'it02',name:'School shirt (white)',size:'30',received:45,price:450},
-    {id:'it03',name:'Trousers (grey)',size:'28',received:55,price:520},
-    {id:'it04',name:'School tie',size:'Standard',received:80,price:120},
-    {id:'it05',name:'Belt',size:'Standard',received:70,price:90},
-    {id:'it06',name:'Black shoes',size:'6',received:40,price:650},
-    {id:'it07',name:'Socks (pair)',size:'Free',received:90,price:60},
-    {id:'it08',name:'Notebook 200 pages',size:'A4',received:240,price:45},
-    {id:'it09',name:'Pencil box',size:'Standard',received:50,price:110},
-    {id:'it10',name:'School bag',size:'Standard',received:35,price:480}
-  ],
-  issues: [
-    {id:'is01',itemId:'it01',qty:12,to:'Aarav Sharma',cls:'5',date:'2026-12-14',note:'New admission kit'},
-    {id:'is02',itemId:'it03',qty:12,to:'Aarav Sharma',cls:'5',date:'2026-12-14',note:'New admission kit'},
-    {id:'is03',itemId:'it08',qty:40,to:'Class 5 set',cls:'5',date:'2026-12-16',note:'Notebooks for the class'},
-    {id:'is04',itemId:'it06',qty:8,to:'Kabir Yadav',cls:'7',date:'2026-12-18',note:''},
-    {id:'is05',itemId:'it10',qty:6,to:'New admissions',cls:'2',date:'2026-12-20',note:'Given at admission desk'}
-  ],
-  vehicles: [
-    {id:'ve01',bus:'UP 85 AB 1234',driverId:'dr01',route:'Bisawar – Sadabad – Hathras',children:42},
-    {id:'ve02',bus:'UP 85 CD 5678',driverId:'dr02',route:'Vidhipur – Bisawar – Sadabad',children:36}
-  ],
-  leaves: [
-    {id:'lv01',teacherId:'te03',from:'2026-12-22',to:'2026-12-23',reason:'Family function at home',approved:true},
-    {id:'lv02',teacherId:'te05',from:'2026-12-28',to:'2026-12-28',reason:'Doctor visit',approved:false}
-  ],
-  salary: [
-    {id:'sa01',tid:'te01',amount:18000,paid:true,paidDate:'2026-12-26'},
-    {id:'sa02',tid:'te02',amount:17000,paid:true,paidDate:'2026-12-24'},
-    {id:'sa03',tid:'te03',amount:14000,paid:false,paidDate:''},
-    {id:'sa04',tid:'te04',amount:12000,paid:false,paidDate:''},
-    {id:'sa05',tid:'te05',amount:15500,paid:false,paidDate:''}
-  ],
-  diary: [
-    {id:'di01',date:'2026-12-26',text:'Annual day went well. Stage and sound came from the Hathras supplier.'},
-    {id:'di02',date:'2026-12-27',text:'Check the class 5 attendance slips before Monday assembly.'}
-  ],
-  extras: []
-};
-
-/* ================= small helpers ================= */
 var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
-var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
-var inr = function(n){ return '\u20B9' + Math.round(Number(n)||0).toLocaleString('en-IN'); };
-var uid = function(p){ return p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2,6); };
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(p){ return p+Math.random().toString(36).slice(2,8); }
 function pad(n){ return (n<10?'0':'')+n; }
+function iso(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function inr(n){ return '\u20B9'+Number(n||0).toLocaleString('en-IN'); }
 var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function iso(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-function parseISO(s){ var p=String(s||'').split('-'); return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null; }
-function fmtDate(s){ var p=String(s||'').split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(s||''); }
-function fmtLong(s){ var d=parseISO(s); if(!d) return '—'; return DOW[d.getDay()].slice(0,3)+', '+d.getDate()+' '+MONS[d.getMonth()]; }
-function clsLabel(c){ return (c==='Nursery'||c==='LKG'||c==='UKG')?c:'Class '+c; }
-function initials(n){ return String(n||'').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0);}).join('').toUpperCase(); }
+function fmtD(s){ if(!s) return ''; var p=String(s).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return DOW[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MONS[d.getMonth()]+' '+String(d.getFullYear()).slice(2); }
+function fmtLong(s){ if(!s) return ''; var p=String(s).split('-'); var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear(); }
 
 /* ================= the sounds, made here ================= */
 var actx=null;
@@ -510,744 +522,891 @@ function sndClip(){
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.08);
   }catch(e){}
 }
-
-/* ================= the sections ================= */
-var ICON = {
-  home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
-  users:'<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6"/><path d="M17.4 20a6.4 6.4 0 0 0-2-4.5"/>',
-  check:'<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M3.5 9.5h17"/><path d="M8.6 14.6l2.2 2.2 4.4-4.4"/>',
-  teacher:'<circle cx="12" cy="7.6" r="3.4"/><path d="M4.6 20.5a7.4 7.4 0 0 1 14.8 0"/>',
-  rupee:'<path d="M7 4.5h10M7 9h10M7 4.5c5.2 0 7.4 2 7.4 5s-2.2 5-7.4 5l8.2 6"/>',
-  exam:'<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h7M9 16.5h5"/>',
-  tt:'<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9 9.5v11M15 9.5v11"/>',
-  holiday:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.4"/>',
-  syl:'<path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v14.5H6.2A2.2 2.2 0 0 0 4 19.7z"/><path d="M4 17.7A2.2 2.2 0 0 1 6.2 15.5H20"/><path d="M8.5 7.5h7"/>',
-  stock:'<path d="M20.5 8L12 3.5 3.5 8 12 12.5z"/><path d="M3.5 8v8L12 20.5 20.5 16V8"/><path d="M12 12.5v8"/>',
-  fees:'<rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M2.5 10.5h19"/><circle cx="17" cy="15" r="1.3"/>',
-  expense:'<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h4"/>',
-  notice:'<path d="M18 8.5a6 6 0 1 0-12 0c0 5.5-2 6.5-2 6.5h16s-2-1-2-6.5"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>',
-  bus:'<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M3 11h18"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/>',
-  leave:'<path d="M12 3l7.5 2.8v6.4c0 4.7-3.2 7.6-7.5 8.8-4.3-1.2-7.5-4.1-7.5-8.8V5.8z"/><path d="M9 12l2 2 4-4"/>',
-  diary:'<path d="M5 4.5h11a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2z"/><path d="M8 4.5v15"/><path d="M11 9h4M11 12.5h4"/>',
-  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
-  backup:'<path d="M12 3l7.5 2.8v6.4c0 4.7-3.2 7.6-7.5 8.8-4.3-1.2-7.5-4.1-7.5-8.8V5.8z"/><path d="M12 8v6M9 11l3 3 3-3"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>'
+function stamp(text){
+  var el=$('#stamp'); if(!el) return; el.textContent=text||'Saved';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sndStamp();
+}
+/* ================= the data =================
+   One layer. Everything the panel reads and writes goes through DB,
+   Store.load() and Store.save(). To put this on Firebase, replace those
+   two functions with reads and writes to /school/panel.json and nothing
+   else in this file has to change. */
+var KEY='hk.adminpanel.v2';
+var DB={
+  school:{ name:'H.K Hind Public School', session:'2027-28', open:'09:00', close:'15:00',
+           address:'Bidhipur, Sadabad, Bisawar, Uttar Pradesh 281302' },
+  admin:{ id:'HKADMIN' },
+  staff:[
+    {id:'T01',kind:'teacher',name:'Sunita Sharma',subject:'Hindi, Sanskrit',classes:'3 to 8',mobile:'9876500011',qual:'M.A. Hindi, B.Ed',login:'sunita',pin:'4821',joined:'2021-04-05'},
+    {id:'T02',kind:'teacher',name:'Rakesh Kumar',subject:'Maths, Science',classes:'5 to 8',mobile:'9876500012',qual:'B.Sc, B.Ed',login:'rakesh',pin:'5512',joined:'2020-07-12'},
+    {id:'T03',kind:'teacher',name:'Pooja Verma',subject:'English',classes:'1 to 5',mobile:'9876500013',qual:'B.A. English, D.El.Ed',login:'pooja',pin:'7734',joined:'2022-04-01'},
+    {id:'T04',kind:'teacher',name:'Mahesh Chaudhary',subject:'Computer, Drawing',classes:'2 to 8',mobile:'9876500014',qual:'B.C.A',login:'mahesh',pin:'3391',joined:'2023-06-19'},
+    {id:'T05',kind:'teacher',name:'Neelam Singh',subject:'Social Science',classes:'6 to 10',mobile:'9876500015',qual:'M.A. History, B.Ed',login:'neelam',pin:'6608',joined:'2019-04-08'},
+    {id:'D01',kind:'driver',name:'Rafiq Khan',route:'Bisawar to Sadabad',vehicle:'UP 85 AB 1234',mobile:'9876511122',qual:'LMV, 12 years',login:'rafiq',pin:'1122',joined:'2018-04-02'},
+    {id:'D02',kind:'driver',name:'Hariom Singh',route:'Vidhipur to Hathras',vehicle:'UP 85 CD 5678',mobile:'9876511123',qual:'HMV, 9 years',login:'hariom',pin:'2233',joined:'2019-08-11'},
+    {id:'D03',kind:'driver',name:'Munna Lal',route:'Nagar to Bisawar',vehicle:'UP 85 EF 9012',mobile:'9876511124',qual:'LMV, 6 years',login:'munna',pin:'3344',joined:'2021-01-18'},
+    {id:'D04',kind:'driver',name:'Sonu Yadav',route:'Sadabad town',vehicle:'UP 85 GH 3456',mobile:'9876511125',qual:'LMV, 4 years',login:'sonu',pin:'4455',joined:'2023-04-10'}
+  ],
+  students:[
+    {id:'S01',name:'Aarav Sharma',cls:'5'},{id:'S02',name:'Vivaan Gupta',cls:'5'},
+    {id:'S03',name:'Anaya Verma',cls:'3'},{id:'S04',name:'Diya Singh',cls:'3'},
+    {id:'S05',name:'Kabir Yadav',cls:'7'},{id:'S06',name:'Ishita Agarwal',cls:'7'},
+    {id:'S07',name:'Reyansh Chauhan',cls:'2'},{id:'S08',name:'Myra Rathore',cls:'2'},
+    {id:'S09',name:'Advik Tyagi',cls:'8'},{id:'S10',name:'Kiara Bansal',cls:'8'},
+    {id:'S11',name:'Shivansh Kumar',cls:'1'},{id:'S12',name:'Aarohi Jain',cls:'1'},
+    {id:'S13',name:'Vihaan Chaudhary',cls:'UKG'},{id:'S14',name:'Saisha Yadav',cls:'LKG'},
+    {id:'S15',name:'Rudra Pratap',cls:'10'},{id:'S16',name:'Nitya Sharma',cls:'10'}
+  ],
+  att:{},
+  leaves:[
+    {id:'lv01',sid:'T03',from:'2026-12-28',to:'2026-12-30',type:'Sick leave',reason:'Fever since Sunday. Doctor has advised three days rest.',status:'pending',asked:'2026-12-27'},
+    {id:'lv02',sid:'D03',from:'2027-01-02',to:'2027-01-04',type:'Casual leave',reason:'Family function at home in Hathras.',status:'pending',asked:'2026-12-26'},
+    {id:'lv03',sid:'T05',from:'2026-12-18',to:'2026-12-18',type:'Casual leave',reason:'Bank work.',status:'approved',asked:'2026-12-16'}
+  ],
+  salary:[
+    {id:'sa01',sid:'T01',month:'2026-12',amount:18000,paid:true,paidOn:'2026-12-26',adv:[]},
+    {id:'sa02',sid:'T02',month:'2026-12',amount:17000,paid:true,paidOn:'2026-12-24',adv:[]},
+    {id:'sa03',sid:'T03',month:'2026-12',amount:14000,paid:false,paidOn:'',adv:[{id:'ad1',date:'2026-12-10',amount:5000,note:'Advance for medicine'}]},
+    {id:'sa04',sid:'T04',month:'2026-12',amount:12000,paid:false,paidOn:'',adv:[]},
+    {id:'sa05',sid:'T05',month:'2026-12',amount:15500,paid:false,paidOn:'',adv:[]},
+    {id:'sa06',sid:'T01',month:'2026-11',amount:18000,paid:true,paidOn:'2026-11-28',adv:[]},
+    {id:'sa07',sid:'T02',month:'2026-11',amount:17000,paid:true,paidOn:'2026-11-28',adv:[]},
+    {id:'sa08',sid:'T03',month:'2026-11',amount:14000,paid:true,paidOn:'2026-11-29',adv:[]},
+    {id:'sa09',sid:'T04',month:'2026-11',amount:12000,paid:true,paidOn:'2026-11-29',adv:[]},
+    {id:'sa10',sid:'T05',month:'2026-11',amount:15500,paid:true,paidOn:'2026-11-30',adv:[]}
+  ],
+  tt:{
+    '5':[{p:1,subject:'Hindi',teacher:'Sunita Sharma'},{p:2,subject:'Maths',teacher:'Rakesh Kumar'},
+         {p:3,subject:'English',teacher:'Pooja Verma'},{p:4,subject:'Science',teacher:'Rakesh Kumar'},
+         {p:5,subject:'Computer',teacher:'Mahesh Chaudhary'}],
+    '8':[{p:1,subject:'Maths',teacher:'Rakesh Kumar'},{p:2,subject:'Social Science',teacher:'Neelam Singh'},
+         {p:3,subject:'English',teacher:'Pooja Verma'},{p:4,subject:'Hindi',teacher:'Sunita Sharma'}],
+    '10':[{p:1,subject:'Social Science',teacher:'Neelam Singh'},{p:2,subject:'Maths',teacher:'Rakesh Kumar'},
+          {p:3,subject:'Science',teacher:'Rakesh Kumar'}]
+  },
+  holidays:[
+    {id:'ho1',date:'2026-12-25',title:'Christmas Day',type:'Holiday'},
+    {id:'ho2',date:'2026-12-26',title:'Annual day',type:'Function'},
+    {id:'ho3',date:'2027-01-01',title:'New Year',type:'Holiday'},
+    {id:'ho4',date:'2027-01-14',title:'Makar Sankranti',type:'Holiday'},
+    {id:'ho5',date:'2027-01-26',title:'Republic Day',type:'Holiday'},
+    {id:'ho6',date:'2027-02-15',title:'Sports day',type:'Function'},
+    {id:'ho7',date:'2027-03-04',title:'Holi',type:'Holiday'},
+    {id:'ho8',date:'2027-08-15',title:'Independence Day',type:'Holiday'},
+    {id:'ho9',date:'2027-10-02',title:'Gandhi Jayanti',type:'Holiday'},
+    {id:'ho10',date:'2027-10-20',title:'Diwali',type:'Holiday'},
+    {id:'ho11',date:'2028-01-26',title:'Republic Day',type:'Holiday'}
+  ],
+  notices:[
+    {id:'no1',title:'Winter timing from 1 January',body:'School will run from 9:00 am to 3:00 pm. The gate closes at 8:45 am.',time:'9:00 am',type:'General',date:'2026-12-20',pinned:true},
+    {id:'no2',title:'New session admission open',body:'Admissions for session 2027-28 are open. Forms are available at the office, 9 am to 2 pm.',time:'10:00 am',type:'General',date:'2026-12-22',pinned:false},
+    {id:'no3',title:'Half yearly exam from 12 January',body:'Papers begin on 12 January for classes 1 to 10. The date sheet is with the class teachers.',time:'11:00 am',type:'Exam',date:'2026-12-24',pinned:false}
+  ],
+  diary:[
+    {id:'di1',cls:'5',date:'2026-12-27',subject:'Maths',by:'Rakesh Kumar',note:'Chapter 7 test on Monday. Revise exercise 7.3 and 7.4.',sent:true},
+    {id:'di2',cls:'3',date:'2026-12-27',subject:'English',by:'Pooja Verma',note:'Learn the poem "The Swing" by heart for tomorrow.',sent:true},
+    {id:'di3',cls:'8',date:'2026-12-27',subject:'Science',by:'Rakesh Kumar',note:'Bring the practical notebook and draw the circuit diagram.',sent:true},
+    {id:'di4',cls:'10',date:'2026-12-26',subject:'Social Science',by:'Neelam Singh',note:'Map work: rivers of north India. Submit on Monday.',sent:true},
+    {id:'di5',cls:'5',date:'2026-12-26',subject:'Hindi',by:'Sunita Sharma',note:'Write an essay on winter season, 100 words.',sent:true}
+  ],
+  extras:[]
 };
-var SECTIONS = [
-  {id:'main',      name:'Main',      tab:'Home',    title:'The school at a glance', kicker:'the first page of the register', icon:'home'},
-  {id:'students',  name:'Students',  tab:'Students',title:'Students on the roll',   kicker:'every child, class by class', icon:'users'},
-  {id:'attendance',name:'Attendance',tab:'Attend.', title:'Attendance today',       kicker:'marked in ink, the same morning', icon:'check'},
-  {id:'teachers',  name:'Teachers',  tab:'Staff',   title:'The teaching staff',     kicker:'who teaches what', icon:'teacher'},
-  {id:'salary',    name:'Salary',    tab:'Salary',  title:'Salary for the month',   kicker:'paid and unpaid, to the rupee', icon:'rupee'},
-  {id:'exams',     name:'Exams',     tab:'Exams',   title:'Examination papers',     kicker:'dates for every class', icon:'exam'},
-  {id:'timetable', name:'Time table',tab:'T.T.',    title:'The time table',         kicker:'period by period', icon:'tt'},
-  {id:'holidays',  name:'Holidays',  tab:'Holiday', title:'Holidays and functions', kicker:'the year, marked in red', icon:'holiday'},
-  {id:'syllabus',  name:'Syllabus',  tab:'Syllabus',title:'Syllabus covered',       kicker:'what is done, what is left', icon:'syl'},
-  {id:'stock',     name:'Stock',     tab:'Stock',   title:'Uniform and stock',      kicker:'received, issued, left', icon:'stock'},
-  {id:'fees',      name:'Fees',      tab:'Fees',    title:'Fees and receipts',      kicker:'what came in, what is due', icon:'fees'},
-  {id:'expenses',  name:'Expenses',  tab:'Expense', title:'Money going out',        kicker:'every bill, entered', icon:'expense'},
-  {id:'notices',   name:'Notices',   tab:'Notice',  title:'Notices to the school',  kicker:'what the parents must read', icon:'notice'},
-  {id:'transport', name:'Transport', tab:'Bus',     title:'Buses and drivers',      kicker:'routes that run each morning', icon:'bus'},
-  {id:'leave',     name:'Staff leave',tab:'Leave',  title:'Staff leave',            kicker:'asked, and answered', icon:'leave'},
-  {id:'diary',     name:'Diary',     tab:'Diary',   title:'The head\u2019s diary',  kicker:'notes written at the end of the day', icon:'diary'},
-  {id:'calendar',  name:'Yearly calendar',tab:'Year',title:'The yearly calendar',   kicker:'the whole session on one page', icon:'cal'},
-  {id:'backup',    name:'Backup',    tab:'Backup',  title:'Backup and restore',     kicker:'the register, copied out', icon:'backup'},
-  {id:'add',       name:'Add a tile',tab:'Add',     title:'Add a tile',             kicker:'put your own thing on the first page', icon:'plus'}
+
+/* ---- the one place storage is touched ---- */
+var Store={
+  load:function(){
+    try{ var raw=localStorage.getItem(KEY); if(!raw) return null; var d=JSON.parse(raw); return (d&&d.staff)?d:null; }catch(e){ return null; }
+  },
+  save:function(db){
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+  }
+};
+var saved=Store.load(); if(saved) DB=saved;
+/* the first morning: a day already partly marked, so the register opens alive */
+if(!saved){
+  var t0=iso();
+  DB.att[t0]={T01:'P',T02:'P',T03:'A',T04:'P',D01:'P',D02:'P'};
+  DB.students.forEach(function(st,i){ DB.att[t0][st.id]= (i%7===3?'A':(i%11===5?'H':'P')); });
+  DB.leaves.push({id:'lv04',sid:'T05',from:t0,to:t0,type:'Casual leave',reason:'Bank work in Hathras.',status:'approved',asked:t0});
+  var ADDR={T01:'Nagar, Sadabad, Hathras',T02:'Vidhipur, Bisawar',T03:'Sadabad Road, Hathras',
+    T04:'Bisawar, Sadabad',T05:'Hathras Road, Sadabad',D01:'Bisawar, Sadabad',D02:'Vidhipur, Hathras',
+    D03:'Nagar, Bisawar',D04:'Sadabad town'};
+  DB.staff.forEach(function(s){ s.address=ADDR[s.id]||''; });
+  var y0=new Date(Date.now()-86400000), t1=iso(y0);
+  DB.diary.forEach(function(x,i){ x.date = i<3 ? t0 : t1; });
+}
+function save(){ Store.save(DB); }
+/* ================= the sections ================= */
+var SECTIONS=[
+  {id:'main',      name:'Main',             title:'The school today',        kicker:'the first page of the register'},
+  {id:'diary',     name:'Diary',            title:'Diary sent by class',     kicker:'what went home, and for which subject'},
+  {id:'attendance',name:'Attendance',       title:'Attendance',              kicker:'students, teachers and drivers'},
+  {id:'glance',    name:'Staff at a glance',title:'Staff at a glance',       kicker:'who is in today'},
+  {id:'staff',     name:'Staff',            title:'The staff of the school', kicker:'every teacher and driver'},
+  {id:'salary',    name:'Salary',           title:'Salary for the month',    kicker:'paid and unpaid, month by month'},
+  {id:'timetable', name:'Time table',       title:'The time table',          kicker:'Nursery to class 10'},
+  {id:'holidays',  name:'Holidays',         title:'Holidays and functions',  kicker:'the year, marked in red'},
+  {id:'calendar',  name:'Yearly calendar',  title:'The yearly calendar',     kicker:'April 2027 to March 2028'},
+  {id:'notices',   name:'Notices',          title:'Notices to the school',   kicker:'what the parents must read'},
+  {id:'leave',     name:'Staff leave',      title:'Staff leave',             kicker:'asked, and answered'},
+  {id:'settings',  name:'Settings',         title:'Settings',                kicker:'the password and the school day'},
+  {id:'add',       name:'Add a tile',       title:'Add a tile',              kicker:'put your own section in the register'}
 ];
 
-/* ================= drawing the page ================= */
-var leaf=$('#leaf'), pbody=$('#pbody'), menuEl=$('#menu'), sheet=$('#sheet'), sheetGrid=$('#sheetGrid');
-var current='main';
-var ui={};   /* small per-section state: search, filter, open form, expanded row */
-
-function svg(p){ return '<svg viewBox="0 0 24 24">'+p+'</svg>'; }
-function tile(o){
-  return '<button class="tile'+(o.wide?' wide':'')+'" data-act="go" data-go="'+o.go+'"'+(o.extra?' data-extra="'+esc(o.extra)+'"':'')+'>'+
-    '<span class="tic" style="background:'+o.bg+';color:'+o.col+'">'+svg(o.icon)+'</span>'+
-    '<span class="tt"><span class="tn">'+esc(o.name)+'</span><span class="tv">'+esc(o.value)+'</span></span></button>';
+/* ================= small pieces ================= */
+var CLASSES=['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'];
+function byId(id){ return DB.staff.filter(function(s){ return s.id===id; })[0]; }
+function teachers(){ return DB.staff.filter(function(s){ return s.kind==='teacher'; }); }
+function drivers(){ return DB.staff.filter(function(s){ return s.kind==='driver'; }); }
+function attOf(date){ if(!DB.att[date]) DB.att[date]={}; return DB.att[date]; }
+function leaveOn(sid,date){
+  return DB.leaves.filter(function(l){ return l.sid===sid && l.status==='approved' && date>=l.from && date<=l.to; })[0];
 }
+function markOf(sid,date){
+  var l=leaveOn(sid,date); if(l) return 'L';
+  var a=attOf(date); return a[sid]||'';
+}
+function pendingLeaves(){ return DB.leaves.filter(function(l){ return l.status==='pending'; }); }
+
 function row(o){
-  return '<div class="row'+(o.act?' tap':'')+'"'+(o.act?' data-act="'+o.act+'"':'')+(o.id?' data-id="'+esc(o.id)+'"':'')+'>'+
-    '<span class="rl"><span class="rn">'+esc(o.title)+'</span><span class="rs">'+o.sub+'</span></span>'+
-    (o.value?'<span class="rv">'+o.value+(o.small?'<small>'+esc(o.small)+'</small>':'')+'</span>':'')+'</div>';
+  return '<div class="row'+(o.act?' tap':'')+'"'+(o.act?' data-act="'+o.act+'"':'')+(o.id?' data-id="'+esc(o.id)+'"':'')+(o.extra?' '+o.extra:'')+'>'+
+    '<span class="rl"><span class="rn">'+esc(o.title)+'</span><span class="rs">'+(o.sub||'')+'</span></span>'+
+    (o.value!=null?'<span class="rv">'+o.value+(o.small?'<small>'+esc(o.small)+'</small>':'')+'</span>':'')+'</div>';
+}
+var ICON={
+  users:'<path d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11z"/><path d="M3.6 19.6c0-3 2.4-5 5.4-5s5.4 2 5.4 5"/><path d="M16.2 11.2a2.6 2.6 0 1 0 0-5.2"/><path d="M17.2 14.8c2 .5 3.4 2.3 3.4 4.8"/>',
+  check:'<circle cx="12" cy="12" r="8.4"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/>',
+  rupee:'<path d="M7.4 5.6h9.2M7.4 9.4h9.2"/><path d="M7.4 13.2h4.4c3.4 0 3.4-3.8 0-3.8"/><path d="M9.6 13.2l5.8 5.2"/>',
+  cal:'<rect x="3.8" y="5.4" width="16.4" height="15" rx="2.4"/><path d="M8 3.4v4M16 3.4v4M3.8 10.4h16.4"/>',
+  book:'<path d="M5 4.8h10.6a2 2 0 0 1 2 2v12.4H7a2 2 0 0 1-2-2z"/><path d="M8 4.8v14.4"/><path d="M11 9.4h4M11 12.6h4"/>',
+  bell:'<path d="M12 4.2a5.4 5.4 0 0 1 5.4 5.4c0 4 1.4 5.2 1.4 5.2H5.2s1.4-1.2 1.4-5.2A5.4 5.4 0 0 1 12 4.2z"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0"/>',
+  bus:'<rect x="4.2" y="5" width="15.6" height="11" rx="2.2"/><path d="M4.2 11.4h15.6"/><path d="M7.4 19.4v-1.8M16.6 19.4v-1.8"/><path d="M8 8.4h3M13 8.4h3"/>',
+  gear:'<circle cx="12" cy="12" r="3.1"/><path d="M12 4.6v2M12 17.4v2M4.6 12h2M17.4 12h2M6.9 6.9l1.4 1.4M15.7 15.7l1.4 1.4M17.1 6.9l-1.4 1.4M8.3 15.7l-1.4 1.4"/>',
+  plus:'<path d="M12 5.6v12.8M5.6 12h12.8"/>',
+  clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/>'
+};
+function svg(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'; }
+function tile(o){
+  return '<button class="tl" type="button" data-act="go" data-go="'+o.go+'">'+
+    '<span class="tli" style="background:'+o.bg+';color:'+o.col+'">'+svg(ICON[o.icon]||ICON.check)+'</span>'+
+    '<span class="tln">'+esc(String(o.num))+'</span><span class="tll">'+esc(o.label)+'</span></button>';
 }
 function field(o){
-  var tag = o.type==='select' ? 'select' : 'input';
-  var attrs = 'name="'+o.name+'" id="f-'+o.name+'" class="inp"'+(o.type&&o.type!=='select'?' type="'+o.type+'"':'')+
-    (o.value!=null?' value="'+esc(o.value)+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'');
+  var attrs='name="'+o.name+'" id="f-'+o.name+'" class="inp"'+(o.type&&o.type!=='select'?' type="'+o.type+'"':'')+
+    (o.value!=null?' value="'+esc(o.value)+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+(o.max?' max="'+esc(o.max)+'"':'');
   var inner='';
   if(o.type==='select'){ inner=(o.options||[]).map(function(x){ return '<option value="'+esc(x)+'"'+(String(x)===String(o.value)?' selected':'')+'>'+esc(x)+'</option>'; }).join(''); }
   return '<div class="f'+(o.full?' full':'')+'"><label for="f-'+o.name+'">'+esc(o.label)+'</label>'+
     (o.type==='select' ? '<select '+attrs+'>'+inner+'</select>' : '<input '+attrs+'>')+'</div>';
 }
-function formBox(title, fields, saveAct, cancelAct){
+function formBox(title,fields,saveAct,cancelAct,extra){
   return '<div class="form" data-form="'+saveAct+'">'+
     '<div class="fh"><b>'+esc(title)+'</b><button type="button" data-act="'+cancelAct+'" aria-label="Close">close</button></div>'+
     '<div class="flds">'+fields.join('')+'</div>'+
-    '<div class="bar" style="margin:2px 0 0"><button class="btn pri" type="button" data-act="'+saveAct+'">'+svg('<path d="M4 12l5 5L20 6"/>')+'Save</button></div></div>';
+    '<div class="bar" style="margin:2px 0 0"><button class="btn pri" type="button" data-act="'+saveAct+'">Save</button>'+(extra||'')+'</div></div>';
 }
-function formValues(box){
-  var v={};
-  $$('.inp',box).forEach(function(el){ v[el.name]=el.value.trim(); });
-  return v;
-}
-function todayAtt(){ var k=iso(); if(!DB.att[k]){ var m={}; DB.students.forEach(function(s,i){ m[s.id]= (i%11===3?'A':(i%13===7?'H':'P')); }); DB.att[k]=m; } return DB.att[k]; }
-function feeOf(sid){ return DB.fees.filter(function(f){ return f.sid===sid; })[0]; }
-function paidOf(f){ return (f&&f.pay?f.pay:[]).reduce(function(a,p){ return a+(Number(p.amount)||0); },0); }
-function dueOf(f){ return f? Math.max(0, f.total - paidOf(f)) : 0; }
-function stamp(text){
-  var el=$('#stamp'); el.textContent=text||'Saved';
-  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); sndStamp();
-}
+function formValues(box){ var v={}; $$('.inp',box).forEach(function(el){ v[el.name]=el.value.trim(); }); return v; }
+function pill(t,k){ return '<span class="pill '+k+'">'+esc(t)+'</span>'; }
 
 /* ================= Main ================= */
-function mc(go,label,num){
-  return '<button class="mc" type="button" data-act="go" data-go="'+go+'">'+
-    '<span class="n">'+esc(String(num))+'</span><span class="l">'+esc(label)+'</span></button>';
+function waitItem(go,label,detail){
+  return '<button class="wait" type="button" data-act="go" data-go="'+go+'">'+
+    '<span class="wl">'+esc(label)+'</span><span class="wd">'+detail+'</span></button>';
 }
 function viewMain(){
-  var totalDue=DB.fees.reduce(function(a,f){ return a+dueOf(f); },0);
-  var staff=DB.teachers.length+DB.drivers.length;
-  var out='<div class="mgrid">';
-  out+=mc('students','Students',DB.students.length);
-  out+=mc('teachers','Staff',staff);
-  out+=mc('fees','Fees due',inr(totalDue));
-  out+=mc('diary','Diary',(DB.diary||[]).length);
-  out+=mc('calendar','Holidays',(DB.holidays||[]).length);
-  out+='</div>';
-  return out;
-}
+  var today=iso(), d=new Date();
+  var t=teachers(), dr=drivers();
+  var tp=t.filter(function(s){ return markOf(s.id,today)==='P'; }).length;
+  var sp=DB.students.filter(function(s){ return markOf(s.id,today)==='P'; }).length;
+  var onLeave=DB.staff.filter(function(s){ return markOf(s.id,today)==='L'; }).length;
+  var pl=pendingLeaves();
+  var month=today.slice(0,7);
+  var unpaid=DB.salary.filter(function(r){ return r.month===month && !r.paid; });
+  var diaryToday=DB.diary.filter(function(x){ return x.date===today; });
+  var advs=DB.salary.filter(function(r){ return (r.adv||[]).length; });
+  var o=DB.school.open.split(':'), c=DB.school.close.split(':');
+  var mins=d.getHours()*60+d.getMinutes();
+  var closed = mins < (+o[0]*60+ +o[1]) || mins >= (+c[0]*60+ +c[1]);
 
-/* ================= Students ================= */
-function viewStudents(){
-  var q=(ui.sq||'').toLowerCase(), cls=ui.scls||'all';
-  var list=DB.students.filter(function(s){
-    var okc = cls==='all' || s.cls===cls;
-    var okq = !q || (s.name+' '+s.guardian+' '+s.phone).toLowerCase().indexOf(q)>=0;
-    return okc && okq;
-  });
-  var classes=['all'].concat(DB.students.map(function(s){return s.cls;}).filter(function(v,i,a){return a.indexOf(v)===i;}));
-  var out='';
-  out+='<div class="bar">'+
-    '<input class="inp" id="sq" placeholder="Search a name, guardian or number" value="'+esc(ui.sq||'')+'" style="flex:1 1 140px;max-width:260px">'+
-    '<button class="btn pri" data-act="student-new">'+svg(ICON.plus)+'New admission</button></div>';
-  out+='<div class="bar" style="margin-top:-4px">'+classes.map(function(c){
-    return '<button class="btn" data-act="student-class" data-cls="'+esc(c)+'" style="'+(cls===c?'border-color:rgba(241,165,4,.9);background:#FFFBEC':'')+'">'+(c==='all'?'All':esc(clsLabel(c)))+'</button>';
-  }).join('')+'</div>';
-  if(ui.studentForm) out+=formBox('New admission', [
-    field({label:'Name',name:'name',ph:'Aarav Sharma',full:true}),
-    field({label:'Class',name:'cls',type:'select',options:['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10']}),
-    field({label:'Guardian',name:'guardian',ph:'Rakesh Sharma'}),
-    field({label:'Phone',name:'phone',ph:'98765 43210',mode:'tel'}),
-    field({label:'Address',name:'address',ph:'Vidhipur, Bisawar',full:true}),
-    field({label:'Fee for the year',name:'fee',ph:'3600',mode:'numeric'})
-  ],'student-save','student-cancel');
-  out+='<div class="rows">';
-  if(!list.length) out+='<div class="row"><span class="rl"><span class="rn">Nobody found</span><span class="rs">Try another class or clear the search</span></span></div>';
-  list.forEach(function(s){
-    var f=feeOf(s.id), due=dueOf(f), att=todayAtt()[s.id];
-    var pill = att==='A' ? '<span class="pill due">absent</span>' : (att==='H' ? '<span class="pill warn">half</span>' : '<span class="pill ok">present</span>');
-    out+='<div class="row tap" data-act="student-open" data-id="'+s.id+'">'+
-      '<span class="rl"><span class="rn">'+esc(s.name)+'</span><span class="rs">'+esc(clsLabel(s.cls))+' · '+esc(s.guardian)+' · '+esc(s.phone)+'</span></span>'+
-      '<span class="rv">'+(due?inr(due):'paid')+(due?'<small>due</small>':'<small>full</small>')+'</span>'+
-      '<span style="flex:0 0 auto;margin-left:6px">'+pill+'</span></div>';
-    if(ui.openStudent===s.id){
-      out+='<div class="form" style="margin-top:-4px"><div class="fh"><b>'+esc(s.name)+'</b><button type="button" data-act="student-close">close</button></div>'+
-        '<div class="rows">'+
-        row({title:'Class',sub:'this session',value:esc(clsLabel(s.cls))})+
-        row({title:'Guardian',sub:'at home',value:esc(s.guardian)})+
-        row({title:'Phone',sub:'to call',value:esc(s.phone)})+
-        row({title:'Address',sub:'where the bus goes',value:esc(s.address)})+
-        row({title:'Fee for the year',sub:'paid so far '+inr(paidOf(f)),value:inr(s.fee||(f?f.total:0))})+
-        row({title:'Still due',sub:'collect at the office',value:inr(due)})+
-        '</div>'+
-        '<div class="bar" style="margin:6px 0 0"><button class="btn" data-act="go" data-go="fees">'+svg(ICON.fees)+'Fee ledger</button>'+
-        '<button class="btn" data-act="student-remove" data-id="'+s.id+'">Remove</button></div></div>';
-    }
-  });
-  out+='</div>';
-  return out;
-}
+  var out='<div class="statusline '+(closed?'shut':'open')+'">'+
+    '<span class="sl-dot" aria-hidden="true"></span>'+
+    '<b>'+(closed?'School is closed':'School is open')+'</b>'+
+    '<span class="sl-s">'+DOW[d.getDay()]+' &middot; '+DB.school.open+' to '+DB.school.close+'</span></div>';
 
-/* ================= Fees ================= */
-function viewFees(){
-  var collected=DB.fees.reduce(function(a,f){ return a+paidOf(f); },0);
-  var due=DB.fees.reduce(function(a,f){ return a+dueOf(f); },0);
-  var out='';
-  out+='<div class="tiles" style="grid-template-columns:repeat(3,1fr)">'+
-    tile({go:'fees',icon:ICON.fees,name:'Collected',value:inr(collected),bg:'#EAF4EF',col:'#1C6B4B'})+
-    tile({go:'fees',icon:ICON.rupee,name:'Still due',value:inr(due),bg:'#FBEBE7',col:'#8A2F1C'})+
-    tile({go:'fees',icon:ICON.exam,name:'Receipts',value:DB.fees.reduce(function(a,f){return a+(f.pay?f.pay.length:0);},0)+' written',bg:'#EAF1FA',col:'#0B3B7A'})+
-    '</div>';
-  out+='<div class="bar" style="margin-top:10px"><button class="btn pri" data-act="fee-new">'+svg(ICON.plus)+'Take a payment</button>'+
-    '<span style="font-family:var(--hand);font-size:11px;color:var(--muted)">every receipt goes in the same book</span></div>';
-  if(ui.feeForm) out+=formBox('A payment received', [
-    field({label:'Student',name:'sid',type:'select',options:DB.students.map(function(s){return s.name;})}),
-    field({label:'Amount',name:'amount',ph:'1800',mode:'numeric'}),
-    field({label:'Date',name:'date',value:iso(),type:'date'}),
-    field({label:'Note',name:'note',ph:'First instalment'})
-  ],'fee-save','fee-cancel');
-  out+='<div class="rows">';
-  out+=DB.fees.map(function(f){
-    var s=DB.students.filter(function(x){ return x.id===f.sid; })[0] || {name:'—',cls:''};
-    var paid=paidOf(f), d=dueOf(f);
-    var out2='<div class="row tap" data-act="fee-open" data-id="'+f.id+'">'+
-      '<span class="rl"><span class="rn">'+esc(s.name)+'</span><span class="rs">'+esc(clsLabel(s.cls))+' · paid '+inr(paid)+' of '+inr(f.total)+'</span></span>'+
-      '<span class="rv">'+(d?inr(d):'clear')+(d?'<small>due</small>':'<small>settled</small>')+'</span></div>';
-    if(ui.openFee===f.id){
-      out2+='<div class="form" style="margin-top:-4px"><div class="fh"><b>Receipts for '+esc(s.name)+'</b><button type="button" data-act="fee-close">close</button></div>'+
-        '<div class="rows">'+(f.pay&&f.pay.length? f.pay.map(function(p){
-          return row({title:inr(p.amount),sub:fmtDate(p.date)+(p.note?' · '+esc(p.note):''),value:'received'});
-        }).join('') : row({title:'No payment yet',sub:'nothing received this session',value:''}))+'</div>'+
-        '<div class="bar" style="margin:6px 0 0"><button class="btn pri" data-act="fee-add" data-id="'+f.id+'">'+svg(ICON.plus)+'Add a payment</button></div></div>';
-    }
-    return out2;
-  }).join('');
+  out+='<div class="tgrid">';
+  out+=tile({go:'attendance',icon:'users',num:tp+'/'+t.length,label:'teachers in',bg:'#E7F3EC',col:'#1C6B4B'});
+  out+=tile({go:'attendance',icon:'check',num:sp+'/'+DB.students.length,label:'students in',bg:'#EAF1FA',col:'#0B3B7A'});
+  out+=tile({go:'leave',icon:'cal',num:onLeave,label:'on leave',bg:'#FBF2E2',col:'#8A5A12'});
+  out+=tile({go:'salary',icon:'rupee',num:unpaid.length,label:'salary due',bg:'#FBEAE7',col:'#B4471E'});
   out+='</div>';
-  if(ui.feeAddFor){
-    var fs=DB.fees.filter(function(f){ return f.id===ui.feeAddFor; })[0];
-    var ss=fs?DB.students.filter(function(x){return x.id===fs.sid;})[0]:null;
-    out+=formBox('Payment from '+(ss?ss.name:'—'), [
-      field({label:'Amount',name:'amount',ph:'900',mode:'numeric'}),
-      field({label:'Date',name:'date',value:iso(),type:'date'}),
-      field({label:'Note',name:'note',ph:'Second instalment',full:true})
-    ],'fee-add-save','fee-add-cancel');
+
+  var wait='';
+  if(pl.length) wait+=waitItem('leave', pl.length+(pl.length===1?' leave request':' leave requests'),
+    pl.map(function(l){ var s=byId(l.sid); return (s?s.name:'')+' &middot; '+esc(l.type.toLowerCase()); }).join(', '));
+  if(unpaid.length) wait+=waitItem('salary', unpaid.length+' salar'+(unpaid.length===1?'y':'ies')+' unpaid this month',
+    unpaid.map(function(r){ var s=byId(r.sid); return s?s.name:''; }).join(', '));
+  if(advs.length) wait+=waitItem('salary', advs.length+' advance to settle',
+    advs.map(function(r){ var s=byId(r.sid); var a=(r.adv||[]).reduce(function(x,y){ return x+(Number(y.amount)||0); },0);
+      return (s?s.name:'')+' '+inr(a); }).join(', '));
+  wait+=waitItem('diary', diaryToday.length? 'Diary went from '+diaryToday.length+' classes today' : 'No diary uploaded today',
+    diaryToday.length? diaryToday.map(function(x){ return 'Class '+x.cls+' '+x.subject; }).join(', ') : 'The teachers have not sent it yet');
+  if(wait) out+='<div class="cap" style="margin-top:16px">Waiting for you</div><div class="waits">'+wait+'</div>';
+
+  var board=DB.notices.slice().sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (a.date<b.date?1:-1); }).slice(0,3);
+  if(board.length){
+    out+='<div class="cap" style="margin-top:14px">On the board</div><div class="rows">'+
+      board.map(function(n){ return row({act:'go-to',id:'notices',title:n.title,sub:fmtD(n.date)+' &middot; '+esc(n.type),value:n.pinned?'<span class="pin">pinned</span>':''}); }).join('')+'</div>';
   }
+  out+='<div class="note"><div class="q">&ldquo;A small school with a long memory. Write it down, and it is kept.&rdquo;</div>'+
+       '<div class="who">The head&rsquo;s thought for today</div></div>';
   return out;
 }
-
-/* ================= Teachers ================= */
-function viewTeachers(){
-  var out='';
-  out+='<div class="bar"><button class="btn pri" data-act="teacher-new">'+svg(ICON.plus)+'Add a teacher</button>'+
-    '<span style="font-family:var(--hand);font-size:11px;color:var(--muted)">'+DB.teachers.length+' teachers, '+DB.drivers.length+' drivers</span></div>';
-  if(ui.teacherForm) out+=formBox('A new teacher', [
-    field({label:'Name',name:'name',ph:'Sunita Sharma',full:true}),
-    field({label:'Subject',name:'subject',ph:'Hindi, Sanskrit'}),
-    field({label:'Classes',name:'classes',ph:'3-8'}),
-    field({label:'Phone',name:'phone',ph:'98765 00011',mode:'tel'}),
-    field({label:'Qualification',name:'qualification',ph:'M.A. Hindi, B.Ed'}),
-    field({label:'Salary',name:'salary',ph:'18000',mode:'numeric'})
-  ],'teacher-save','teacher-cancel');
-  out+='<div class="rows">';
-  DB.teachers.forEach(function(t){
-    var sal=DB.salary.filter(function(s){ return s.tid===t.id; })[0];
-    out+='<div class="row tap" data-act="teacher-open" data-id="'+t.id+'">'+
-      '<span class="rl"><span class="rn">'+esc(t.name)+'</span><span class="rs">'+esc(t.subject)+' · '+esc(clsLabel(t.classes))+'</span></span>'+
-      '<span class="rv">'+inr(t.salary)+(sal?(sal.paid?'<small>paid</small>':'<small>due</small>'):'')+'</span></div>';
-    if(ui.openTeacher===t.id){
-      out+='<div class="form" style="margin-top:-4px"><div class="fh"><b>'+esc(t.name)+'</b><button type="button" data-act="teacher-close">close</button></div><div class="rows">'+
-        row({title:'Subject',sub:'what they teach',value:esc(t.subject)})+
-        row({title:'Classes',sub:'this session',value:esc(clsLabel(t.classes))})+
-        row({title:'Phone',sub:'to call',value:esc(t.phone)})+
-        row({title:'Qualification',sub:'on the file',value:esc(t.qualification)})+
-        row({title:'Salary',sub:'every month',value:inr(t.salary)})+
-        '</div></div>';
-    }
-  });
-  out+='</div>';
-  out+='<div class="ph-k" style="font-family:var(--hand);font-size:11px;color:var(--terra);margin-top:12px">drivers and buses</div>';
-  out+='<div class="rows">'+DB.drivers.map(function(d){
-    return row({title:d.name,sub:d.route+' · '+d.vehicle,value:'driver'});
+/* ================= Staff ================= */
+function staffRows(list){
+  if(!list.length) return '<div class="empty2">Nobody here yet.</div>';
+  return '<div class="rows">'+list.map(function(s){
+    var sub=(s.kind==='teacher'? s.subject : s.route)+' &middot; '+esc(s.mobile);
+    return '<div class="row tap" data-act="staff-open" data-id="'+esc(s.id)+'">'+
+      '<span class="av" style="background:'+(s.kind==='teacher'?'#EAF1FA':'#FBF2E2')+';color:'+(s.kind==='teacher'?'#0B3B7A':'#8A5A12')+'">'+esc(initials(s.name))+'</span>'+
+      '<span class="rl"><span class="rn">'+esc(s.name)+'</span><span class="rs">'+esc(sub)+'</span></span>'+
+      '<span class="rv"><span class="pill '+(s.kind==='teacher'?'info':'warn')+'">'+esc(s.id)+'</span></span></div>';
   }).join('')+'</div>';
+}
+function initials(n){ return String(n||'').split(' ').filter(Boolean).slice(0,2).map(function(w){ return w[0]; }).join('').toUpperCase(); }
+function viewStaff(){
+  var kind=ui.staffKind||'all';
+  if(ui.openStaff){ var s=byId(ui.openStaff); if(s) return staffDetail(s); }
+  var list=DB.staff.filter(function(s){ return kind==='all'||s.kind===kind; });
+  var out='<div class="seg">'+
+    ['all','teacher','driver'].map(function(k){
+      var lab=k==='all'?'Everyone':(k==='teacher'?'Teachers':'Drivers');
+      return '<button type="button" data-act="staff-kind" data-k="'+k+'" class="'+(kind===k?'on':'')+'">'+lab+'</button>';
+    }).join('')+'</div>';
+  out+='<div class="bar"><button class="btn pri" type="button" data-act="staff-new">+ New person</button>'+
+       '<span class="hint">'+teachers().length+' teachers, '+drivers().length+' drivers</span></div>';
+  if(ui.staffForm) out+=staffForm(null);
+  out+=staffRows(list);
+  return out;
+}
+function staffForm(s){
+  var isNew=!s;
+  return formBox(isNew?'Add a person':'Edit '+s.name,[
+    field({name:'kind',label:'Teacher or driver',type:'select',options:['teacher','driver'],value:s?s.kind:'teacher'}),
+    field({name:'name',label:'Full name',value:s?s.name:'',ph:'As on the register'}),
+    field({name:'mobile',label:'Mobile number',value:s?s.mobile:'',mode:'numeric',ph:'10 digits'}),
+    field({name:'address',label:'Address',full:true,value:s?(s.address||''):'',ph:'Village, post, tehsil'}),
+    field({name:'qual',label:'Qualification',value:s?s.qual:'',ph:'B.Ed, B.A.'}),
+    field({name:'subject',label:'Subject taught / route',value:s?(s.kind==='teacher'?s.subject:s.route):'',ph:'Maths, or Bisawar to Sadabad'}),
+    field({name:'classes',label:'Classes / vehicle number',value:s?(s.kind==='teacher'?s.classes:s.vehicle):'',ph:'5 to 8, or UP 85 AB 1234'}),
+    field({name:'login',label:'Login ID',value:s?s.login:'',ph:'first name'}),
+    field({name:'pin',label:'PIN or password',value:s?s.pin:'',ph:'4 digits'})
+  ],'staff-save','staff-cancel');
+}
+function monthKey(){ return ui.stMonth||iso().slice(0,7); }
+function monthCells(sid,key){
+  var p=key.split('-'), y=+p[0], m=+p[1]-1;
+  var days=new Date(y,m+1,0).getDate(), startDow=(new Date(y,m,1).getDay()+6)%7;
+  var cells='';
+  ['M','T','W','T','F','S','S'].forEach(function(d){ cells+='<span class="dh">'+d+'</span>'; });
+  for(var i=0;i<startDow;i++) cells+='<span></span>';
+  var c={P:0,A:0,H:0,L:0};
+  for(var d=1;d<=days;d++){
+    var k=y+'-'+pad(m+1)+'-'+pad(d), mk=markOf(sid,k);
+    if(c[mk]!=null) c[mk]++;
+    var cls=mk==='P'?'p':mk==='A'?'a':mk==='H'?'h':mk==='L'?'l':'';
+    cells+='<span class="'+cls+'" title="'+esc(fmtD(k)+' '+(mk==='P'?'present':mk==='A'?'absent':mk==='H'?'half day':mk==='L'?'on leave':'not marked'))+'">'+d+'</span>';
+  }
+  return {cells:cells,count:c};
+}
+function staffDetail(s){
+  var key=monthKey(), mk=monthCells(s.id,key);
+  var out='<button class="back" type="button" data-act="staff-back">&larr; All staff</button>';
+  out+='<div class="who2"><span class="av big" style="background:'+(s.kind==='teacher'?'#EAF1FA':'#FBF2E2')+';color:'+(s.kind==='teacher'?'#0B3B7A':'#8A5A12')+'">'+esc(initials(s.name))+'</span>'+
+    '<span><span class="w1">'+esc(s.name)+'</span><span class="w2">'+esc(s.kind==='teacher'?'Teacher':'Driver')+' &middot; '+esc(s.subject||s.route||'')+'</span></span></div>';
+  out+='<div class="kv">'+
+    '<div><b>Staff ID</b><span>'+esc(s.id)+'</span></div>'+
+    '<div><b>Mobile</b><span><a href="tel:'+esc(s.mobile)+'">'+esc(s.mobile)+'</a></span></div>'+
+    '<div class="wide"><b>Address</b><span>'+esc(s.address||'-')+'</span></div>'+
+    '<div><b>Qualification</b><span>'+esc(s.qual||'-')+'</span></div>'+
+    '<div><b>Joined</b><span>'+esc(fmtD(s.joined))+'</span></div>'+
+    '<div><b>Login ID</b><span>'+esc(s.login)+'</span></div>'+
+    '<div><b>PIN</b><span>'+(ui.showPin?'<i>'+esc(s.pin)+'</i>':'&bull;&bull;&bull;&bull;')+
+      ' <button class="mini" type="button" data-act="staff-pin">'+(ui.showPin?'hide':'show')+'</button></span></div>'+
+    '</div>';
+  var pp=key.split('-');
+  out+='<div class="calhead"><button class="btn sm" type="button" data-act="st-m" data-k="-1">&larr;</button>'+
+    '<b>'+MON[+pp[1]-1]+' '+pp[0]+'</b>'+
+    '<button class="btn sm" type="button" data-act="st-m" data-k="1">&rarr;</button></div>';
+  out+='<div class="cal">'+mk.cells+'</div>';
+  out+='<div class="calcount">'+
+    '<span class="cc p">'+mk.count.P+'<i>present</i></span>'+
+    '<span class="cc a">'+mk.count.A+'<i>absent</i></span>'+
+    '<span class="cc h">'+mk.count.H+'<i>half day</i></span>'+
+    '<span class="cc l">'+mk.count.L+'<i>on leave</i></span></div>';
+  out+='<div class="bar" style="margin-top:10px"><button class="btn" type="button" data-act="staff-edit" data-id="'+esc(s.id)+'">Edit</button>'+
+    '<button class="btn danger" type="button" data-act="staff-del" data-id="'+esc(s.id)+'">Delete</button></div>';
+  if(ui.staffForm) out+=staffForm(s);
   return out;
 }
 
 /* ================= Attendance ================= */
+function attList(){
+  var date=ui.attDate||iso();
+  var kind=ui.attKind||'teacher';
+  var list = kind==='student'? DB.students : DB.staff.filter(function(s){ return s.kind===kind; });
+  if(!list.length) return '<div class="empty2">Nobody on this list yet.</div>';
+  return '<div class="rows">'+list.map(function(p){
+    var mk=markOf(p.id,date), lv=leaveOn(p.id,date);
+    var sub = kind==='student' ? ('Class '+p.cls) : (p.subject||p.route||'');
+    return '<div class="row"><span class="rl"><span class="rn">'+esc(p.name)+'</span><span class="rs">'+esc(sub)+'</span></span>'+
+      '<span class="rv">'+(lv? pill('On leave','info') : '<span class="pab">'+
+        ['P','A','H'].map(function(v){ return '<button type="button" class="'+(mk===v?'on':'')+'" data-act="att" data-id="'+esc(p.id)+'" data-v="'+v+'">'+v+'</button>'; }).join('')+
+      '</span>')+'</span></div>';
+  }).join('')+'</div>';
+}
 function viewAttendance(){
-  var att=todayAtt();
-  var p=0,a=0,h=0;
-  DB.students.forEach(function(s){ if(att[s.id]==='P')p++; else if(att[s.id]==='A')a++; else h++; });
-  var out='';
-  out+='<div class="tiles" style="grid-template-columns:repeat(3,1fr)">'+
-    tile({go:'attendance',icon:ICON.check,name:'Present',value:p+' children',bg:'#EAF4EF',col:'#1C6B4B'})+
-    tile({go:'attendance',icon:ICON.users,name:'Absent',value:a+' children',bg:'#FBEBE7',col:'#8A2F1C'})+
-    tile({go:'attendance',icon:ICON.holiday,name:'Half day',value:h+' children',bg:'#FBF2E2',col:'#8A5A12'})+
-    '</div>';
-  out+='<div class="bar" style="margin-top:10px"><span style="font-family:var(--hand);font-size:12px;color:var(--ink-2)">'+
-    DOW[new Date().getDay()]+', '+fmtDate(iso())+'</span>'+
-    '<button class="btn" data-act="att-all" data-v="P">All present</button>'+
-    '<button class="btn pri" data-act="att-save">'+svg('<path d="M4 12l5 5L20 6"/>')+'Save the register</button></div>';
-  out+='<div class="rows">';
-  DB.students.forEach(function(s){
-    var v=att[s.id];
-    out+='<div class="row"><span class="rl"><span class="rn">'+esc(s.name)+'</span><span class="rs">'+esc(clsLabel(s.cls))+'</span></span>'+
-      '<span style="display:flex;gap:3px;flex:0 0 auto">'+
-      ['P','A','H'].map(function(k){
-        return '<button class="btn" data-act="att-mark" data-id="'+s.id+'" data-v="'+k+'" style="padding:3px 8px;font-size:10px;'+
-          (v===k?(k==='P'?'background:#EAF4EF;border-color:#8FC6AC;color:#1C6B4B':k==='A'?'background:#FBEBE7;border-color:#E2A99B;color:#8A2F1C':'background:#FBF2E2;border-color:#E4C489;color:#8A5A12'):'opacity:.6')+'">'+k+'</button>';
-      }).join('')+'</span></div>';
-  });
-  out+='</div>';
+  var date=ui.attDate||iso(), kind=ui.attKind||'teacher';
+  var out='<div class="seg">'+
+    [['student','Students'],['teacher','Teachers'],['driver','Drivers']].map(function(k){
+      return '<button type="button" data-act="att-kind" data-k="'+k[0]+'" class="'+(kind===k[0]?'on':'')+'">'+k[1]+'</button>';
+    }).join('')+'</div>';
+  out+='<div class="bar"><label class="datelab">Date <input class="inp datein" type="date" id="attDate" value="'+esc(date)+'" max="'+iso()+'"></label>'+
+    '<button class="btn" type="button" data-act="att-all">All present</button>'+
+    '<button class="btn pri" type="button" data-act="att-save">Save</button></div>';
+  out+=attList();
+  return out;
+}
+
+/* ================= Staff at a glance ================= */
+function glanceBlock(kind,label){
+  var date=ui.attDate||iso();
+  var list=DB.staff.filter(function(s){ return s.kind===kind; });
+  var c={P:0,A:0,L:0,N:0};
+  list.forEach(function(s){ var m=markOf(s.id,date); if(m==='P')c.P++; else if(m==='A')c.A++; else if(m==='L')c.L++; else c.N++; });
+  return '<div class="gblock"><div class="gt">'+esc(label)+' <span class="gs">of '+list.length+'</span></div>'+
+    '<div class="gnum">'+
+      '<div class="gn"><b class="g-p">'+c.P+'</b><span>present</span></div>'+
+      '<div class="gn"><b class="g-a">'+c.A+'</b><span>absent</span></div>'+
+      '<div class="gn"><b class="g-l">'+c.L+'</b><span>on leave</span></div>'+
+      '<div class="gn"><b class="g-n">'+c.N+'</b><span>not marked</span></div>'+
+    '</div></div>';
+}
+function viewGlance(){
+  var out=glanceBlock('teacher','Teachers');
+  out+=glanceBlock('driver','Drivers');
+  out+='<div class="bar" style="margin-top:8px"><button class="btn pri" type="button" data-act="go" data-go="attendance">Mark attendance</button></div>';
+  return out;
+}
+/* ================= Diary ================= */
+function viewDiary(){
+  var cls=ui.dcls||'5', date=ui.ddate||iso();
+  var list=DB.diary.filter(function(d){ return d.cls===cls && d.date===date; });
+  var out='<div class="seg">'+['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'].map(function(c){
+    return '<button type="button" data-act="d-cls" data-k="'+c+'" class="'+(cls===c?'on':'')+'">'+c+'</button>';
+  }).join('')+'</div>';
+  out+='<div class="bar"><label class="datelab">Date <input class="inp datein" type="date" id="diaryDate" value="'+esc(date)+'"></label></div>';
+  if(!list.length){
+    out+='<div class="empty2">No diary went from Class '+esc(cls)+' on '+esc(fmtLong(date))+'.</div>';
+  }else{
+    out+='<div class="rows">'+list.map(function(d){
+      return '<div class="row"><span class="rl"><span class="rn">'+esc(d.subject)+'</span>'+
+        '<span class="rs">'+esc(d.note)+'</span><span class="rs quiet">by '+esc(d.by)+' &middot; '+esc(fmtD(d.date))+'</span></span>'+
+        '<span class="rv">'+pill(d.sent?'Sent':'Not sent',d.sent?'ok':'warn')+'</span></div>';
+    }).join('')+'</div>';
+  }
+  out+='<div class="hint" style="margin-top:10px">The teacher writes the diary from her own side. It reaches the class group and shows here.</div>';
   return out;
 }
 
 /* ================= Salary ================= */
+function monthLabel(m){ var p=m.split('-'); return MON[+p[1]-1]+' '+p[0]; }
+function shiftMonth(m,n){ var p=m.split('-'), d=new Date(+p[0],+p[1]-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
 function viewSalary(){
-  var paid=DB.salary.filter(function(s){return s.paid;}), unpaid=DB.salary.filter(function(s){return !s.paid;});
-  var total=DB.salary.reduce(function(a,s){ return a+s.amount; },0);
-  var out='';
-  out+='<div class="tiles" style="grid-template-columns:repeat(3,1fr)">'+
-    tile({go:'salary',icon:ICON.rupee,name:'This month',value:inr(total),bg:'#EAF1FA',col:'#0B3B7A'})+
-    tile({go:'salary',icon:ICON.check,name:'Paid',value:paid.length+' of '+DB.salary.length,bg:'#EAF4EF',col:'#1C6B4B'})+
-    tile({go:'salary',icon:ICON.leave,name:'Unpaid',value:inr(unpaid.reduce(function(a,s){return a+s.amount;},0)),bg:'#FBEBE7',col:'#8A2F1C'})+
-    '</div>';
-  out+='<div class="bar" style="margin-top:10px"><span style="font-family:var(--hand);font-size:12px;color:var(--ink-2)">'+MON[new Date().getMonth()]+' '+new Date().getFullYear()+'</span>'+
-    '<button class="btn pri" data-act="salary-all">Pay everyone left</button></div>';
-  out+='<div class="rows">';
-  DB.salary.forEach(function(s){
-    var t=DB.teachers.filter(function(x){ return x.id===s.tid; })[0]||{name:'—'};
-    out+='<div class="row"><span class="rl"><span class="rn">'+esc(t.name)+'</span><span class="rs">'+
-      (s.paid?('paid on '+fmtDate(s.paidDate)):'not paid yet')+'</span></span>'+
-      '<span class="rv">'+inr(s.amount)+'</span>'+
-      '<span style="flex:0 0 auto;margin-left:8px"><button class="btn" data-act="salary-toggle" data-id="'+s.id+'">'+(s.paid?'Mark unpaid':'Mark paid')+'</button></span></div>';
-  });
-  out+='</div>';
-  return out;
-}
-
-/* ================= Exams ================= */
-var EXAM_TABS=[['fa1','FA1'],['fa2','FA2'],['fa3','FA3'],['fa4','FA4'],['half','Half yearly'],['yearly','Yearly']];
-function viewExams(){
-  var k=ui.examTab||'fa1';
-  var out='<div class="bar">'+EXAM_TABS.map(function(t){
-    return '<button class="btn" data-act="exam-tab" data-k="'+t[0]+'" style="'+(k===t[0]?'border-color:rgba(241,165,4,.9);background:#FFFBEC':'')+'">'+t[1]+'</button>';
+  var month=ui.salMonth||iso().slice(0,7);
+  var list=DB.salary.filter(function(r){ return r.month===month; });
+  var paid=list.filter(function(r){ return r.paid; }).length;
+  var total=list.reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+  var paidAmt=list.filter(function(r){ return r.paid; }).reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+  var out='<div class="bar monthbar"><button class="btn sm" type="button" data-act="sal-m" data-k="-1">&larr;</button>'+
+    '<b class="monthname">'+monthLabel(month)+'</b>'+
+    '<button class="btn sm" type="button" data-act="sal-m" data-k="1">&rarr;</button>'+
+    '<span class="hint">'+paid+' of '+list.length+' paid &middot; '+inr(paidAmt)+' of '+inr(total)+'</span></div>';
+  out+='<div class="bar"><button class="btn pri" type="button" data-act="sal-new">+ Add a salary record</button></div>';
+  if(ui.salForm) out+=formBox('Add a salary record',[
+    field({name:'sid',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.id+' '+t.name; }),value:teachers()[0]?(teachers()[0].id+' '+teachers()[0].name):''}),
+    field({name:'month',label:'Month',value:month,ph:'2026-12'}),
+    field({name:'amount',label:'Amount',value:'',mode:'numeric',ph:'18000'})
+  ],'sal-save','sal-cancel');
+  if(!list.length) out+='<div class="empty2">No salary written for '+monthLabel(month)+' yet.</div>';
+  else out+='<div class="rows">'+list.map(function(r){
+    var t=byId(r.sid)||{name:'Removed staff'};
+    var adv=(r.adv||[]).reduce(function(a,x){ return a+(Number(x.amount)||0); },0);
+    return '<div class="row"><span class="rl"><span class="rn">'+esc(t.name)+'</span>'+
+      '<span class="rs">'+inr(r.amount)+(adv?' &middot; advance '+inr(adv):'')+'</span></span>'+
+      '<span class="rv">'+pill(r.paid?'Paid':'Unpaid',r.paid?'ok':'due')+'</span></div>'+
+      '<div class="acts">'+
+        '<button class="btn sm" type="button" data-act="sal-toggle" data-id="'+esc(r.id)+'">'+(r.paid?'Mark unpaid':'Mark paid')+'</button>'+
+        '<button class="btn sm" type="button" data-act="sal-adv" data-id="'+esc(r.id)+'">Advance</button>'+
+        '<button class="btn sm" type="button" data-act="sal-edit" data-id="'+esc(r.id)+'">Edit</button>'+
+        '<button class="btn sm danger" type="button" data-act="sal-del" data-id="'+esc(r.id)+'">Delete</button>'+
+      '</div>'+
+      (ui.advFor===r.id ? '<div class="inlineform">'+formBox('Advance to '+t.name,[
+        field({name:'adv',label:'Amount',mode:'numeric',ph:'5000'}),
+        field({name:'note',label:'Why',ph:'Medicine, function, fees'})
+      ],'adv-save','adv-cancel')+'</div>' : '')+
+      (ui.salEdit===r.id ? '<div class="inlineform">'+formBox('Edit salary',[
+        field({name:'amount',label:'Amount',value:r.amount,mode:'numeric'})
+      ],'sal-update','sal-edit-cancel')+'</div>' : '');
   }).join('')+'</div>';
-  out+='<div class="bar" style="margin-top:-2px"><button class="btn pri" data-act="exam-new">'+svg(ICON.plus)+'Add a paper</button></div>';
-  if(ui.examForm) out+=formBox('A paper', [
-    field({label:'Class',name:'cls',type:'select',options:['1','2','3','5','7','8','10']}),
-    field({label:'Subject',name:'subject',ph:'Mathematics'}),
-    field({label:'Date',name:'date',type:'date',value:iso()}),
-    field({label:'Time',name:'time',value:'09:00',type:'time'})
-  ],'exam-save','exam-cancel');
-  out+='<div class="rows">';
-  var list=DB.exams[k]||[];
-  if(!list.length) out+=row({title:'No papers yet',sub:'add the first one for this term',value:''});
-  list.forEach(function(e){
-    out+=row({title:clsLabel(e.cls)+' · '+e.subject,sub:fmtLong(e.date)+' at '+e.time,value:e.subject.length+' paper'});
-  });
-  out+='</div>';
   return out;
 }
 
 /* ================= Time table ================= */
 function viewTT(){
-  var cls=ui.ttCls||'5';
-  var days=['Mon','Tue','Wed','Thu','Fri','Sat'];
-  var subs=['Hindi','Mathematics','English','Science','Computer','Social Science'];
-  var out='<div class="bar">'+['5','8','10'].map(function(c){
-    return '<button class="btn" data-act="tt-cls" data-c="'+c+'" style="'+(cls===c?'border-color:rgba(241,165,4,.9);background:#FFFBEC':'')+'">'+clsLabel(c)+'</button>';
+  var cls=ui.ttcls||'5';
+  var list=DB.tt[cls]||[];
+  var out='<div class="seg">'+CLASSES.map(function(c){
+    return '<button type="button" data-act="tt-cls" data-k="'+c+'" class="'+(cls===c?'on':'')+'">'+c+'</button>';
   }).join('')+'</div>';
-  out+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">';
-  out+='<tr><th style="text-align:left;padding:4px 6px;font-family:var(--serif);color:var(--navy)">Day</th>';
-  for(var p=1;p<=6;p++) out+='<th style="padding:4px 6px;font-family:var(--serif);color:var(--navy);font-weight:400">P'+p+'</th></tr>';
-  days.forEach(function(d,di){
-    out+='<tr><td style="padding:4px 6px;font-family:var(--serif);font-weight:700;color:#12265F">'+d+'</td>';
-    for(var p=0;p<6;p++){
-      var s=subs[(di*2+p*3)%subs.length];
-      out+='<td style="padding:4px 6px;border-top:1px dashed rgba(120,150,190,.4);color:var(--ink)">'+esc(s)+'</td>';
-    }
-    out+='</tr>';
-  });
-  out+='</table></div>';
-  out+='<div class="bar" style="margin-top:10px"><span style="font-family:var(--hand);font-size:11px;color:var(--muted)">periods run 8:00 to 1:00, with a break after the third</span></div>';
+  out+='<div class="bar"><button class="btn pri" type="button" data-act="tt-new">+ Add a period</button>'+
+    '<span class="hint">Class '+esc(cls)+' &middot; '+list.length+' periods</span></div>';
+  if(ui.ttForm) out+=formBox('Add a period to Class '+cls,[
+    field({name:'p',label:'Period number',mode:'numeric',value:list.length+1}),
+    field({name:'subject',label:'Subject',ph:'Maths'}),
+    field({name:'teacher',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.name; }),value:teachers()[0]?teachers()[0].name:''})
+  ],'tt-save','tt-cancel');
+  if(!list.length) out+='<div class="empty2">No periods written for Class '+esc(cls)+' yet.</div>';
+  else out+='<div class="rows">'+list.map(function(p){
+    return '<div class="row"><span class="rl"><span class="rn">'+esc(p.subject)+'</span><span class="rs">'+esc(p.teacher)+'</span></span>'+
+      '<span class="rv">'+esc(String(p.p))+'<small>period</small></span></div>';
+  }).join('')+'</div>';
+  out+='<div class="hint" style="margin-top:10px">The teacher sees her own periods on her side.</div>';
   return out;
 }
-
 /* ================= Holidays ================= */
 function viewHolidays(){
-  var out='<div class="bar"><button class="btn pri" data-act="hol-new">'+svg(ICON.plus)+'Add a date</button></div>';
-  if(ui.holForm) out+=formBox('A date in the year', [
-    field({label:'Title',name:'title',ph:'Republic Day',full:true}),
-    field({label:'Date',name:'date',type:'date',value:iso()}),
-    field({label:'Kind',name:'type',type:'select',options:['holiday','function']})
+  var list=DB.holidays.slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  var out='<div class="bar"><button class="btn pri" type="button" data-act="hol-new">+ Add a holiday</button></div>';
+  if(ui.holForm) out+=formBox('Add a holiday or a function',[
+    field({name:'date',label:'Date',type:'date',value:iso()}),
+    field({name:'title',label:'What is it',ph:'Diwali, Sports day'}),
+    field({name:'type',label:'Type',type:'select',options:['Holiday','Function'],value:'Holiday'})
   ],'hol-save','hol-cancel');
-  out+='<div class="rows">'+DB.holidays.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).map(function(h){
-    return row({title:h.title,sub:fmtLong(h.date),value:h.type==='function'?'<span class="pill warn">function</span>':'<span class="pill due">holiday</span>'});
+  if(!list.length) out+='<div class="empty2">No holidays written yet.</div>';
+  else out+='<div class="rows">'+list.map(function(h){
+    var past=h.date<iso();
+    return '<div class="row"><span class="rl"><span class="rn">'+esc(h.title)+'</span>'+
+      '<span class="rs">'+esc(fmtD(h.date))+'</span></span>'+
+      '<span class="rv">'+pill(h.type,h.type==='Holiday'?'due':'warn')+
+      ' <button class="mini" type="button" data-act="hol-del" data-id="'+esc(h.id)+'">delete</button></span></div>';
   }).join('')+'</div>';
+  out+='<div class="hint" style="margin-top:10px">A holiday added here shows in the yearly calendar and on the school site.</div>';
   return out;
 }
 
-/* ================= Syllabus ================= */
-function viewSyllabus(){
-  var cls=ui.sylCls||'5';
-  var data={'5':[['Mathematics',7,5],['English',5,3],['Hindi',4,2],['Science',5,4],['Social Science',4,3]],
-            '8':[['Mathematics',6,4],['Science',6,3],['English',4,2],['Hindi',4,3]],
-            '1':[['English',4,3],['Mathematics',4,2],['Hindi',3,2]]};
-  var out='<div class="bar">'+['1','5','8'].map(function(c){
-    return '<button class="btn" data-act="syl-cls" data-c="'+c+'" style="'+(cls===c?'border-color:rgba(241,165,4,.9);background:#FFFBEC':'')+'">'+clsLabel(c)+'</button>';
-  }).join('')+'</div>';
-  out+='<div class="rows">'+(data[cls]||[]).map(function(s){
-    var pct=Math.round(s[2]/s[1]*100);
-    return '<div class="row"><span class="rl"><span class="rn">'+s[0]+'</span><span class="rs">'+
-      s[2]+' of '+s[1]+' chapters done</span></span><span class="rv">'+pct+'%'+
-      '<small>'+(pct>=80?'on track':pct>=50?'steady':'needs time')+'</small></span></div>';
-  }).join('')+'</div>';
+/* ================= Yearly calendar ================= */
+function sessionMonths(){
+  var sess=ui.sess||'2027-28';
+  var y=+sess.slice(0,4);
+  var out=[];
+  for(var i=0;i<12;i++){ var m=3+i, yy=y; if(m>11){ m-=12; yy++; } out.push([yy,m]); }
   return out;
 }
-
-/* ================= Stock ================= */
-function viewStock(){
-  var issued={};
-  DB.issues.forEach(function(i){ issued[i.itemId]=(issued[i.itemId]||0)+i.qty; });
-  var out='<div class="bar"><button class="btn pri" data-act="issue-new">'+svg(ICON.plus)+'Issue an item</button></div>';
-  if(ui.issueForm) out+=formBox('Give out from the store', [
-    field({label:'Item',name:'itemId',type:'select',options:DB.items.map(function(i){return i.name+' · '+i.size;})}),
-    field({label:'How many',name:'qty',ph:'2',mode:'numeric'}),
-    field({label:'To',name:'to',ph:'Aarav Sharma'}),
-    field({label:'Class',name:'cls',type:'select',options:['1','2','3','5','7','8','10']}),
-    field({label:'Note',name:'note',ph:'New admission kit',full:true})
-  ],'issue-save','issue-cancel');
-  out+='<div class="rows">'+DB.items.map(function(i){
-    var left=i.received-(issued[i.id]||0);
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(i.name)+'</span><span class="rs">size '+esc(i.size)+' · '+inr(i.price)+' each</span></span>'+
-      '<span class="rv">'+left+' left<small>of '+i.received+'</small></span></div>';
-  }).join('')+'</div>';
-  out+='<div class="ph-k" style="font-family:var(--hand);font-size:11px;color:var(--terra);margin-top:10px">given out lately</div>';
-  out+='<div class="rows">'+DB.issues.slice(0,4).map(function(i){
-    var it=DB.items.filter(function(x){return x.id===i.itemId;})[0]||{name:'—'};
-    return row({title:i.to,sub:it.name+' × '+i.qty+' · '+fmtDate(i.date),value:clsLabel(i.cls)});
-  }).join('')+'</div>';
-  return out;
-}
-
-/* ================= Expenses ================= */
-function viewExpenses(){
-  var total=DB.expenses.reduce(function(a,e){ return a+(Number(e.amount)||0); },0);
-  var out='<div class="tiles" style="grid-template-columns:repeat(2,1fr)">'+
-    tile({go:'expenses',icon:ICON.expense,name:'This month',value:inr(total),bg:'#FBEBE7',col:'#8A2F1C'})+
-    tile({go:'expenses',icon:ICON.rupee,name:'Bills',value:DB.expenses.length+' entered',bg:'#EAF1FA',col:'#0B3B7A'})+
-    '</div>';
-  out+='<div class="bar" style="margin-top:10px"><button class="btn pri" data-act="exp-new">'+svg(ICON.plus)+'Add a bill</button></div>';
-  if(ui.expForm) out+=formBox('A bill paid', [
-    field({label:'Head',name:'head',ph:'Electricity bill'}),
-    field({label:'Amount',name:'amount',ph:'2400',mode:'numeric'}),
-    field({label:'Paid to',name:'paidTo',ph:'UP Power Corp'}),
-    field({label:'Date',name:'date',type:'date',value:iso()}),
-    field({label:'Note',name:'note',ph:'November',full:true})
-  ],'exp-save','exp-cancel');
-  out+='<div class="rows">'+DB.expenses.map(function(e){
-    return row({title:e.head,sub:fmtDate(e.date)+' · '+esc(e.paidTo),value:inr(e.amount)});
-  }).join('')+'</div>';
+function viewCalendar(){
+  var sess=ui.sess||'2027-28';
+  var out='<div class="seg"><button type="button" data-act="sess" data-k="2026-27" class="'+(sess==='2026-27'?'on':'')+'">2026-27</button>'+
+    '<button type="button" data-act="sess" data-k="2027-28" class="'+(sess==='2027-28'?'on':'')+'">2027-28</button></div>';
+  out+='<div class="bar"><button class="btn pri" type="button" data-act="cal-new">+ Add a day</button></div>';
+  if(ui.calForm) out+=formBox('Add a day to the calendar',[
+    field({name:'date',label:'Date',type:'date',value:iso()}),
+    field({name:'title',label:'What is it',ph:'Sports day, Parent meeting'}),
+    field({name:'type',label:'Type',type:'select',options:['Holiday','Function'],value:'Function'})
+  ],'cal-save','cal-cancel');
+  var months=sessionMonths(), grids='';
+  months.forEach(function(mm){
+    var y=mm[0], m=mm[1], days=new Date(y,m+1,0).getDate(), startDow=(new Date(y,m,1).getDay()+6)%7;
+    var cells='';
+    ['M','T','W','T','F','S','S'].forEach(function(d){ cells+='<span class="dh">'+d+'</span>'; });
+    for(var i=0;i<startDow;i++) cells+='<span></span>';
+    for(var d=1;d<=days;d++){
+      var key=y+'-'+pad(m+1)+'-'+pad(d);
+      var hol=DB.holidays.filter(function(h){ return h.date===key; })[0];
+      cells+='<span class="'+(hol?'hol':'')+'" title="'+(hol?esc(hol.title):'')+'">'+d+'</span>';
+    }
+    grids+='<div class="mon"><div class="mt">'+MONS[m]+' '+y+'</div><div class="cal">'+cells+'</div></div>';
+  });
+  out+='<div class="mongrid">'+grids+'</div>';
+  var inSess=DB.holidays.filter(function(h){
+    var y=+sess.slice(0,4), s=y+'-04-01', e=(y+1)+'-03-31'; return h.date>=s&&h.date<=e;
+  }).sort(function(a,b){ return a.date<b.date?-1:1; });
+  out+='<div class="cap" style="margin-top:12px">Days marked this session</div>';
+  out+= inSess.length? '<div class="rows">'+inSess.map(function(h){
+      return row({title:h.title,sub:fmtD(h.date),value:pill(h.type,h.type==='Holiday'?'due':'warn')});
+    }).join('')+'</div>' : '<div class="empty2">Nothing marked in this session yet.</div>';
   return out;
 }
 
 /* ================= Notices ================= */
 function viewNotices(){
-  var out='<div class="bar"><button class="btn pri" data-act="not-new">'+svg(ICON.plus)+'Write a notice</button></div>';
-  if(ui.notForm) out+=formBox('A notice for the board', [
-    field({label:'Title',name:'title',ph:'Winter timing',full:true}),
-    field({label:'What it says',name:'body',ph:'School will run from 8:00 am to 1:00 pm.',full:true}),
-    field({label:'Date',name:'date',type:'date',value:iso()})
-  ],'not-save','not-cancel');
-  out+='<div class="rows">'+DB.notices.map(function(n){
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(n.title)+(n.pinned?' ·':'')+'</span><span class="rs">'+esc(n.body)+'</span></span>'+
-      '<span class="rv">'+fmtDate(n.date)+(n.pinned?'<small>pinned</small>':'')+'</span></div>';
+  var list=DB.notices.slice().sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (a.date<b.date?1:-1); });
+  var out='<div class="bar"><button class="btn pri" type="button" data-act="no-new">+ Write a notice</button></div>';
+  if(ui.noForm) out+=formBox('Write a notice',[
+    field({name:'title',label:'Title',full:true,ph:'Winter timing'}),
+    field({name:'body',label:'Message',full:true,ph:'What the parents must read'}),
+    field({name:'time',label:'Timing',value:'9:00 am',ph:'9:00 am'}),
+    field({name:'type',label:'Type',type:'select',options:['General','Holiday','Exam','Function'],value:'General'}),
+    field({name:'date',label:'Date',type:'date',value:iso()}),
+    field({name:'pin',label:'Pin to the top',type:'select',options:['No','Yes'],value:'No'})
+  ],'no-save','no-cancel');
+  if(!list.length) out+='<div class="empty2">No notices yet.</div>';
+  else out+='<div class="rows">'+list.map(function(n){
+    return '<div class="row"><span class="rl"><span class="rn">'+(n.pinned?'&#9733; ':'')+esc(n.title)+'</span>'+
+      '<span class="rs">'+esc(n.body)+'</span><span class="rs quiet">'+esc(fmtD(n.date))+' &middot; '+esc(n.time)+' &middot; '+esc(n.type)+'</span></span>'+
+      '<span class="rv"><button class="mini" type="button" data-act="no-pin" data-id="'+esc(n.id)+'">'+(n.pinned?'unpin':'pin')+'</button>'+
+      ' <button class="mini" type="button" data-act="no-del" data-id="'+esc(n.id)+'">delete</button></span></div>';
   }).join('')+'</div>';
-  return out;
-}
-
-/* ================= Transport ================= */
-function viewTransport(){
-  var out='<div class="rows">'+DB.vehicles.map(function(v){
-    var d=DB.drivers.filter(function(x){return x.id===v.driverId;})[0]||{name:'—',phone:''};
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(v.bus)+'</span><span class="rs">'+esc(v.route)+' · '+esc(d.name)+' · '+esc(d.phone)+'</span></span>'+
-      '<span class="rv">'+v.children+'<small>children</small></span></div>';
-  }).join('')+'</div>';
-  out+='<div class="ph-k" style="font-family:var(--hand);font-size:11px;color:var(--terra);margin-top:10px">drivers on the roll</div>';
-  out+='<div class="rows">'+DB.drivers.map(function(d){
-    return row({title:d.name,sub:d.route,value:esc(d.vehicle)});
-  }).join('')+'</div>';
+  out+='<div class="hint" style="margin-top:10px">A notice written here shows on the school site and on the user side.</div>';
   return out;
 }
 
 /* ================= Staff leave ================= */
 function viewLeave(){
-  var out='<div class="rows">'+DB.leaves.map(function(l){
-    var t=DB.teachers.filter(function(x){return x.id===l.teacherId;})[0]||{name:'—'};
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(t.name)+'</span><span class="rs">'+fmtDate(l.from)+' to '+fmtDate(l.to)+' · '+esc(l.reason)+'</span></span>'+
-      '<span class="rv">'+(l.approved?'<span class="pill ok">approved</span>':'<span class="pill warn">waiting</span>')+'</span>'+
-      '<span style="flex:0 0 auto;margin-left:8px"><button class="btn" data-act="leave-toggle" data-id="'+l.id+'">'+(l.approved?'Undo':'Approve')+'</button></span></div>';
+  var pend=DB.leaves.filter(function(l){ return l.status==='pending'; });
+  var done=DB.leaves.filter(function(l){ return l.status!=='pending'; });
+  var out='';
+  out+='<div class="cap">Waiting for you</div>';
+  if(!pend.length) out+='<div class="empty2">Nothing waiting. Every request has been answered.</div>';
+  else out+=pend.map(function(l){
+    var s=byId(l.sid)||{name:'Removed staff'};
+    return '<div class="leavecard"><div class="lc-t">'+esc(s.name)+' '+pill(l.type,'warn')+'</div>'+
+      '<div class="lc-s">'+esc(fmtD(l.from))+' to '+esc(fmtD(l.to))+' &middot; '+esc(l.reason)+'</div>'+
+      '<div class="acts"><button class="btn sm pri" type="button" data-act="lv-ok" data-id="'+esc(l.id)+'">Approve</button>'+
+      '<button class="btn sm danger" type="button" data-act="lv-no" data-id="'+esc(l.id)+'">Reject</button></div></div>';
+  }).join('');
+  out+='<div class="cap" style="margin-top:14px">Already answered</div>';
+  if(!done.length) out+='<div class="empty2">Nothing here yet.</div>';
+  else out+='<div class="rows">'+done.map(function(l){
+    var s=byId(l.sid)||{name:'Removed staff'};
+    return row({title:s.name,sub:fmtD(l.from)+' to '+fmtD(l.to)+' &middot; '+esc(l.type),
+      value:pill(l.status==='approved'?'Approved':'Rejected',l.status==='approved'?'ok':'due')});
   }).join('')+'</div>';
+  out+='<div class="hint" style="margin-top:10px">An approved leave shows those days as leave in attendance, and the staff member&rsquo;s calendar.</div>';
   return out;
 }
 
-/* ================= Diary ================= */
-function viewDiary(){
-  var out='<div class="bar"><button class="btn pri" data-act="diary-new">'+svg(ICON.plus)+'Write today\u2019s note</button></div>';
-  if(ui.diaryForm) out+=formBox('A note for today', [
-    field({label:'What happened',name:'text',ph:'Annual day went well.',full:true}),
-    field({label:'Date',name:'date',type:'date',value:iso()})
-  ],'diary-save','diary-cancel');
-  out+='<div class="rows">'+DB.diary.map(function(d){
-    return row({title:fmtLong(d.date),sub:esc(d.text),value:''});
-  }).join('')+'</div>';
-  return out;
-}
-
-/* ================= Yearly calendar ================= */
-function viewCalendar(){
-  var out='<div class="tiles" style="grid-template-columns:repeat(3,1fr)">';
-  var year=2027;
-  for(var m=0;m<12;m++){
-    var first=new Date(year,m,1), days=new Date(year,m+1,0).getDate(), startDow=(first.getDay()+6)%7;
-    var cells='';
-    for(var i=0;i<startDow;i++) cells+='<span></span>';
-    for(var d=1;d<=days;d++){
-      var key=year+'-'+pad(m+1)+'-'+pad(d);
-      var hol=DB.holidays.filter(function(h){return h.date===key;})[0];
-      cells+='<span style="'+(hol?'color:#A8331F;font-weight:700':'')+'" title="'+(hol?esc(hol.title):'')+'">'+d+'</span>';
-    }
-    out+='<div style="border:1px solid rgba(120,150,190,.35);border-radius:6px;padding:6px;background:#FFFDF8">'+
-      '<div style="font-family:var(--serif);font-size:10.5px;color:var(--navy);margin-bottom:3px">'+MONS[m]+'</div>'+
-      '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:1px;font-size:8.5px;color:var(--muted);text-align:center">'+cells+'</div></div>';
-  }
-  out+='</div>';
-  return out;
-}
-
-/* ================= Backup ================= */
-function viewBackup(){
-  var size=JSON.stringify(DB).length;
-  var out='<div class="tiles" style="grid-template-columns:repeat(2,1fr)">'+
-    tile({go:'backup',icon:ICON.backup,name:'Register size',value:(size/1024).toFixed(1)+' KB',bg:'#EAF1FA',col:'#0B3B7A'})+
-    tile({go:'backup',icon:ICON.students,name:'Records',value:(DB.students.length+DB.fees.length+DB.expenses.length)+' entries',bg:'#EAF4EF',col:'#1C6B4B'})+
-    '</div>';
-  out+='<div class="bar" style="margin-top:12px"><button class="btn pri" data-act="backup-export">'+svg(ICON.backup)+'Copy the register out</button>'+
-    '<button class="btn" data-act="backup-reset">Put the sample back</button></div>';
-  out+='<div class="rows">'+
-    row({title:'Kept where',sub:'this browser only, until Firebase is wired',value:'local'})+
-    row({title:'Last copy',sub:ui.lastCopy||'not copied yet',value:''})+
-    row({title:'Session',sub:'the school year in the header',value:SESSION})+
-    '</div>';
+/* ================= Settings ================= */
+function viewSettings(){
+  var out='<div class="cap">The admin login</div>';
+  out+='<div class="kv"><div><b>Admin ID</b><span>'+esc(DB.admin.id)+'</span></div>'+
+    '<div><b>Password</b><span>kept on Firebase, not in this page</span></div></div>';
+  out+='<div class="form"><div class="fh"><b>Change the admin password</b></div>'+
+    '<div class="flds">'+field({name:'pw',label:'New password',full:true,ph:'at least 4 characters'})+'</div>'+
+    '<div class="bar" style="margin:2px 0 0"><button class="btn pri" type="button" data-act="pw-save">Save to Firebase</button>'+
+    '<span class="hint" id="pwmsg"></span></div></div>';
+  out+='<div class="cap" style="margin-top:14px">The school day</div>';
+  out+='<div class="form"><div class="fh"><b>School timing</b></div><div class="flds">'+
+    field({name:'open',label:'Opens at',type:'time',value:DB.school.open})+
+    field({name:'close',label:'Closes at',type:'time',value:DB.school.close})+
+    '</div><div class="bar" style="margin:2px 0 0"><button class="btn pri" type="button" data-act="time-save">Save the timing</button></div></div>';
+  out+='<div class="hint">When the closing time passes, the school site says &ldquo;School is closed&rdquo;. Change it here and it changes there.</div>';
   return out;
 }
 
 /* ================= Add a tile ================= */
 function viewAdd(){
-  var out='<div class="bar"><span style="font-family:var(--hand);font-size:12px;color:var(--ink-2)">Put your own tile on the first page.</span></div>';
-  if(ui.addForm!==false) out+=formBox('A tile of your own', [
-    field({label:'Name',name:'name',ph:'Bus repair',full:true}),
-    field({label:'Small line',name:'value',ph:'due on Friday',full:true})
-  ],'add-save','add-cancel');
-  out+='<div class="rows">'+(DB.extras||[]).map(function(x,i){
-    return row({title:x.name,sub:x.value,value:'<button class="btn" data-act="extra-remove" data-i="'+i+'">Remove</button>'});
-  }).join('')+'</div>';
+  var out='<div class="bar"><button class="btn pri" type="button" data-act="ex-new">+ Add a tile</button></div>';
+  if(ui.exForm) out+=formBox('A new tile of your own',[
+    field({name:'name',label:'What is it called',ph:'Wifi bill, Transport, Exams'}),
+    field({name:'money',label:'Does it record money',type:'select',options:['Yes','No'],value:'Yes'})
+  ],'ex-save','ex-cancel');
+  if(!DB.extras.length){
+    out+='<div class="empty2">Nothing of your own yet. Make one for the wifi bill, one for transport, one for anything you have to keep.</div>';
+  }else{
+    out+='<div class="rows">'+DB.extras.map(function(x){
+      var tot=(x.rows||[]).reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+      return '<div class="row tap" data-act="go" data-go="x-'+esc(x.id)+'"><span class="rl"><span class="rn">'+esc(x.name)+'</span>'+
+        '<span class="rs">'+(x.rows||[]).length+' entries'+(x.money?' &middot; '+inr(tot)+' in all':'')+'</span></span>'+
+        '<span class="rv"><button class="mini" type="button" data-act="ex-del" data-id="'+esc(x.id)+'">delete</button></span></div>';
+    }).join('')+'</div>';
+  }
+  out+='<div class="hint" style="margin-top:10px">A tile made here gets its own page in the section list, with its own records - add, change, delete - and it counts on the first page. Nothing has to be rebuilt.</div>';
   return out;
 }
-
 /* ================= putting it on the page ================= */
-var VIEWS={main:viewMain,students:viewStudents,attendance:viewAttendance,teachers:viewTeachers,salary:viewSalary,
-  exams:viewExams,timetable:viewTT,holidays:viewHolidays,syllabus:viewSyllabus,stock:viewStock,fees:viewFees,
-  expenses:viewExpenses,notices:viewNotices,transport:viewTransport,leave:viewLeave,diary:viewDiary,
-  calendar:viewCalendar,backup:viewBackup,add:viewAdd};
-
-function meta(id){ return SECTIONS.filter(function(s){ return s.id===id; })[0]||SECTIONS[0]; }
+var VIEWS={main:viewMain,diary:viewDiary,attendance:viewAttendance,glance:viewGlance,staff:viewStaff,
+  salary:viewSalary,timetable:viewTT,holidays:viewHolidays,calendar:viewCalendar,notices:viewNotices,
+  leave:viewLeave,settings:viewSettings,add:viewAdd};
+var menuEl=$('#menu'), pbody=$('#pbody'), sheet=$('#sheet'), sheetGrid=$('#sheetGrid');
+var current='main', ui={};
+function meta(id){
+  if(id.indexOf('x-')===0){
+    var x=DB.extras.filter(function(e){ return 'x-'+e.id===id; })[0];
+    if(x) return {id:id,name:x.name,title:x.name,kicker:'your own tile'};
+  }
+  return SECTIONS.filter(function(s){ return s.id===id; })[0]||SECTIONS[0];
+}
 
 function buildMenu(){
-  menuEl.innerHTML='<span class="mk">Sections</span>'+SECTIONS.map(function(s){
+  var all=SECTIONS.concat(DB.extras.map(function(x){ return {id:'x-'+x.id,name:x.name}; }));
+  menuEl.innerHTML='<span class="mk">Sections</span>'+all.map(function(s){
     return '<button class="mi'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'"'+
-      (s.id===current?' aria-current="page"':'')+'>'+
-      '<i aria-hidden="true"></i>'+esc(s.name)+'</button>';
+      (s.id===current?' aria-current="page"':'')+'><i aria-hidden="true"></i>'+esc(s.name)+'</button>';
   }).join('');
-  sheetGrid.innerHTML=SECTIONS.map(function(s){
+  sheetGrid.innerHTML=all.map(function(s){
     return '<button class="si'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'">'+esc(s.name)+'</button>';
   }).join('');
 }
-
+function viewFor(id){
+  if(id.indexOf('x-')===0){ return function(){ return extraView(DB.extras.filter(function(e){ return 'x-'+e.id===id; })[0]); }; }
+  return (VIEWS[id]||viewMain);
+}
 function render(){
   var m=meta(current);
+  var d=new Date();
   $('#phTitle').textContent=m.title;
-  $('#phK').textContent=DOW[new Date().getDay()]+', '+new Date().getDate()+' '+MON[new Date().getMonth()];
-  $('#pageTitle').textContent='Admin panel';
-  pbody.innerHTML=(VIEWS[current]||viewMain)();
+  $('#phK').textContent=DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];
+  pbody.innerHTML=viewFor(current)();
   buildMenu();
   pbody.classList.remove('turn'); void pbody.offsetWidth; pbody.classList.add('turn');
   pbody.scrollTop=0;
   save();
 }
-
 function go(id){
   if(id===current){ closeSheet(); return; }
-  current=id;
-  sndPageTurn();
-  render();
-  closeSheet();
+  current=id; ui.openStaff=null; ui.showPin=false;
+  sndPageTurn(); render(); closeSheet();
 }
-
-/* ---------- the phone menu ---------- */
 function openSheet(){ sheet.classList.add('on'); requestAnimationFrame(function(){ sheet.classList.add('in'); }); sndClip(); }
 function closeSheet(){ sheet.classList.remove('in'); setTimeout(function(){ sheet.classList.remove('on'); }, 200); }
 
-/* ---------- keeping it between visits ---------- */
-var KEY='hk.adminpanel.v1';
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){}
+function extraView(x){
+  if(!x) return '<div class="empty2">That tile is gone.</div>';
+  var rows=x.rows||[];
+  var tot=rows.reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+  var out='';
+  if(x.money) out+='<div class="total"><b>'+inr(tot)+'</b><span>in all, '+rows.length+' entries</span></div>';
+  out+='<div class="bar"><button class="btn pri" type="button" data-act="ex-row-new" data-id="'+esc(x.id)+'">+ Add an entry</button></div>';
+  if(ui.exRowFor===x.id){
+    var ed=rows.filter(function(r){ return r.id===ui.exEdit; })[0];
+    out+=formBox(ed?'Change this entry':'Add to '+x.name,[
+      field({name:'title',label:'What',value:ed?ed.title:'',ph:'Wifi bill for December'}),
+      x.money?field({name:'amount',label:'Amount',value:ed?ed.amount:'',mode:'numeric',ph:'899'}):'',
+      field({name:'date',label:'Date',type:'date',value:ed?ed.date:iso()}),
+      field({name:'note',label:'Note',value:ed?ed.note:'',ph:'Paid from the office account'})
+    ].filter(Boolean),'ex-row-save','ex-row-cancel');
+  }
+  out+= rows.length? '<div class="rows">'+rows.map(function(r){
+      return '<div class="row tap" data-act="ex-row-edit" data-id="'+esc(r.id)+'"><span class="rl"><span class="rn">'+esc(r.title)+'</span>'+
+        '<span class="rs">'+esc(fmtD(r.date))+(r.note?' &middot; '+esc(r.note):'')+'</span></span>'+
+        '<span class="rv">'+(x.money?inr(r.amount):'')+' <button class="mini" type="button" data-act="ex-row-del" data-id="'+esc(r.id)+'">delete</button></span></div>';
+    }).join('')+'</div>' : '<div class="empty2">Nothing in '+esc(x.name)+' yet.</div>';
+  return out;
 }
-function load(){
-  try{
-    var raw=localStorage.getItem(KEY);
-    if(raw){ var d=JSON.parse(raw); if(d&&d.students) DB=d; }
-  }catch(e){}
-}
+
+/* ================= what a tap does ================= */
+pbody.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act]'); if(!el) return;
+  var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
+  var box=el.closest('.form'), v;
+  switch(act){
+    case 'go': go(el.getAttribute('data-go')); break;
+    case 'go-to': go(id); break;
+    /* staff */
+    case 'staff-kind': ui.staffKind=el.getAttribute('data-k'); ui.openStaff=null; sndClip(); render(); break;
+    case 'staff-new': ui.staffForm=true; ui.openStaff=null; render(); break;
+    case 'staff-cancel': ui.staffForm=false; render(); break;
+    case 'staff-open': ui.openStaff=id; ui.showPin=false; sndClip(); render(); break;
+    case 'staff-back': ui.openStaff=null; ui.staffForm=false; render(); break;
+    case 'staff-edit': ui.staffForm=true; render(); break;
+    case 'staff-pin': ui.showPin=!ui.showPin; render(); break;
+    case 'st-m': ui.stMonth=shiftMonth(monthKey(), +el.getAttribute('data-k')); sndClip(); render(); break;
+    case 'staff-save': {
+      v=formValues(box);
+      if(!v.name){ stamp('Write a name'); return; }
+      var kind=v.kind==='driver'?'driver':'teacher';
+      var rec={ id:(kind==='driver'?'D':'T')+String(Date.now()).slice(-3), kind:kind, name:v.name,
+        mobile:v.mobile||'', address:v.address||'', qual:v.qual||'', login:v.login||v.name.split(' ')[0].toLowerCase(), pin:v.pin||'0000', joined:iso(),
+        subject:kind==='teacher'?(v.subject||''):'', classes:kind==='teacher'?(v.classes||''):'',
+        route:kind==='driver'?(v.subject||''):'', vehicle:kind==='driver'?(v.classes||''):'' };
+      var editing = ui.openStaff && byId(ui.openStaff);
+      if(editing){ rec.id=editing.id; rec.joined=editing.joined;
+        DB.staff=DB.staff.map(function(s){ return s.id===editing.id?rec:s; });
+      } else { DB.staff.push(rec); }
+      ui.staffForm=false; ui.openStaff=rec.id; render(); stamp(editing?'Changed':'Added');
+      break;
+    }
+    case 'staff-del': {
+      DB.staff=DB.staff.filter(function(s){ return s.id!==id; });
+      ui.openStaff=null; render(); stamp('Removed'); break;
+    }
+    /* attendance */
+    case 'att-kind': ui.attKind=el.getAttribute('data-k'); sndClip(); render(); break;
+    case 'att': {
+      var dt=ui.attDate||iso();
+      attOf(dt)[id]=el.getAttribute('data-v');
+      sndPen(); render(); break;
+    }
+    case 'att-all': {
+      var d0=ui.attDate||iso(), kind0=ui.attKind||'teacher';
+      var ls = kind0==='student'? DB.students : DB.staff.filter(function(s){ return s.kind===kind0; });
+      ls.forEach(function(p){ if(!leaveOn(p.id,d0)) attOf(d0)[p.id]='P'; });
+      render(); stamp('All present'); break;
+    }
+    case 'att-save': render(); stamp('Attendance saved'); break;
+    /* diary */
+    case 'd-cls': ui.dcls=el.getAttribute('data-k'); sndClip(); render(); break;
+    /* salary */
+    case 'sal-m': ui.salMonth=shiftMonth(ui.salMonth||iso().slice(0,7), +el.getAttribute('data-k')); sndClip(); render(); break;
+    case 'sal-new': ui.salForm=true; render(); break;
+    case 'sal-cancel': ui.salForm=false; render(); break;
+    case 'sal-save': {
+      v=formValues(box);
+      var sid=(v.sid||'').split(' ')[0];
+      if(!sid||!v.amount){ stamp('Fill it first'); return; }
+      DB.salary.push({id:uid('sa'),sid:sid,month:v.month||iso().slice(0,7),amount:Number(v.amount)||0,paid:false,paidOn:'',adv:[]});
+      ui.salForm=false; ui.salMonth=v.month||iso().slice(0,7); render(); stamp('Written'); break;
+    }
+    case 'sal-toggle': {
+      DB.salary=DB.salary.map(function(r){ if(r.id!==id) return r;
+        return r.paid? {id:r.id,sid:r.sid,month:r.month,amount:r.amount,paid:false,paidOn:'',adv:r.adv}
+                     : {id:r.id,sid:r.sid,month:r.month,amount:r.amount,paid:true,paidOn:iso(),adv:r.adv}; });
+      render(); stamp('Salary'); break;
+    }
+    case 'sal-adv': ui.advFor=id; ui.salEdit=null; render(); break;
+    case 'adv-cancel': ui.advFor=null; render(); break;
+    case 'adv-save': {
+      v=formValues(box);
+      if(!v.adv){ stamp('Write an amount'); return; }
+      DB.salary=DB.salary.map(function(r){ if(r.id!==ui.advFor) return r;
+        r.adv=(r.adv||[]).concat([{id:uid('ad'),date:iso(),amount:Number(v.adv)||0,note:v.note||''}]); return r; });
+      ui.advFor=null; render(); stamp('Advance'); break;
+    }
+    case 'sal-edit': ui.salEdit=id; ui.advFor=null; render(); break;
+    case 'sal-edit-cancel': ui.salEdit=null; render(); break;
+    case 'sal-update': {
+      v=formValues(box);
+      DB.salary=DB.salary.map(function(r){ if(r.id!==ui.salEdit) return r; r.amount=Number(v.amount)||0; return r; });
+      ui.salEdit=null; render(); stamp('Changed'); break;
+    }
+    case 'sal-del': DB.salary=DB.salary.filter(function(r){ return r.id!==id; }); render(); stamp('Removed'); break;
+    /* time table */
+    case 'tt-cls': ui.ttcls=el.getAttribute('data-k'); sndClip(); render(); break;
+    case 'tt-new': ui.ttForm=true; render(); break;
+    case 'tt-cancel': ui.ttForm=false; render(); break;
+    case 'tt-save': {
+      v=formValues(box);
+      if(!v.subject){ stamp('Write a subject'); return; }
+      var c=ui.ttcls||'5';
+      DB.tt[c]=(DB.tt[c]||[]).concat([{p:Number(v.p)||((DB.tt[c]||[]).length+1),subject:v.subject,teacher:v.teacher||''}]);
+      ui.ttForm=false; render(); stamp('Added'); break;
+    }
+    /* holidays */
+    case 'hol-new': ui.holForm=true; render(); break;
+    case 'hol-cancel': ui.holForm=false; render(); break;
+    case 'hol-save': {
+      v=formValues(box);
+      if(!v.title||!v.date){ stamp('Fill it first'); return; }
+      DB.holidays.push({id:uid('ho'),date:v.date,title:v.title,type:v.type||'Holiday'});
+      ui.holForm=false; render(); stamp('Added'); break;
+    }
+    case 'hol-del': DB.holidays=DB.holidays.filter(function(h){ return h.id!==id; }); render(); stamp('Removed'); break;
+    /* calendar */
+    case 'sess': ui.sess=el.getAttribute('data-k'); sndClip(); render(); break;
+    case 'cal-new': ui.calForm=true; render(); break;
+    case 'cal-cancel': ui.calForm=false; render(); break;
+    case 'cal-save': {
+      v=formValues(box);
+      if(!v.title||!v.date){ stamp('Fill it first'); return; }
+      DB.holidays.push({id:uid('ho'),date:v.date,title:v.title,type:v.type||'Function'});
+      ui.calForm=false; render(); stamp('Added'); break;
+    }
+    /* notices */
+    case 'no-new': ui.noForm=true; render(); break;
+    case 'no-cancel': ui.noForm=false; render(); break;
+    case 'no-save': {
+      v=formValues(box);
+      if(!v.title){ stamp('Write a title'); return; }
+      DB.notices.push({id:uid('no'),title:v.title,body:v.body||'',time:v.time||'',type:v.type||'General',date:v.date||iso(),pinned:v.pin==='Yes'});
+      ui.noForm=false; render(); stamp('Notice up'); break;
+    }
+    case 'no-pin': DB.notices=DB.notices.map(function(n){ if(n.id!==id) return n; n.pinned=!n.pinned; return n; }); render(); stamp(n0=>''); break;
+    case 'no-del': DB.notices=DB.notices.filter(function(n){ return n.id!==id; }); render(); stamp('Removed'); break;
+    /* leave */
+    case 'lv-ok': DB.leaves=DB.leaves.map(function(l){ if(l.id!==id) return l; l.status='approved'; return l; }); render(); stamp('Approved'); break;
+    case 'lv-no': DB.leaves=DB.leaves.map(function(l){ if(l.id!==id) return l; l.status='rejected'; return l; }); render(); stamp('Rejected'); break;
+    /* settings */
+    case 'time-save': {
+      v=formValues(box);
+      DB.school.open=v.open||DB.school.open; DB.school.close=v.close||DB.school.close;
+      render(); stamp('Timing saved'); break;
+    }
+    case 'pw-save': savePassword(box); break;
+    /* extras */
+    case 'ex-new': ui.exForm=true; render(); break;
+    case 'ex-cancel': ui.exForm=false; render(); break;
+    case 'ex-save': {
+      v=formValues(box);
+      if(!v.name){ stamp('Write a name'); return; }
+      var x={id:uid('x'),name:v.name,money:v.money!=='No',rows:[]};
+      DB.extras.push(x); ui.exForm=false; current='x-'+x.id; render(); stamp('Tile added'); break;
+    }
+    case 'ex-del': DB.extras=DB.extras.filter(function(x){ return x.id!==id; }); if(current.indexOf('x-')===0) current='main'; render(); stamp('Removed'); break;
+    case 'ex-row-new': ui.exRowFor=(current.indexOf('x-')===0?current.slice(2):id); ui.exEdit=null; render(); break;
+    case 'ex-row-edit': ui.exRowFor=current.slice(2); ui.exEdit=id; render(); break;
+    case 'ex-row-cancel': ui.exRowFor=null; ui.exEdit=null; render(); break;
+    case 'ex-row-save': {
+      v=formValues(box);
+      if(!v.title){ stamp('Write what it is'); return; }
+      var rec={id:ui.exEdit||uid('r'),title:v.title,amount:Number(v.amount)||0,date:v.date||iso(),note:v.note||''};
+      DB.extras=DB.extras.map(function(x){
+        if('x-'+x.id!==current) return x;
+        if(ui.exEdit){ x.rows=x.rows.map(function(r){ return r.id===ui.exEdit?rec:r; }); }
+        else { x.rows=x.rows.concat([rec]); }
+        return x;
+      });
+      var wasEdit=!!ui.exEdit; ui.exRowFor=null; ui.exEdit=null; render(); stamp(wasEdit?'Changed':'Added'); break;
+    }
+    case 'ex-row-del': {
+      DB.extras=DB.extras.map(function(x){ if('x-'+x.id!==current) return x;
+        x.rows=x.rows.filter(function(r){ return r.id!==id; }); return x; });
+      render(); stamp('Removed'); break;
+    }
+  }
+});
+
+/* date fields */
+pbody.addEventListener('change', function(e){
+  var t=e.target;
+  if(t.id==='attDate'){ ui.attDate=t.value; render(); }
+  if(t.id==='diaryDate'){ ui.ddate=t.value; render(); }
+});
+pbody.addEventListener('input', function(e){
+  if(e.target.classList.contains('inp')) sndPen();
+});
 
 menuEl.addEventListener('click', function(e){
   var el=e.target.closest('[data-act]'); if(!el) return;
   if(el.getAttribute('data-act')==='go') go(el.getAttribute('data-go'));
 });
-
-/* ---------- what a tap does ---------- */
-pbody.addEventListener('click', function(e){
+sheetGrid.addEventListener('click', function(e){
   var el=e.target.closest('[data-act]'); if(!el) return;
-  var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
-  var box=el.closest('.form');
-  switch(act){
-    case 'go': go(el.getAttribute('data-go')); break;
-    case 'student-new': ui.studentForm=true; render(); break;
-    case 'student-cancel': ui.studentForm=false; render(); break;
-    case 'student-open': ui.openStudent = ui.openStudent===id?null:id; sndClip(); render(); break;
-    case 'student-close': ui.openStudent=null; render(); break;
-    case 'student-class': ui.scls=el.getAttribute('data-cls'); sndClip(); render(); break;
-    case 'student-save': {
-      var v=formValues(box);
-      if(!v.name){ stamp('Write a name'); return; }
-      DB.students.push({id:uid('st'),name:v.name,cls:v.cls||'1',guardian:v.guardian||'',phone:v.phone||'',address:v.address||'',fee:Number(v.fee)||0});
-      DB.fees.push({id:uid('fe'),sid:DB.students[DB.students.length-1].id,total:Number(v.fee)||0,pay:[]});
-      ui.studentForm=false; render(); stamp('Admitted'); break;
-    }
-    case 'student-remove':
-      DB.students=DB.students.filter(function(s){ return s.id!==id; });
-      DB.fees=DB.fees.filter(function(f){ return f.sid!==id; });
-      ui.openStudent=null; render(); stamp('Removed'); break;
-    case 'fee-new': ui.feeForm=true; render(); break;
-    case 'fee-cancel': ui.feeForm=false; render(); break;
-    case 'fee-open': ui.openFee = ui.openFee===id?null:id; sndClip(); render(); break;
-    case 'fee-close': ui.openFee=null; render(); break;
-    case 'fee-add': ui.feeAddFor=id; render(); break;
-    case 'fee-add-cancel': ui.feeAddFor=null; render(); break;
-    case 'fee-save': {
-      var fv=formValues(box);
-      var s=DB.students.filter(function(x){ return x.name===fv.sid; })[0];
-      if(!s||!Number(fv.amount)){ stamp('Check the amount'); return; }
-      var f=feeOf(s.id); if(!f){ f={id:uid('fe'),sid:s.id,total:s.fee||0,pay:[]}; DB.fees.push(f); }
-      f.pay.push({id:uid('p'),date:fv.date||iso(),amount:Number(fv.amount),note:fv.note||''});
-      ui.feeForm=false; render(); stamp('Receipt written'); break;
-    }
-    case 'fee-add-save': {
-      var av=formValues(box);
-      var ff=DB.fees.filter(function(x){ return x.id===ui.feeAddFor; })[0];
-      if(!ff||!Number(av.amount)){ stamp('Check the amount'); return; }
-      ff.pay.push({id:uid('p'),date:av.date||iso(),amount:Number(av.amount),note:av.note||''});
-      ui.feeAddFor=null; ui.openFee=null; render(); stamp('Receipt written'); break;
-    }
-    case 'teacher-new': ui.teacherForm=true; render(); break;
-    case 'teacher-cancel': ui.teacherForm=false; render(); break;
-    case 'teacher-open': ui.openTeacher = ui.openTeacher===id?null:id; sndClip(); render(); break;
-    case 'teacher-close': ui.openTeacher=null; render(); break;
-    case 'teacher-save': {
-      var tv=formValues(box);
-      if(!tv.name){ stamp('Write a name'); return; }
-      var t={id:uid('te'),name:tv.name,subject:tv.subject||'',classes:tv.classes||'',phone:tv.phone||'',qualification:tv.qualification||'',salary:Number(tv.salary)||0};
-      DB.teachers.push(t);
-      DB.salary.push({id:uid('sa'),tid:t.id,amount:t.salary,paid:false,paidDate:''});
-      ui.teacherForm=false; render(); stamp('Added'); break;
-    }
-    case 'att-mark': { todayAtt()[id]=el.getAttribute('data-v'); sndPen(); render(); break; }
-    case 'att-all': { var a=todayAtt(); DB.students.forEach(function(s){ a[s.id]='P'; }); render(); stamp('All present'); break; }
-    case 'att-save': stamp('Register saved'); break;
-    case 'salary-toggle': {
-      var sal=DB.salary.filter(function(s){ return s.id===id; })[0];
-      sal.paid=!sal.paid; sal.paidDate=sal.paid?iso():''; render(); stamp(sal.paid?'Paid':'Unpaid'); break;
-    }
-    case 'salary-all': DB.salary.forEach(function(s){ if(!s.paid){ s.paid=true; s.paidDate=iso(); } }); render(); stamp('All paid'); break;
-    case 'exam-tab': ui.examTab=el.getAttribute('data-k'); sndClip(); render(); break;
-    case 'exam-new': ui.examForm=true; render(); break;
-    case 'exam-cancel': ui.examForm=false; render(); break;
-    case 'exam-save': {
-      var ev=formValues(box); var k=ui.examTab||'fa1';
-      DB.exams[k]=DB.exams[k]||[];
-      DB.exams[k].push({id:uid('ex'),cls:ev.cls||'5',subject:ev.subject||'—',date:ev.date||iso(),time:ev.time||'09:00'});
-      ui.examForm=false; render(); stamp('Paper added'); break;
-    }
-    case 'tt-cls': ui.ttCls=el.getAttribute('data-c'); sndClip(); render(); break;
-    case 'syl-cls': ui.sylCls=el.getAttribute('data-c'); sndClip(); render(); break;
-    case 'hol-new': ui.holForm=true; render(); break;
-    case 'hol-cancel': ui.holForm=false; render(); break;
-    case 'hol-save': {
-      var hv=formValues(box);
-      if(!hv.title){ stamp('Write a title'); return; }
-      DB.holidays.push({id:uid('ho'),date:hv.date||iso(),type:hv.type||'holiday',title:hv.title});
-      ui.holForm=false; render(); stamp('Date added'); break;
-    }
-    case 'issue-new': ui.issueForm=true; render(); break;
-    case 'issue-cancel': ui.issueForm=false; render(); break;
-    case 'issue-save': {
-      var iv=formValues(box);
-      var item=DB.items.filter(function(x){ return x.name+' · '+x.size===iv.itemId; })[0];
-      if(!item||!Number(iv.qty)){ stamp('Check the item'); return; }
-      DB.issues.unshift({id:uid('is'),itemId:item.id,qty:Number(iv.qty),to:iv.to||'—',cls:iv.cls||'',date:iso(),note:iv.note||''});
-      ui.issueForm=false; render(); stamp('Issued'); break;
-    }
-    case 'exp-new': ui.expForm=true; render(); break;
-    case 'exp-cancel': ui.expForm=false; render(); break;
-    case 'exp-save': {
-      var xv=formValues(box);
-      if(!xv.head||!Number(xv.amount)){ stamp('Check the bill'); return; }
-      DB.expenses.unshift({id:uid('xp'),date:xv.date||iso(),head:xv.head,amount:Number(xv.amount),paidTo:xv.paidTo||'',note:xv.note||''});
-      ui.expForm=false; render(); stamp('Bill entered'); break;
-    }
-    case 'not-new': ui.notForm=true; render(); break;
-    case 'not-cancel': ui.notForm=false; render(); break;
-    case 'not-save': {
-      var nv=formValues(box);
-      if(!nv.title){ stamp('Write a title'); return; }
-      DB.notices.unshift({id:uid('no'),title:nv.title,body:nv.body||'',date:nv.date||iso(),pinned:false});
-      ui.notForm=false; render(); stamp('Notice written'); break;
-    }
-    case 'leave-toggle': {
-      var lv=DB.leaves.filter(function(x){ return x.id===id; })[0];
-      lv.approved=!lv.approved; render(); stamp(lv.approved?'Approved':'Reopened'); break;
-    }
-    case 'diary-new': ui.diaryForm=true; render(); break;
-    case 'diary-cancel': ui.diaryForm=false; render(); break;
-    case 'diary-save': {
-      var dv=formValues(box);
-      if(!dv.text){ stamp('Write something'); return; }
-      DB.diary.unshift({id:uid('di'),date:dv.date||iso(),text:dv.text});
-      ui.diaryForm=false; render(); stamp('Written'); break;
-    }
-    case 'backup-export': {
-      try{
-        var data=JSON.stringify(DB,null,1);
-        var blob=new Blob([data],{type:'application/json'});
-        var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-        a.download='hk-register-'+iso()+'.json'; a.click();
-        ui.lastCopy='copied on '+fmtDate(iso());
-      }catch(err){ ui.lastCopy='could not copy'; }
-      stamp('Copied'); render(); break;
-    }
-    case 'backup-reset': { try{ localStorage.removeItem(KEY); }catch(e){} stamp('Sample restored'); setTimeout(function(){ location.reload(); },600); break; }
-    case 'add-save': {
-      var ev2=formValues(box);
-      if(!ev2.name){ stamp('Write a name'); return; }
-      DB.extras=DB.extras||[]; DB.extras.push({name:ev2.name,value:ev2.value||''});
-      stamp('Tile added'); go('main'); break;
-    }
-    case 'extra-remove': { DB.extras.splice(Number(el.getAttribute('data-i')),1); render(); stamp('Removed'); break; }
-  }
+  if(el.getAttribute('data-act')==='go') go(el.getAttribute('data-go'));
 });
-
-pbody.addEventListener('input', function(e){
-  if(e.target.id==='sq'){ ui.sq=e.target.value; var pos=e.target.selectionStart; render(); var f=$('#sq'); if(f){ f.focus(); try{ f.setSelectionRange(pos,pos); }catch(err){} } }
-  else if(e.target.classList.contains('inp')) sndPen();
-});
-
 $('#menuBtn').addEventListener('click', function(){ openSheet(); });
-sheet.addEventListener('click', function(e){
-  if(e.target.getAttribute('data-close')){ closeSheet(); return; }
-  var el=e.target.closest('[data-act]'); if(el) go(el.getAttribute('data-go'));
-});
+sheet.addEventListener('click', function(e){ if(e.target.getAttribute('data-close')) closeSheet(); });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+
+/* ---------- the admin password, on Firebase ---------- */
+var DB_URL='https://hk-hind-school-default-rtdb.firebaseio.com';
+function savePassword(box){
+  var v=formValues(box), msg=$('#pwmsg');
+  if(!v.pw || v.pw.length<4){ if(msg) msg.textContent='Use at least four characters.'; return; }
+  if(msg) msg.textContent='saving...';
+  fetch(DB_URL+'/school/admin.json',{method:'PUT',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:DB.admin.id,pw:v.pw})})
+  .then(function(r){ if(!r.ok) throw new Error('no'); if(msg) msg.textContent='Saved. Use it from next time.'; stamp('Saved'); })
+  .catch(function(){ if(msg) msg.textContent='Could not reach the office. Try again.'; });
+}
 
 /* ---------- the clock ---------- */
 function tick(){
@@ -1257,10 +1416,9 @@ function tick(){
 }
 tick(); setInterval(tick,1000);
 
-/* ---------- go ---------- */
-load();
 render();
 })();
+
 </script>
 </body>
 </html>
