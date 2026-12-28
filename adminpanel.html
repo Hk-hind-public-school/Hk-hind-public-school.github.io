@@ -9368,5 +9368,15 @@ v13ensure();
 
 </script>
 
+
+<script>/* log out leaves the panel and lands on the home doors, with the tab markers cleared */
+(function(){
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-act="logout"]'):null;
+    if(!el)return;
+    try{sessionStorage.removeItem('hkAdminSession');sessionStorage.removeItem('hk-session');}catch(_){}
+    setTimeout(function(){ location.href='home.html'; },420);
+  },true);
+})();</script>
 </body>
 </html>
