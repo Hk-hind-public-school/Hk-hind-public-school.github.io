@@ -1174,6 +1174,11 @@ body[data-mood="quiet"] .board-drops{opacity:1}
   background:linear-gradient(rgba(220,232,246,0),rgba(220,232,246,.35))}
 @keyframes dropFall{from{transform:translateY(0)}to{transform:translateY(420px)}}
 
+/* a door and a menu row can be a link to its own page */
+a.door{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.snav{color:inherit;text-decoration:none;cursor:pointer}
+a.snav:hover{background:#F3EFE4;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -8444,19 +8449,32 @@ v13ensure();
     try{all=v4sections()}catch(e){}
     return all.filter(function(s){return s.k!=='main'});
   }
-  var LIST_ORDER=['main','diary','attendance','staff','salary','timetable','holidays','calendar','notices','leave','settings','fees'];
+  /* every section is its own file now: one page per door, one door per page */
+  var PAGE_OF={main:'main.html',diary:'diary.html',attendance:'attendance.html',staff:'staff.html',
+    teachers:'teachers.html',salary:'salary.html',timetable:'timetable.html',holidays:'holidays.html',
+    calendar:'calendar.html',notices:'notices.html',leave:'leave.html',settings:'settings.html',
+    fees:'fees.html',transport:'transport.html',exams:'exams.html',syllabus:'syllabus.html',
+    stock:'stock.html',expenses:'expenses.html',summary:'summary.html',backup:'backup.html'};
+  function pageOf(k){return PAGE_OF[k]||''}
+  var LIST_ORDER=['main','diary','attendance','staff','teachers','salary','timetable','holidays','calendar','notices','leave','settings','fees','transport','exams','syllabus','stock','expenses','summary','backup'];
   function listHTML(){
     var all=[];try{all=v4sections()}catch(e){}
     all=all.filter(function(s){return s.k!=='students'});
     all=all.map(function(s,i){return {s:s,i:i,r:(function(){var j=LIST_ORDER.indexOf(s.k);return j<0?50+j:j})()}})
            .sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(x){return x.s});
     return all.map(function(s){
-      return '<button class="snav" data-act="side-go" data-v="'+esc(s.v)+'" data-k="'+esc(s.k)+'">'+
-        '<span class="si" style="background:'+s.b+';color:'+s.c+'">'+s.ic+'</span>'+
-        '<span class="sn">'+esc(s.n)+'</span></button>';
+      var href=pageOf(s.k);
+      var inner='<span class="si" style="background:'+s.b+';color:'+s.c+'">'+s.ic+'</span>'+
+        '<span class="sn">'+esc(s.n)+'</span>';
+      if(href) return '<a class="snav" href="'+href+'" data-k="'+esc(s.k)+'">'+inner+'</a>';
+      return '<button class="snav" data-act="side-go" data-v="'+esc(s.v)+'" data-k="'+esc(s.k)+'">'+inner+'</button>';
     }).join('');
   }
   function footHTML(){
+    if(window.HK_BOOT) return '<div class="side-foot">'+
+      '<a class="snav" href="adminpanel.html"><span class="si">'+(window.I?I.menu:'')+'</span><span class="sn">The doors</span></a>'+
+      '<button class="snav" data-act="logout"><span class="si" style="background:#F4F3EF;color:#6E7A85">'+(window.I?I.logout:'')+'</span><span class="sn">Log out</span></button>'+
+    '</div>';
     return '<div class="side-foot">'+
       '<button class="snav" data-act="home-go"><span class="si" style="background:#EDF3F1;color:#123A34">'+(window.I?I.home:'')+'</span><span class="sn">Home</span></button>'+
       '<button class="snav" data-act="logout"><span class="si" style="background:#F4F3EF;color:#6E7A85">'+(window.I?I.logout:'')+'</span><span class="sn">Log out</span></button>'+
@@ -8852,7 +8870,7 @@ v13ensure();
 
 
   /* ================= the panel's home: a wall of doors, then the board ================= */
-  var DOOR_ORDER=['diary','attendance','staff','salary','timetable','holidays','calendar','notices','leave','settings','fees'];
+  var DOOR_ORDER=['diary','attendance','staff','salary','timetable','holidays','calendar','notices','leave','settings','fees','transport'];
   var MOOD_KEY='hkHind.mood.v1', SOUND_KEY='hkHind.sound.v1';
 
   function secByKey(k){
@@ -8911,19 +8929,22 @@ v13ensure();
       if(k==='settings'){var st=db.settings||{};return t12(st.startTime)+' to '+t12(st.lock);}
       if(k==='fees')return inr(dueAll())+' due';
       if(k==='expenses'){var ex=0;db.expenses.forEach(function(x){ex+=Number(x.amount)||0});return inr(ex)+' recorded';}
-      if(k==='transport')return db.drivers.length+' routes';
+      if(k==='transport')return (db.vehicles?db.vehicles.length:db.drivers.length)+' vehicles';
     }catch(e){}
     try{return s&&s.m?s.m():''}catch(e){return ''}
   }
   function doorHTML(s){
-    return '<button class="door" data-act="side-go" data-v="'+esc(s.v)+'" data-k="'+esc(s.k)+'" aria-label="'+esc(s.n)+'">'+
+    var href=pageOf(s.k);
+    var open=href?'<a class="door" href="'+href+'" data-k="'+esc(s.k)+'" aria-label="'+esc(s.n)+'">'
+                 :'<button class="door" data-act="side-go" data-v="'+esc(s.v)+'" data-k="'+esc(s.k)+'" aria-label="'+esc(s.n)+'">';
+    return open+
       '<span class="door-face">'+
         '<span class="door-lite"></span>'+
         '<span class="door-ic">'+(s.ic||'')+'</span>'+
         '<span class="door-knob l"></span><span class="door-knob r"></span>'+
         '<span class="door-txt"><span class="door-name">'+esc(s.n)+'</span>'+
         '<span class="door-sub">'+esc(subFor(s.k,s))+'</span></span>'+
-      '</span></button>';
+      '</span>'+(href?'</a>':'</button>');
   }
   function addDoorHTML(){
     return '<button class="door add" data-act="v4-add" aria-label="Add a tile">'+
@@ -9366,17 +9387,42 @@ v13ensure();
   setInterval(paintClock,1000);
 })();
 
+/* ================= a section page boots straight into its own section ================= */
+(function(){
+  if(!window.HK_BOOT) return;
+  try{
+    stack=[{name:window.HK_BOOT,params:{},scroll:0}];
+    paint(null);
+    try{history.replaceState({d:1},'')}catch(e){}
+  }catch(e){}
+})();
+/* ================= log out leaves the panel for the home doors ================= */
+document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest?e.target.closest('[data-act="logout"]'):null;
+  if(!el)return;
+  try{sessionStorage.removeItem('hkAdminSession');sessionStorage.removeItem('hk-session');}catch(_){}
+  setTimeout(function(){ location.href='home.html'; },420);
+},true);
+/* ================= the blackboard already signed this tab in ================= */
+(function(){
+  try{
+    var v=sessionStorage.getItem('hkAdminSession');
+    if(!v) return;
+    if(Date.now()-Number(v)>43200000) return;
+    try{ if(typeof session!=='undefined' && session && !session.role){ session={role:'admin',id:'HKADMIN'}; } }catch(e){}
+    try{ if(typeof closeAuth==='function') closeAuth(); }catch(e){}
+    try{
+      var st=document.getElementById('stage');
+      if(st && !st.innerText.trim()){
+        stack=[{name:'home',params:{},scroll:0}];
+        paint(null);
+        try{history.replaceState({d:1},'')}catch(e){}
+      }
+    }catch(e){}
+  }catch(e){}
+})();
+
 </script>
 
-
-<script>/* log out leaves the panel and lands on the home doors, with the tab markers cleared */
-(function(){
-  document.addEventListener('click',function(e){
-    var el=e.target&&e.target.closest?e.target.closest('[data-act="logout"]'):null;
-    if(!el)return;
-    try{sessionStorage.removeItem('hkAdminSession');sessionStorage.removeItem('hk-session');}catch(_){}
-    setTimeout(function(){ location.href='home.html'; },420);
-  },true);
-})();</script>
 </body>
 </html>
