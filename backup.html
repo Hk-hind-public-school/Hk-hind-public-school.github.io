@@ -9462,6 +9462,15 @@ document.addEventListener('click',function(e){
     };
   }catch(e){}
 })();
+/* ================= the menu must not come back open after a back ================= */
+function hkShutDrawer(){
+  try{ var d=document.getElementById('drawer'); if(d) d.classList.remove('on'); }catch(_){}
+}
+document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest?e.target.closest('#drawer a[href]'):null;
+  if(a) hkShutDrawer();
+},true);
+window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); });
 
 </script>
 
