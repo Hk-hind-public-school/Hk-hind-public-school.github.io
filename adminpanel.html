@@ -379,6 +379,27 @@ input,select,textarea{font:inherit;color:inherit;background:none;border:0;outlin
   .tli svg{width:22px;height:22px}
   .tln{font-size:30px}
 }
+.cal span.today{box-shadow:inset 0 0 0 1.5px var(--gold);font-weight:700}
+.advlist{display:flex;flex-direction:column;gap:2px;margin:0 0 10px 2px;font-size:10px;color:var(--muted)}
+.advlist span{font-family:var(--hand);font-size:11.5px;color:var(--ink-2)}
+/* diary day strip, leave chips, settings preview */
+.weekstrip{display:flex;gap:4px;margin:0 0 10px}
+.daychip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:7px;
+  border:1px solid rgba(120,150,190,.4);background:#FFFDF8}
+.daychip b{font-family:var(--serif);font-size:12.5px;color:#54637A;line-height:1}
+.daychip span{font-size:8px;letter-spacing:.04em;color:var(--muted)}
+.daychip.has{border-color:rgba(28,107,75,.45);background:#F1F8F4}
+.daychip.has b{color:#1C6B4B}
+.daychip.on{background:var(--navy);border-color:var(--navy)}
+.daychip.on b,.daychip.on span{color:#FFF3CE}
+.lc-d{font-family:var(--sans);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-left:auto}
+.mi-badge{min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--terra);color:#fff;
+  font-size:9.5px;line-height:16px;text-align:center;margin-left:auto}
+.preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 8px;padding:9px 12px;border-radius:8px;
+  background:#FFFDF8;border:1px solid rgba(120,150,190,.3);font-size:11.5px}
+.preview b{font-family:var(--serif);font-size:13px;color:var(--navy)}
+.preview .sl-s{font-size:10px;color:var(--muted)}
+.preview.shut{border-color:#EFD3CB;background:#FDF4F1}
 
 </style>
 </head>
@@ -898,66 +919,122 @@ function viewGlance(){
   return out;
 }
 /* ================= Diary ================= */
+function shiftDay(date,n){
+  var p=date.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]+n);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
 function viewDiary(){
   var cls=ui.dcls||'5', date=ui.ddate||iso();
   var list=DB.diary.filter(function(d){ return d.cls===cls && d.date===date; });
-  var out='<div class="seg">'+['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'].map(function(c){
+  var out='<div class="bar"><button class="btn sm" type="button" data-act="d-day" data-k="-1">&larr;</button>'+
+    '<b class="monthname">'+esc(fmtLong(date))+'</b>'+
+    '<button class="btn sm" type="button" data-act="d-day" data-k="1">&rarr;</button>'+
+    '<label class="datelab" style="margin-left:6px">or pick <input class="inp datein" type="date" id="diaryDate" value="'+esc(date)+'"></label></div>';
+  var week='';
+  for(var i=6;i>=0;i--){
+    var dk=shiftDay(date,-i);
+    var n=DB.diary.filter(function(x){ return x.date===dk; }).length;
+    week+='<button class="daychip'+(dk===date?' on':'')+(n?' has':'')+'" type="button" data-act="d-goto" data-k="'+dk+'">'+
+      '<b>'+dk.slice(8)+'</b><span>'+(n?n+' sent':'none')+'</span></button>';
+  }
+  out+='<div class="weekstrip">'+week+'</div>';
+  out+='<div class="seg">'+['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'].map(function(c){
     return '<button type="button" data-act="d-cls" data-k="'+c+'" class="'+(cls===c?'on':'')+'">'+c+'</button>';
   }).join('')+'</div>';
-  out+='<div class="bar"><label class="datelab">Date <input class="inp datein" type="date" id="diaryDate" value="'+esc(date)+'"></label></div>';
   if(!list.length){
     out+='<div class="empty2">No diary went from Class '+esc(cls)+' on '+esc(fmtLong(date))+'.</div>';
   }else{
     out+='<div class="rows">'+list.map(function(d){
       return '<div class="row"><span class="rl"><span class="rn">'+esc(d.subject)+'</span>'+
-        '<span class="rs">'+esc(d.note)+'</span><span class="rs quiet">by '+esc(d.by)+' &middot; '+esc(fmtD(d.date))+'</span></span>'+
-        '<span class="rv">'+pill(d.sent?'Sent':'Not sent',d.sent?'ok':'warn')+'</span></div>';
+        '<span class="rs">'+esc(d.note)+'</span><span class="rs quiet">by '+esc(d.by)+'</span></span>'+
+        '<span class="rv">'+pill(d.sent?'Sent':'Not sent',d.sent?'ok':'warn')+' <button class="mini" type="button" data-act="d-del" data-id="'+esc(d.id)+'">delete</button></span></div>';
     }).join('')+'</div>';
   }
-  out+='<div class="hint" style="margin-top:10px">The teacher writes the diary from her own side. It reaches the class group and shows here.</div>';
+  out+='<div class="bar" style="margin-top:6px"><button class="btn pri" type="button" data-act="d-new">+ Add a diary entry</button></div>';
+  if(ui.dForm) out+=formBox('Write a diary entry',[
+    field({name:'cls',label:'Class',type:'select',options:['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'],value:cls}),
+    field({name:'date',label:'Date',type:'date',value:date}),
+    field({name:'subject',label:'Subject',ph:'Maths'}),
+    field({name:'by',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.name; }),value:teachers()[0]?teachers()[0].name:''}),
+    field({name:'note',label:'What is written in it',full:true,ph:'Chapter 7 test on Monday'}),
+    field({name:'sent',label:'Sent to the class group',type:'select',options:['Yes','No'],value:'Yes'})
+  ],'d-save','d-cancel');
+  out+='<div class="hint" style="margin-top:10px">The teacher usually writes the diary from her own side and it reaches the class group. It shows here, subject by subject, and this page can add one too.</div>';
   return out;
 }
 
 /* ================= Salary ================= */
 function monthLabel(m){ var p=m.split('-'); return MON[+p[1]-1]+' '+p[0]; }
 function shiftMonth(m,n){ var p=m.split('-'), d=new Date(+p[0],+p[1]-1+n,1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
-function viewSalary(){
-  var month=ui.salMonth||iso().slice(0,7);
+function salRows(month){
   var list=DB.salary.filter(function(r){ return r.month===month; });
-  var paid=list.filter(function(r){ return r.paid; }).length;
-  var total=list.reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
-  var paidAmt=list.filter(function(r){ return r.paid; }).reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
-  var out='<div class="bar monthbar"><button class="btn sm" type="button" data-act="sal-m" data-k="-1">&larr;</button>'+
-    '<b class="monthname">'+monthLabel(month)+'</b>'+
-    '<button class="btn sm" type="button" data-act="sal-m" data-k="1">&rarr;</button>'+
-    '<span class="hint">'+paid+' of '+list.length+' paid &middot; '+inr(paidAmt)+' of '+inr(total)+'</span></div>';
-  out+='<div class="bar"><button class="btn pri" type="button" data-act="sal-new">+ Add a salary record</button></div>';
-  if(ui.salForm) out+=formBox('Add a salary record',[
-    field({name:'sid',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.id+' '+t.name; }),value:teachers()[0]?(teachers()[0].id+' '+teachers()[0].name):''}),
-    field({name:'month',label:'Month',value:month,ph:'2026-12'}),
-    field({name:'amount',label:'Amount',value:'',mode:'numeric',ph:'18000'})
-  ],'sal-save','sal-cancel');
-  if(!list.length) out+='<div class="empty2">No salary written for '+monthLabel(month)+' yet.</div>';
-  else out+='<div class="rows">'+list.map(function(r){
+  if(!list.length) return '<div class="empty2">No salary written for '+monthLabel(month)+' yet.</div>';
+  return '<div class="rows">'+list.map(function(r){
     var t=byId(r.sid)||{name:'Removed staff'};
     var adv=(r.adv||[]).reduce(function(a,x){ return a+(Number(x.amount)||0); },0);
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(t.name)+'</span>'+
-      '<span class="rs">'+inr(r.amount)+(adv?' &middot; advance '+inr(adv):'')+'</span></span>'+
+    return '<div class="row tap" data-act="sal-open" data-id="'+esc(r.id)+'"><span class="rl"><span class="rn">'+esc(t.name)+'</span>'+
+      '<span class="rs">'+inr(r.amount)+(adv?' &middot; advance '+inr(adv):'')+(r.paid&&r.paidOn?' &middot; paid '+fmtD(r.paidOn):'')+'</span></span>'+
       '<span class="rv">'+pill(r.paid?'Paid':'Unpaid',r.paid?'ok':'due')+'</span></div>'+
-      '<div class="acts">'+
+      (ui.salOpen===r.id? '<div class="acts">'+
         '<button class="btn sm" type="button" data-act="sal-toggle" data-id="'+esc(r.id)+'">'+(r.paid?'Mark unpaid':'Mark paid')+'</button>'+
         '<button class="btn sm" type="button" data-act="sal-adv" data-id="'+esc(r.id)+'">Advance</button>'+
         '<button class="btn sm" type="button" data-act="sal-edit" data-id="'+esc(r.id)+'">Edit</button>'+
         '<button class="btn sm danger" type="button" data-act="sal-del" data-id="'+esc(r.id)+'">Delete</button>'+
-      '</div>'+
+      '</div>' : '')+
       (ui.advFor===r.id ? '<div class="inlineform">'+formBox('Advance to '+t.name,[
         field({name:'adv',label:'Amount',mode:'numeric',ph:'5000'}),
         field({name:'note',label:'Why',ph:'Medicine, function, fees'})
       ],'adv-save','adv-cancel')+'</div>' : '')+
       (ui.salEdit===r.id ? '<div class="inlineform">'+formBox('Edit salary',[
         field({name:'amount',label:'Amount',value:r.amount,mode:'numeric'})
-      ],'sal-update','sal-edit-cancel')+'</div>' : '');
+      ],'sal-update','sal-edit-cancel')+'</div>' : '')+
+      ((r.adv||[]).length? '<div class="advlist">'+r.adv.map(function(a){
+        return '<span>'+inr(a.amount)+' on '+fmtD(a.date)+(a.note?' &middot; '+esc(a.note):'')+'</span>';
+      }).join('')+'</div>' : '');
   }).join('')+'</div>';
+}
+function viewSalary(){
+  var mode=ui.salMode||'month';
+  var month=ui.salMonth||iso().slice(0,7);
+  var out='<div class="seg">'+
+    '<button type="button" data-act="sal-mode" data-k="month" class="'+(mode==='month'?'on':'')+'">Month by month</button>'+
+    '<button type="button" data-act="sal-mode" data-k="teacher" class="'+(mode==='teacher'?'on':'')+'">One teacher</button></div>';
+  if(mode==='month'){
+    var list=DB.salary.filter(function(r){ return r.month===month; });
+    var paid=list.filter(function(r){ return r.paid; }).length;
+    var total=list.reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+    var paidAmt=list.filter(function(r){ return r.paid; }).reduce(function(a,r){ return a+(Number(r.amount)||0); },0);
+    out+='<div class="bar monthbar"><button class="btn sm" type="button" data-act="sal-m" data-k="-1">&larr;</button>'+
+      '<b class="monthname">'+monthLabel(month)+'</b>'+
+      '<button class="btn sm" type="button" data-act="sal-m" data-k="1">&rarr;</button>'+
+      '<span class="hint">'+paid+' of '+list.length+' paid &middot; '+inr(paidAmt)+' of '+inr(total)+'</span></div>';
+    out+='<div class="bar"><button class="btn pri" type="button" data-act="sal-new">+ Add a salary record</button></div>';
+    if(ui.salForm) out+=formBox('Add a salary record',[
+      field({name:'sid',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.id+' '+t.name; }),value:teachers()[0]?(teachers()[0].id+' '+teachers()[0].name):''}),
+      field({name:'month',label:'Month',value:month,ph:'2026-12'}),
+      field({name:'amount',label:'Amount',value:'',mode:'numeric',ph:'18000'})
+    ],'sal-save','sal-cancel');
+    out+=salRows(month);
+  }else{
+    var tid=ui.salTeacher||(teachers()[0]&&teachers()[0].id)||'';
+    out+='<div class="bar"><label class="datelab">Teacher <select class="inp" id="salTeacher" style="width:auto">'+
+      teachers().map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===tid?' selected':'')+'>'+esc(t.name)+'</option>'; }).join('')+
+      '</select></label></div>';
+    var sess=ui.sess||'2026-27', y=+sess.slice(0,4);
+    var months=[]; for(var i=0;i<12;i++){ var m=3+i, yy=y; if(m>11){ m-=12; yy++; } months.push(yy+'-'+pad(m+1)); }
+    var mine=DB.salary.filter(function(r){ return r.sid===tid; });
+    var paidT=0, dueT=0;
+    out+='<div class="rows">'+months.map(function(mk){
+      var rec=mine.filter(function(r){ return r.month===mk; })[0];
+      var st = !rec? '<span class="pill warn">not written</span>' : (rec.paid? pill('Paid','ok') : pill('Unpaid','due'));
+      if(rec){ if(rec.paid) paidT+=Number(rec.amount)||0; else dueT+=Number(rec.amount)||0; }
+      return '<div class="row"><span class="rl"><span class="rn">'+monthLabel(mk)+'</span>'+
+        '<span class="rs">'+(rec?inr(rec.amount)+(rec.paidOn?' &middot; '+fmtD(rec.paidOn):''):'no record')+'</span></span>'+
+        '<span class="rv">'+st+'</span></div>';
+    }).join('')+'</div>';
+    out+='<div class="calcount" style="margin-top:10px"><span class="cc p">'+inr(paidT)+'<i>paid</i></span>'+
+      '<span class="cc a">'+inr(dueT)+'<i>unpaid</i></span></div>';
+  }
   return out;
 }
 
@@ -976,9 +1053,9 @@ function viewTT(){
     field({name:'teacher',label:'Teacher',type:'select',options:teachers().map(function(t){ return t.name; }),value:teachers()[0]?teachers()[0].name:''})
   ],'tt-save','tt-cancel');
   if(!list.length) out+='<div class="empty2">No periods written for Class '+esc(cls)+' yet.</div>';
-  else out+='<div class="rows">'+list.map(function(p){
+  else out+='<div class="rows">'+list.slice().sort(function(a,b){ return a.p-b.p; }).map(function(p,i){
     return '<div class="row"><span class="rl"><span class="rn">'+esc(p.subject)+'</span><span class="rs">'+esc(p.teacher)+'</span></span>'+
-      '<span class="rv">'+esc(String(p.p))+'<small>period</small></span></div>';
+      '<span class="rv">'+esc(String(p.p))+'<small>period</small> <button class="mini" type="button" data-act="tt-del" data-p="'+esc(p.p)+'">delete</button></span></div>';
   }).join('')+'</div>';
   out+='<div class="hint" style="margin-top:10px">The teacher sees her own periods on her side.</div>';
   return out;
@@ -986,20 +1063,30 @@ function viewTT(){
 /* ================= Holidays ================= */
 function viewHolidays(){
   var list=DB.holidays.slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+  var today=iso();
+  var coming=list.filter(function(h){ return h.date>=today; });
+  var gone=list.filter(function(h){ return h.date<today; }).reverse();
   var out='<div class="bar"><button class="btn pri" type="button" data-act="hol-new">+ Add a holiday</button></div>';
   if(ui.holForm) out+=formBox('Add a holiday or a function',[
-    field({name:'date',label:'Date',type:'date',value:iso()}),
+    field({name:'date',label:'Date',type:'date',value:ui.holDate||iso()}),
     field({name:'title',label:'What is it',ph:'Diwali, Sports day'}),
     field({name:'type',label:'Type',type:'select',options:['Holiday','Function'],value:'Holiday'})
   ],'hol-save','hol-cancel');
-  if(!list.length) out+='<div class="empty2">No holidays written yet.</div>';
-  else out+='<div class="rows">'+list.map(function(h){
-    var past=h.date<iso();
-    return '<div class="row"><span class="rl"><span class="rn">'+esc(h.title)+'</span>'+
-      '<span class="rs">'+esc(fmtD(h.date))+'</span></span>'+
-      '<span class="rv">'+pill(h.type,h.type==='Holiday'?'due':'warn')+
-      ' <button class="mini" type="button" data-act="hol-del" data-id="'+esc(h.id)+'">delete</button></span></div>';
-  }).join('')+'</div>';
+  out+='<div class="cap">Coming up</div>';
+  out+= coming.length? '<div class="rows">'+coming.map(function(h){
+      return '<div class="row"><span class="rl"><span class="rn">'+esc(h.title)+'</span>'+
+        '<span class="rs">'+esc(fmtD(h.date))+'</span></span>'+
+        '<span class="rv">'+pill(h.type,h.type==='Holiday'?'due':'warn')+
+        ' <button class="mini" type="button" data-act="hol-del" data-id="'+esc(h.id)+'">delete</button></span></div>';
+    }).join('')+'</div>' : '<div class="empty2">Nothing coming up. Add the next one.</div>';
+  if(gone.length){
+    out+='<div class="cap" style="margin-top:14px">Gone by</div><div class="rows">'+gone.slice(0,8).map(function(h){
+      return '<div class="row"><span class="rl"><span class="rn">'+esc(h.title)+'</span>'+
+        '<span class="rs">'+esc(fmtD(h.date))+'</span></span>'+
+        '<span class="rv">'+pill(h.type,h.type==='Holiday'?'due':'warn')+
+        ' <button class="mini" type="button" data-act="hol-del" data-id="'+esc(h.id)+'">delete</button></span></div>';
+    }).join('')+'</div>';
+  }
   out+='<div class="hint" style="margin-top:10px">A holiday added here shows in the yearly calendar and on the school site.</div>';
   return out;
 }
@@ -1018,7 +1105,7 @@ function viewCalendar(){
     '<button type="button" data-act="sess" data-k="2027-28" class="'+(sess==='2027-28'?'on':'')+'">2027-28</button></div>';
   out+='<div class="bar"><button class="btn pri" type="button" data-act="cal-new">+ Add a day</button></div>';
   if(ui.calForm) out+=formBox('Add a day to the calendar',[
-    field({name:'date',label:'Date',type:'date',value:iso()}),
+    field({name:'date',label:'Date',type:'date',value:ui.calDate||iso()}),
     field({name:'title',label:'What is it',ph:'Sports day, Parent meeting'}),
     field({name:'type',label:'Type',type:'select',options:['Holiday','Function'],value:'Function'})
   ],'cal-save','cal-cancel');
@@ -1031,7 +1118,7 @@ function viewCalendar(){
     for(var d=1;d<=days;d++){
       var key=y+'-'+pad(m+1)+'-'+pad(d);
       var hol=DB.holidays.filter(function(h){ return h.date===key; })[0];
-      cells+='<span class="'+(hol?'hol':'')+'" title="'+(hol?esc(hol.title):'')+'">'+d+'</span>';
+      cells+='<span class="'+(hol?'hol':'')+(key===iso()?' today':'')+'" data-act="cal-day" data-d="'+key+'" title="'+(hol?esc(hol.title):'')+'">'+d+'</span>';
     }
     grids+='<div class="mon"><div class="mt">'+MONS[m]+' '+y+'</div><div class="cal">'+cells+'</div></div>';
   });
@@ -1049,27 +1136,33 @@ function viewCalendar(){
 /* ================= Notices ================= */
 function viewNotices(){
   var list=DB.notices.slice().sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (a.date<b.date?1:-1); });
+  var ed=ui.noEdit? DB.notices.filter(function(n){ return n.id===ui.noEdit; })[0] : null;
   var out='<div class="bar"><button class="btn pri" type="button" data-act="no-new">+ Write a notice</button></div>';
-  if(ui.noForm) out+=formBox('Write a notice',[
-    field({name:'title',label:'Title',full:true,ph:'Winter timing'}),
-    field({name:'body',label:'Message',full:true,ph:'What the parents must read'}),
-    field({name:'time',label:'Timing',value:'9:00 am',ph:'9:00 am'}),
-    field({name:'type',label:'Type',type:'select',options:['General','Holiday','Exam','Function'],value:'General'}),
-    field({name:'date',label:'Date',type:'date',value:iso()}),
-    field({name:'pin',label:'Pin to the top',type:'select',options:['No','Yes'],value:'No'})
+  if(ui.noForm) out+=formBox(ed?'Change this notice':'Write a notice',[
+    field({name:'title',label:'Title',full:true,value:ed?ed.title:'',ph:'Winter timing'}),
+    field({name:'body',label:'Message',full:true,value:ed?ed.body:'',ph:'What the parents must read'}),
+    field({name:'time',label:'Timing',value:ed?ed.time:'9:00 am',ph:'9:00 am'}),
+    field({name:'type',label:'Type',type:'select',options:['General','Holiday','Exam','Function'],value:ed?ed.type:'General'}),
+    field({name:'date',label:'Date',type:'date',value:ed?ed.date:iso()}),
+    field({name:'pin',label:'Pin to the top',type:'select',options:['No','Yes'],value:ed&&ed.pinned?'Yes':'No'})
   ],'no-save','no-cancel');
   if(!list.length) out+='<div class="empty2">No notices yet.</div>';
   else out+='<div class="rows">'+list.map(function(n){
     return '<div class="row"><span class="rl"><span class="rn">'+(n.pinned?'&#9733; ':'')+esc(n.title)+'</span>'+
       '<span class="rs">'+esc(n.body)+'</span><span class="rs quiet">'+esc(fmtD(n.date))+' &middot; '+esc(n.time)+' &middot; '+esc(n.type)+'</span></span>'+
-      '<span class="rv"><button class="mini" type="button" data-act="no-pin" data-id="'+esc(n.id)+'">'+(n.pinned?'unpin':'pin')+'</button>'+
+      '<span class="rv"><button class="mini" type="button" data-act="no-edit" data-id="'+esc(n.id)+'">edit</button>'+
+      ' <button class="mini" type="button" data-act="no-pin" data-id="'+esc(n.id)+'">'+(n.pinned?'unpin':'pin')+'</button>'+
       ' <button class="mini" type="button" data-act="no-del" data-id="'+esc(n.id)+'">delete</button></span></div>';
   }).join('')+'</div>';
-  out+='<div class="hint" style="margin-top:10px">A notice written here shows on the school site and on the user side.</div>';
+  out+='<div class="hint" style="margin-top:10px">A notice written here shows on the board on the first page, and on the school site and the user side.</div>';
   return out;
 }
 
 /* ================= Staff leave ================= */
+function leaveDays(l){
+  var a=new Date(l.from+'T00:00'), b=new Date(l.to+'T00:00');
+  return Math.max(1, Math.round((b-a)/86400000)+1);
+}
 function viewLeave(){
   var pend=DB.leaves.filter(function(l){ return l.status==='pending'; });
   var done=DB.leaves.filter(function(l){ return l.status!=='pending'; });
@@ -1078,8 +1171,8 @@ function viewLeave(){
   if(!pend.length) out+='<div class="empty2">Nothing waiting. Every request has been answered.</div>';
   else out+=pend.map(function(l){
     var s=byId(l.sid)||{name:'Removed staff'};
-    return '<div class="leavecard"><div class="lc-t">'+esc(s.name)+' '+pill(l.type,'warn')+'</div>'+
-      '<div class="lc-s">'+esc(fmtD(l.from))+' to '+esc(fmtD(l.to))+' &middot; '+esc(l.reason)+'</div>'+
+    return '<div class="leavecard"><div class="lc-t">'+esc(s.name)+' '+pill(l.type,'warn')+'<span class="lc-d">'+leaveDays(l)+' day'+(leaveDays(l)>1?'s':'')+'</span></div>'+
+      '<div class="lc-s">'+esc(fmtD(l.from))+' to '+esc(fmtD(l.to))+' &middot; asked '+esc(fmtD(l.asked))+'<br>'+esc(l.reason)+'</div>'+
       '<div class="acts"><button class="btn sm pri" type="button" data-act="lv-ok" data-id="'+esc(l.id)+'">Approve</button>'+
       '<button class="btn sm danger" type="button" data-act="lv-no" data-id="'+esc(l.id)+'">Reject</button></div></div>';
   }).join('');
@@ -1087,15 +1180,28 @@ function viewLeave(){
   if(!done.length) out+='<div class="empty2">Nothing here yet.</div>';
   else out+='<div class="rows">'+done.map(function(l){
     var s=byId(l.sid)||{name:'Removed staff'};
-    return row({title:s.name,sub:fmtD(l.from)+' to '+fmtD(l.to)+' &middot; '+esc(l.type),
-      value:pill(l.status==='approved'?'Approved':'Rejected',l.status==='approved'?'ok':'due')});
+    return '<div class="row"><span class="rl"><span class="rn">'+esc(s.name)+'</span>'+
+      '<span class="rs">'+esc(fmtD(l.from))+' to '+esc(fmtD(l.to))+' &middot; '+leaveDays(l)+' day'+(leaveDays(l)>1?'s':'')+' &middot; '+esc(l.type)+'</span></span>'+
+      '<span class="rv">'+pill(l.status==='approved'?'Approved':'Rejected',l.status==='approved'?'ok':'due')+
+      ' <button class="mini" type="button" data-act="lv-reopen" data-id="'+esc(l.id)+'">change</button></span></div>';
   }).join('')+'</div>';
-  out+='<div class="hint" style="margin-top:10px">An approved leave shows those days as leave in attendance, and the staff member&rsquo;s calendar.</div>';
+  out+='<div class="bar" style="margin-top:6px"><button class="btn pri" type="button" data-act="lv-new">+ Log a leave request</button></div>';
+  if(ui.lvForm) out+=formBox('A leave request',[
+    field({name:'sid',label:'Person',type:'select',options:DB.staff.map(function(x){ return x.id+' '+x.name; }),value:DB.staff[0]?(DB.staff[0].id+' '+DB.staff[0].name):''}),
+    field({name:'type',label:'Kind of leave',type:'select',options:['Sick leave','Casual leave','Other'],value:'Sick leave'}),
+    field({name:'from',label:'From',type:'date',value:iso()}),
+    field({name:'to',label:'To',type:'date',value:iso()}),
+    field({name:'reason',label:'Reason',full:true,ph:'Fever, family function, bank work'})
+  ],'lv-save','lv-cancel');
+  out+='<div class="hint" style="margin-top:10px">An approved leave shows those days as leave in attendance and in the staff member&rsquo;s calendar. A request arrives here and shows on the first page until it is answered.</div>';
   return out;
 }
 
 /* ================= Settings ================= */
 function viewSettings(){
+  var d=new Date(), o=DB.school.open.split(':'), c=DB.school.close.split(':');
+  var mins=d.getHours()*60+d.getMinutes();
+  var closed = mins < (+o[0]*60+ +o[1]) || mins >= (+c[0]*60+ +c[1]);
   var out='<div class="cap">The admin login</div>';
   out+='<div class="kv"><div><b>Admin ID</b><span>'+esc(DB.admin.id)+'</span></div>'+
     '<div><b>Password</b><span>kept on Firebase, not in this page</span></div></div>';
@@ -1108,7 +1214,10 @@ function viewSettings(){
     field({name:'open',label:'Opens at',type:'time',value:DB.school.open})+
     field({name:'close',label:'Closes at',type:'time',value:DB.school.close})+
     '</div><div class="bar" style="margin:2px 0 0"><button class="btn pri" type="button" data-act="time-save">Save the timing</button></div></div>';
-  out+='<div class="hint">When the closing time passes, the school site says &ldquo;School is closed&rdquo;. Change it here and it changes there.</div>';
+  out+='<div class="preview '+(closed?'shut':'open')+'"><span class="sl-dot"></span>'+
+    '<b>'+(closed?'School is closed':'School is open')+'</b>'+
+    '<span class="sl-s">this is what the site says right now, '+DB.school.open+' to '+DB.school.close+'</span></div>';
+  out+='<div class="hint">Change the closing time and save, and the site closes at the new time. The first page follows it too.</div>';
   return out;
 }
 
@@ -1148,9 +1257,11 @@ function meta(id){
 
 function buildMenu(){
   var all=SECTIONS.concat(DB.extras.map(function(x){ return {id:'x-'+x.id,name:x.name}; }));
+  var pl=pendingLeaves().length;
   menuEl.innerHTML='<span class="mk">Sections</span>'+all.map(function(s){
+    var badge=(s.id==='leave'&&pl)?'<span class="mi-badge">'+pl+'</span>':'';
     return '<button class="mi'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'"'+
-      (s.id===current?' aria-current="page"':'')+'><i aria-hidden="true"></i>'+esc(s.name)+'</button>';
+      (s.id===current?' aria-current="page"':'')+'><i aria-hidden="true"></i>'+esc(s.name)+badge+'</button>';
   }).join('');
   sheetGrid.innerHTML=all.map(function(s){
     return '<button class="si'+(s.id===current?' on':'')+'" type="button" data-act="go" data-go="'+s.id+'">'+esc(s.name)+'</button>';
@@ -1255,7 +1366,29 @@ pbody.addEventListener('click', function(e){
     case 'att-save': render(); stamp('Attendance saved'); break;
     /* diary */
     case 'd-cls': ui.dcls=el.getAttribute('data-k'); sndClip(); render(); break;
+    case 'd-day': ui.ddate=shiftDay(ui.ddate||iso(), +el.getAttribute('data-k')); sndClip(); render(); break;
+    case 'd-goto': ui.ddate=el.getAttribute('data-k'); sndClip(); render(); break;
+    case 'd-new': ui.dForm=true; render(); break;
+    case 'd-cancel': ui.dForm=false; render(); break;
+    case 'd-save': {
+      v=formValues(box);
+      if(!v.subject){ stamp('Write a subject'); return; }
+      DB.diary.push({id:uid('di'),cls:v.cls||'5',date:v.date||iso(),subject:v.subject,by:v.by||'',note:v.note||'',sent:v.sent!=='No'});
+      ui.dcls=v.cls||'5'; ui.ddate=v.date||iso(); ui.dForm=false; render(); stamp('Written'); break;
+    }
+    case 'd-del': DB.diary=DB.diary.filter(function(d){ return d.id!==id; }); render(); stamp('Removed'); break;
+    case 'lv-new': ui.lvForm=true; render(); break;
+    case 'lv-cancel': ui.lvForm=false; render(); break;
+    case 'lv-save': {
+      v=formValues(box);
+      var sid2=(v.sid||'').split(' ')[0];
+      if(!sid2){ stamp('Pick a person'); return; }
+      DB.leaves.push({id:uid('lv'),sid:sid2,from:v.from||iso(),to:v.to||v.from||iso(),type:v.type||'Casual leave',
+        reason:v.reason||'',status:'pending',asked:iso()});
+      ui.lvForm=false; render(); stamp('Logged'); break;
+    }
     /* salary */
+    case 'sal-mode': ui.salMode=el.getAttribute('data-k'); sndClip(); render(); break;
     case 'sal-m': ui.salMonth=shiftMonth(ui.salMonth||iso().slice(0,7), +el.getAttribute('data-k')); sndClip(); render(); break;
     case 'sal-new': ui.salForm=true; render(); break;
     case 'sal-cancel': ui.salForm=false; render(); break;
@@ -1266,6 +1399,7 @@ pbody.addEventListener('click', function(e){
       DB.salary.push({id:uid('sa'),sid:sid,month:v.month||iso().slice(0,7),amount:Number(v.amount)||0,paid:false,paidOn:'',adv:[]});
       ui.salForm=false; ui.salMonth=v.month||iso().slice(0,7); render(); stamp('Written'); break;
     }
+    case 'sal-open': ui.salOpen = ui.salOpen===id?null:id; sndClip(); render(); break;
     case 'sal-toggle': {
       DB.salary=DB.salary.map(function(r){ if(r.id!==id) return r;
         return r.paid? {id:r.id,sid:r.sid,month:r.month,amount:r.amount,paid:false,paidOn:'',adv:r.adv}
@@ -1289,6 +1423,12 @@ pbody.addEventListener('click', function(e){
       ui.salEdit=null; render(); stamp('Changed'); break;
     }
     case 'sal-del': DB.salary=DB.salary.filter(function(r){ return r.id!==id; }); render(); stamp('Removed'); break;
+    case 'tt-del': {
+      var c1=ui.ttcls||'5', pn=Number(el.getAttribute('data-p'));
+      DB.tt[c1]=(DB.tt[c1]||[]).filter(function(x){ return Number(x.p)!==pn; });
+      render(); stamp('Removed'); break;
+    }
+    case 'cal-day': ui.calDate=el.getAttribute('data-d'); ui.calForm=true; sndClip(); render(); break;
     /* time table */
     case 'tt-cls': ui.ttcls=el.getAttribute('data-k'); sndClip(); render(); break;
     case 'tt-new': ui.ttForm=true; render(); break;
@@ -1321,24 +1461,28 @@ pbody.addEventListener('click', function(e){
       ui.calForm=false; render(); stamp('Added'); break;
     }
     /* notices */
-    case 'no-new': ui.noForm=true; render(); break;
+    case 'no-new': ui.noForm=true; ui.noEdit=null; render(); break;
+    case 'no-edit': ui.noEdit=id; ui.noForm=true; render(); break;
     case 'no-cancel': ui.noForm=false; render(); break;
     case 'no-save': {
       v=formValues(box);
       if(!v.title){ stamp('Write a title'); return; }
-      DB.notices.push({id:uid('no'),title:v.title,body:v.body||'',time:v.time||'',type:v.type||'General',date:v.date||iso(),pinned:v.pin==='Yes'});
-      ui.noForm=false; render(); stamp('Notice up'); break;
+      var rec={id:ui.noEdit||uid('no'),title:v.title,body:v.body||'',time:v.time||'',type:v.type||'General',date:v.date||iso(),pinned:v.pin==='Yes'};
+      if(ui.noEdit){ DB.notices=DB.notices.map(function(n){ return n.id===ui.noEdit?rec:n; }); }
+      else { DB.notices.push(rec); }
+      var wasE=!!ui.noEdit; ui.noForm=false; ui.noEdit=null; render(); stamp(wasE?'Changed':'Notice up'); break;
     }
     case 'no-pin': DB.notices=DB.notices.map(function(n){ if(n.id!==id) return n; n.pinned=!n.pinned; return n; }); render(); stamp(n0=>''); break;
     case 'no-del': DB.notices=DB.notices.filter(function(n){ return n.id!==id; }); render(); stamp('Removed'); break;
     /* leave */
     case 'lv-ok': DB.leaves=DB.leaves.map(function(l){ if(l.id!==id) return l; l.status='approved'; return l; }); render(); stamp('Approved'); break;
     case 'lv-no': DB.leaves=DB.leaves.map(function(l){ if(l.id!==id) return l; l.status='rejected'; return l; }); render(); stamp('Rejected'); break;
+    case 'lv-reopen': DB.leaves=DB.leaves.map(function(l){ if(l.id!==id) return l; l.status='pending'; return l; }); render(); stamp('Back in the queue'); break;
     /* settings */
     case 'time-save': {
       v=formValues(box);
       DB.school.open=v.open||DB.school.open; DB.school.close=v.close||DB.school.close;
-      render(); stamp('Timing saved'); break;
+      saveTiming(); render(); stamp('Timing saved'); break;
     }
     case 'pw-save': savePassword(box); break;
     /* extras */
@@ -1379,6 +1523,7 @@ pbody.addEventListener('change', function(e){
   var t=e.target;
   if(t.id==='attDate'){ ui.attDate=t.value; render(); }
   if(t.id==='diaryDate'){ ui.ddate=t.value; render(); }
+  if(t.id==='salTeacher'){ ui.salTeacher=t.value; render(); }
 });
 pbody.addEventListener('input', function(e){
   if(e.target.classList.contains('inp')) sndPen();
@@ -1406,6 +1551,15 @@ function savePassword(box){
     body:JSON.stringify({id:DB.admin.id,pw:v.pw})})
   .then(function(r){ if(!r.ok) throw new Error('no'); if(msg) msg.textContent='Saved. Use it from next time.'; stamp('Saved'); })
   .catch(function(){ if(msg) msg.textContent='Could not reach the office. Try again.'; });
+}
+
+/* ---------- the timing, so the site can follow it ---------- */
+function saveTiming(){
+  try{
+    fetch(DB_URL+'/school/timing.json',{method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({open:DB.school.open,close:DB.school.close})})
+    .then(function(){}).catch(function(){});
+  }catch(e){}
 }
 
 /* ---------- the clock ---------- */
