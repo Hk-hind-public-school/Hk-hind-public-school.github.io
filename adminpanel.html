@@ -521,12 +521,14 @@ textarea.inp{min-height:84px;resize:vertical;line-height:1.5}
   --bg:#FAF7F0; --surface:#FFFDF8;
   --ink:#12233D; --ink-2:#3A4A63; --muted:#6E7A8A;
   --line:#E3DCCB; --line-strong:#D2C9B4;
-  --accent:#1F6F6B; --accent-deep:#155450; --accent-soft:#EAF1EC;
+  --accent:#01204F; --accent-deep:#0A2E67; --accent-soft:#EEF2F9;
   --gold:#F1A504; --gold-soft:#FBF3E0; --gold-line:#EBD9B4;
   --ok:#1C6B4B; --ok-soft:#EAF4EF;
   --warn:#8A5A12; --warn-soft:#FBF2E2;
   --danger:#C0392B; --danger-soft:#FBEBE9;
-  --board:#1E3B32; --board-2:#162E27; --chalk:#F2EFE2;
+  --navy:#01204F; --navy-2:#0A2E67; --gold-d:#A9750F; --gold-2:#FFC63F;
+  --paper:#FFFDF8; --cream:#FAF7F0; --terra:#C2562B; --red:#C0392B;
+  --board:#FFFDF8; --board-2:#FAF7F0; --chalk:#12233D;
   --serif:"HKDisplay",Georgia,"Times New Roman",serif;
   --hand:'HKHand','Segoe Script','Bradley Hand','Snell Roundhand','Chalkboard SE',cursive;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
@@ -536,38 +538,41 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
 #app{display:flex;flex-direction:row;align-items:stretch;background:var(--bg)}
 
 /* ---------- the strip: blackboard green, chalk writing ---------- */
-.hdr{min-height:54px;padding:0 8px 0 4px;gap:2px;background:var(--board);
-  border-bottom:1px solid rgba(0,0,0,.28);box-shadow:none}
-.hdr-btn{width:36px;height:36px;border-radius:8px;color:var(--chalk)}
+.hdr{min-height:56px;padding:0 10px 0 6px;gap:2px;background:var(--paper);
+  border-bottom:1px solid var(--gold-line,#EBD9B4);box-shadow:0 1px 0 rgba(1,32,79,.03)}
+.hdr-btn{width:36px;height:36px;border-radius:8px;color:var(--navy)}
 .hdr-btn svg{width:19px;height:19px}
-.hdr-btn:active{background:rgba(255,255,255,.08)}
+.hdr-btn:active{background:#F4EFE2}
 .hdr-back{flex:0 0 auto}
 .hdr-back[aria-disabled="true"]{opacity:.28;pointer-events:none}
 .hdr-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;
   padding:0 8px;text-align:left;gap:1px;cursor:pointer;border-radius:8px}
 .hdr-mid:active{background:rgba(255,255,255,.06)}
 .hdr-t{font-family:var(--serif);font-weight:700;font-size:1.0625rem;letter-spacing:.01em;line-height:1.15;
-  color:var(--chalk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .hdr-s{font-size:0.59375rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;line-height:1.2;
-  color:rgba(242,239,226,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  color:var(--gold-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .hdr-when{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;
   padding:0 8px 0 2px;font-variant-numeric:tabular-nums}
+.hdr-when{position:relative;padding-left:14px}
+.hdr-when::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;
+  background:var(--gold)}
 .hdr-date{font-size:0.59375rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
-  color:rgba(242,239,226,.6);white-space:nowrap}
-.hdr-time{font-family:var(--serif);font-size:0.9375rem;font-weight:700;color:var(--chalk);white-space:nowrap}
+  color:var(--navy);white-space:nowrap}
+.hdr-time{font-family:var(--serif);font-size:0.9375rem;font-weight:700;color:var(--navy);white-space:nowrap}
 .hdr-menu{display:grid}
 
 /* ---------- the school's state: same board, one thin line ---------- */
-.statebar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 16px 8px;
-  background:var(--board-2);border-bottom:1px solid rgba(0,0,0,.3);
-  font-size:0.6875rem;color:rgba(242,239,226,.55);line-height:1.3}
-.statebar .dot{width:6px;height:6px;border-radius:50%;background:#79C79A;flex:0 0 auto}
-.statebar b{font-weight:700;font-size:0.71875rem;color:#8FD3A9;white-space:nowrap;letter-spacing:.02em}
+.statebar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 16px;
+  background:var(--cream);border-bottom:1px solid var(--line);
+  font-size:0.6875rem;color:var(--muted);line-height:1.3}
+.statebar .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:0 0 auto}
+.statebar b{font-weight:700;font-size:0.71875rem;color:var(--navy);white-space:nowrap;letter-spacing:.02em}
 .statebar .ss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.statebar.closed .dot{background:#E08A72}
-.statebar.closed b{color:#EDA893}
+.statebar.closed .dot{background:var(--terra)}
+.statebar.closed b{color:var(--terra)}
 .statebar .qline{margin-left:auto;padding-left:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;
-  white-space:nowrap;font-family:var(--hand);font-size:0.75rem;color:rgba(242,239,226,.52)}
+  white-space:nowrap;font-family:var(--hand);font-size:0.75rem;color:var(--muted)}
 
 /* ---------- the sidebar: paper, one hairline, gold for where you are ---------- */
 #side{display:none;flex:0 0 var(--side-w);width:var(--side-w);flex-direction:column;
@@ -658,7 +663,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
 .field label{color:var(--muted);font-size:0.6875rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
 .sheet{background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -12px 40px rgba(18,35,61,.2)}
 .grab{background:var(--line-strong)}
-#toast{background:var(--board);color:var(--chalk);border-radius:10px;font-family:var(--sans)}
+#toast{background:var(--navy);color:#FFFDF8;border-radius:10px;font-family:var(--sans);box-shadow:0 8px 24px rgba(1,32,79,.28)}
 
 /* tabs and chips carry meaning, not decoration */
 .tabs,.seg{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:2px}
@@ -687,15 +692,17 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-line.due .hm-v{color:#A8452A}
 .hm-list{margin-top:2px}
-.hm-note{display:block;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line)}
-.hm-note:active{background:#F6F2E7}
-.hn-t{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:0.9375rem;
-  color:var(--ink);line-height:1.3}
-.hn-b{font-size:0.78125rem;color:var(--ink-2);line-height:1.5;margin-top:4px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hn-d{font-size:0.59375rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:6px}
-.hm-pin{font-size:0.53125rem;letter-spacing:.1em;text-transform:uppercase;color:#8A5A12;
-  border:1px solid var(--gold-line);border-radius:4px;padding:1px 5px;font-weight:800;background:transparent}
+.hm-note{display:block;width:100%;text-align:left;padding:18px 2px 20px;border-bottom:1px solid var(--line)}
+.hm-note:last-child{border-bottom:0}
+.hm-note:active{background:#FBF8EF}
+.hn-t{display:flex;align-items:baseline;gap:9px;font-family:var(--serif);font-weight:700;
+  font-size:1.0625rem;color:var(--ink);line-height:1.35;letter-spacing:-.005em}
+.hn-b{font-size:0.875rem;color:var(--ink-2);line-height:1.65;margin-top:7px;max-width:64ch}
+.hn-d{font-size:0.625rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin-top:10px}
+.hm-pin{flex:0 0 auto;font-size:0.5625rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold-d);font-weight:800}
+.hm-pin::after{content:"\00B7";margin-left:9px;color:var(--gold-line)}
 .hm-staff{display:flex;flex-direction:column}
 .hm-srow{display:flex;align-items:baseline;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .hm-srow b{flex:0 0 auto;min-width:132px;font-size:0.65625rem;letter-spacing:.13em;text-transform:uppercase;
@@ -801,7 +808,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--sans)}
 /* ---------- the register line fills as the names are marked ---------- */
 .hk-reg{margin:-6px 0 16px}
 .hk-reg-rule{position:relative;height:2px;background:#EDE7D8;border-radius:2px;overflow:hidden}
-.hk-reg-rule i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);
+.hk-reg-rule i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ok);
   transition:width .45s cubic-bezier(.2,.8,.25,1)}
 .hk-reg-rule i.done{background:var(--ok)}
 .hk-reg-cap{display:flex;align-items:baseline;gap:10px;margin-top:6px}
@@ -861,10 +868,10 @@ input.inp[type="search"],.inp[placeholder*="Search"]{max-width:420px;font-size:0
 .stats + .rec-s{display:none}
 
 /* ---------- the back button: obviously a back arrow ---------- */
-.hdr-back{background:rgba(255,255,255,.14)!important;border:1px solid rgba(242,239,226,.45)!important;
-  width:34px;height:34px;border-radius:9px;color:#FFFDF8!important}
+.hdr-back{background:#FFFDF8!important;border:1px solid var(--gold-line,#EBD9B4)!important;
+  width:34px;height:34px;border-radius:9px;color:var(--navy)!important}
 .hdr-back svg{width:19px;height:19px;stroke-width:2.6}
-.hdr-back:active{background:rgba(255,255,255,.26)!important}
+.hdr-back:active{background:#F4EFE2!important}
 .hdr-back[aria-disabled="true"]{opacity:.5}
 
 /* ---------- the diary index ---------- */
@@ -888,7 +895,7 @@ input.inp[type="search"],.inp[placeholder*="Search"]{max-width:420px;font-size:0
 .dline:active{background:#F6F2E7}
 .dline .dn{font-family:var(--serif);font-weight:700;font-size:0.9375rem;color:var(--ink);min-width:82px}
 .dline .ds{font-size:0.78125rem;color:var(--muted)}
-.dline.on .ds{color:var(--accent);font-weight:600}
+.dline.on .ds{color:var(--ok);font-weight:600}
 .dline .da{margin-left:auto;color:var(--line-strong)}
 .dline .da svg{width:16px;height:16px}
 /* the class page's own day strip, made quiet */
@@ -905,6 +912,138 @@ input.inp[type="search"],.inp[placeholder*="Search"]{max-width:420px;font-size:0
 .prow.rowtap:active{background:#F6F2E7}
 .daycard{padding:10px 12px;margin-bottom:10px}
 .daycard .dc-h{margin-bottom:2px}
+
+/* ---------- the home figures: four numbers, then the two next things ---------- */
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);margin:0 0 6px}
+@media(min-width:760px){.figs{grid-template-columns:repeat(4,1fr)}}
+.fig{display:flex;flex-direction:column;gap:5px;padding:18px 18px 18px 2px;text-align:left;
+  border-left:1px solid var(--line)}
+.fig:first-child{border-left:0;padding-left:2px}
+@media(max-width:759px){.fig:nth-child(3){border-left:0;padding-left:2px}}
+.fig:active{background:#FBF8EF}
+.fig-k{font-size:0.5625rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.fig-v{font-family:var(--serif);font-size:1.625rem;font-weight:700;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.fig-s{font-size:0.71875rem;color:var(--muted)}
+.ups{display:grid;grid-template-columns:1fr;gap:0;margin:8px 0 4px}
+@media(min-width:760px){.ups{grid-template-columns:1fr 1fr;column-gap:40px}}
+.up{display:flex;align-items:baseline;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);text-align:left}
+.up:active{background:#FBF8EF}
+.up-k{flex:0 0 auto;min-width:92px;font-size:0.5625rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font-weight:800}
+.up-v{font-family:var(--serif);font-size:0.9375rem;font-weight:700;color:var(--ink)}
+.up-d{font-size:0.75rem;color:var(--muted);margin-left:auto}
+.fig.due .fig-v{color:var(--terra)}
+.hn-t,.hn-b,.hn-d{display:block}
+.hn-t{display:flex}
+
+/* ================= pass: teal for "paid", air in the strip, drawn things ================= */
+:root{--ok:#1F6F6B;--ok-soft:#E9F2F1}
+.statebar .dot{background:var(--navy)}
+.chip.paid{color:var(--navy);background:#EEF2F9;border-color:#D7E0F0}
+
+/* the panel's own door, in the strip: navy arch, gold trim, brass knob */
+.hdr-door{flex:0 0 auto;display:flex;align-items:center;margin:0 2px 0 8px;color:var(--navy)}
+.hdr-door svg{width:19px;height:27px;display:block}
+.hdr-door .d-fill{fill:var(--navy)}
+.hdr-door .d-trim{fill:none;stroke:var(--gold);stroke-width:1.1}
+.hdr-door .d-seam{stroke:var(--gold);stroke-width:.8;opacity:.45}
+.hdr-door .d-knob{fill:var(--gold-2)}
+
+/* the strip holds its two lines without crowding */
+.hdr{min-height:64px;padding:6px 16px 6px 8px;gap:4px;align-items:center}
+.hdr-mid{padding:0 10px 0 4px;gap:2px}
+.hdr-when{padding:0 0 0 10px;line-height:1.3;gap:1px}
+.hdr-when::before{display:none}
+.hdr-date{letter-spacing:.09em}
+.hdr-time{font-size:1rem}
+
+@media(max-width:759px){
+  .hdr{min-height:66px;padding:8px 14px 8px 6px;gap:6px}
+  .hdr-back{width:36px;height:36px}
+  .hdr-door{margin:0 4px 0 6px}
+  .hdr-door svg{width:17px;height:24px}
+  .hdr-mid{padding:0 6px 0 4px}
+  .hdr-t{font-size:1.0625rem}
+  .hdr-s{font-size:0.5625rem;letter-spacing:.11em}
+  .hdr-when{min-width:82px;padding-left:0}
+  .hdr-date{font-size:0.5625rem;letter-spacing:.05em;line-height:1.35}
+  .hdr-time{font-size:1.0625rem;line-height:1.25}
+  .body{padding-left:18px;padding-right:18px}
+  .statebar{padding:9px 18px}
+}
+
+/* ---------- the calendar, as a wall planner: a pin, a sheet, a gold rule ---------- */
+#stage[data-k="calendar"] .month{position:relative;margin:2px 0 0;padding:26px 2px 14px;
+  border:0;background:transparent}
+#stage[data-k="calendar"] .month::before{content:"";position:absolute;left:50%;top:6px;width:12px;height:12px;
+  margin-left:-6px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#FFE9AE,#F1A504 58%,#A9750F);
+  box-shadow:0 1px 2px rgba(18,35,61,.35)}
+#stage[data-k="calendar"] .month::after{content:"";position:absolute;left:50%;top:17px;width:1px;height:9px;
+  background:#DCCB9F}
+#stage[data-k="calendar"] .mlbl{font-family:var(--serif);font-size:1.3125rem;font-weight:700;color:var(--navy);
+  letter-spacing:.01em;position:relative;padding-bottom:7px}
+#stage[data-k="calendar"] .mlbl::after{content:"";position:absolute;left:50%;bottom:0;width:34px;height:2px;
+  margin-left:-17px;background:var(--gold);border-radius:1px}
+#stage[data-k="calendar"] .cal{background:var(--paper);border:1px solid #E7DFCC;border-radius:3px;
+  padding:10px 10px 12px;box-shadow:0 2px 10px rgba(18,35,61,.07),0 1px 0 #FFF inset}
+#stage[data-k="calendar"] .cgh{color:var(--gold-d);font-weight:800;letter-spacing:.06em}
+#stage[data-k="calendar"] .ccell{border-radius:2px}
+
+/* ---------- staff at a glance: one quiet line each ---------- */
+.sag{display:grid;grid-template-columns:1fr;gap:0 40px;margin:0 0 8px}
+@media(min-width:760px){.sag{grid-template-columns:1fr 1fr}}
+.sag-c{padding:2px 0 4px}
+.sag-h{font-size:0.5625rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800;
+  padding:10px 0 6px}
+.sag-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.sag-d{width:7px;height:7px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.sag-n{font-size:0.8125rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sag-s{margin-left:auto;font-size:0.6875rem;color:var(--muted);white-space:nowrap}
+.sag-r[data-s="P"] .sag-d{background:#1F6F6B}
+.sag-r[data-s="A"] .sag-d{background:var(--terra)}
+.sag-r[data-s="H"] .sag-d{background:var(--gold)}
+.sag-r[data-s="L"] .sag-d{background:var(--ink-2)}
+.sag-r[data-s="P"] .sag-s{color:#1F6F6B;font-weight:700}
+.sag-r[data-s="A"] .sag-s{color:var(--terra);font-weight:700}
+
+/* the drawer holds every section without cutting the last one off */
+#drawer .dpanel{max-height:100%;height:100%;border-radius:0;padding:12px 10px 28px;
+  box-shadow:0 10px 30px rgba(18,35,61,.18);border-bottom:0;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#drawer .dhead{padding:6px 10px 12px;margin-bottom:8px}
+#drawer .dhead b{font-size:0.6875rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  font-family:var(--sans);font-weight:800}
+#drawer .dpanel .snav{padding:11px 10px;gap:12px}
+#drawer .dpanel .snav.on{background:var(--gold-soft);color:var(--navy)}
+#drawer .dpanel .sfoot{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+
+/* the attendance page said the same thing twice; it says it once now */
+#stage[data-k="attendance"] .body > .rec-s{display:none}
+#stage[data-k="attendance"] .attTabs,#stage[data-k="attendance"] .tabs{margin-bottom:4px}
+#stage[data-k="attendance"] .att-sum{margin:10px 0 6px;padding:12px 0 14px}
+#stage[data-k="attendance"] .rec-s[style*="margin:0 2px 10px"]{display:none}
+
+/* ---------- the diary: a class is a card, not a 30px square ---------- */
+#stage[data-k="diary"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+#stage[data-k="diary"] .cbtn{width:auto;height:auto;min-height:64px;padding:11px 13px;border-radius:9px;
+  border:1px solid #E7DFCC;background:var(--paper);display:flex;flex-direction:column;gap:3px;
+  align-items:flex-start;justify-content:center;color:var(--ink);box-shadow:0 1px 2px rgba(18,35,61,.05)}
+#stage[data-k="diary"] .cbtn:active{background:#FBF8EF;border-color:var(--gold-line)}
+#stage[data-k="diary"] .cb-n{white-space:nowrap;font-family:var(--serif);font-weight:700;font-size:0.9375rem;
+  color:var(--ink);letter-spacing:0;line-height:1.2}
+#stage[data-k="diary"] .cb-p{white-space:nowrap;font-size:0.71875rem;color:var(--muted);font-weight:600;line-height:1.2}
+#stage[data-k="diary"] .cbtn .bar{margin-top:7px}
+#stage[data-k="diary"] .cbtn.on{border-color:var(--navy);box-shadow:0 0 0 2px #DCE4F2 inset}
+
+/* the planner sheet is a sheet, not the whole wall */
+@media(min-width:760px){
+  #stage[data-k="calendar"] .month{max-width:820px;margin:2px auto 0}
+  #stage[data-k="calendar"] .cal{max-width:820px;margin:0 auto;align-content:start;
+    grid-template-rows:26px;grid-auto-rows:76px}
+  #stage[data-k="calendar"] .ccell{min-height:0;height:100%}
+}
 
 </style>
 </head>
@@ -8232,6 +8371,7 @@ v13ensure();
     stack=[{name:'home',params:{},scroll:0}];
     nav(v);
     syncSide();paintClock();
+
   }
   function goHome(){
     closeDrawer();
@@ -8504,77 +8644,77 @@ v13ensure();
   }
   window.vHome=function(){
     var s=stats(), ne=nextExam(), nh=nextHoliday();
-    var ac=attCounts(today(),'students');
-    var absent=Math.max(0,(ac.total||0)-(ac.P||0));
     var t={filled:[],empty:[],total:CLASSES.length};
     try{v13ensure();t=v14diaryToday()}catch(e){}
     var notices=db.notices.slice().sort(function(a,b){
       return (b.pinned?1:0)-(a.pinned?1:0)||String(b.date).localeCompare(String(a.date))});
+    var tp=attCounts(today(),'teachers'), dp=attCounts(today(),'drivers');
+    var fig=function(name,label,val,sub,cls){
+      return '<button class="fig'+(cls?' '+cls:'')+'" data-act="nav" data-name="'+name+'">'+
+        '<span class="fig-k">'+esc(label)+'</span>'+
+        '<span class="fig-v">'+val+'</span>'+
+        '<span class="fig-s">'+esc(sub)+'</span></button>';
+    };
     var h=header({title:'Main',sub:''});
     h+='<div class="body">';
-    h+='<div class="hm-top"><div class="hm-hello">'+esc(hkGreet())+'</div>'+
-       '<div class="hm-sub">'+esc(fmtLong(today()))+' \u00B7 Session '+esc(SESSION)+'</div></div>';
-    h+='<div class="hm-ledger">';
-    h+=line('attendance','Attendance',(ac.P||0)+' present',absent+' off \u00B7 '+(ac.total||0)+' on roll');
-    h+=line('fees','Fees due',inr(s.feesDue),(s.feePending||0)+' students pending',s.feesDue>0?'due':'');
-    h+=line('holidays','Next holiday',nh?esc(nh.title):'\u2014',
-      nh?fmtDate(nh.date)+' \u00B7 '+DOW[(parseISO(nh.date)||new Date()).getDay()]:'nothing marked');
-    h+=line('exams','Next exam',ne?esc(ne.p.subject):'\u2014',
-      ne?fmtDate(ne.p.date)+' \u00B7 '+clsLabel(ne.p.cls)+' \u00B7 '+ne.label:'no paper scheduled');
-    h+=line('diary','Diary today',t.filled.length+' of '+t.total,
-      t.empty.length?t.empty.length+' classes still to fill':'every class filled');
-    h+=line('notices','On the board',notices.length+' notice'+(notices.length===1?'':'s'),
-      notices.length?notices[0].title:'nothing on the board');
+    h+='<div class="figs">';
+    h+=fig('attendance','Teachers in',tp.P+' of '+tp.total,tp.A?tp.A+' away':'all in');
+    h+=fig('attendance','Drivers in',dp.P+' of '+dp.total,dp.A?dp.A+' away':'all in');
+    h+=fig('fees','Fees due',inr(s.feesDue),'',s.feesDue>0?'due':'');
+    h+=fig('diary','Diary today',t.filled.length+' of '+t.total,t.empty.length?'classes still to fill':'every class filled');
     h+='</div>';
+    var up=[];
+    if(nh)up.push('<button class="up" data-act="nav" data-name="holidays"><span class="up-k">Next holiday</span>'+
+      '<span class="up-v">'+esc(nh.title)+'</span><span class="up-d">'+fmtDate(nh.date)+' \u00B7 '+
+      DOW[(parseISO(nh.date)||new Date()).getDay()]+'</span></button>');
+    if(ne)up.push('<button class="up" data-act="nav" data-name="exams"><span class="up-k">Next exam</span>'+
+      '<span class="up-v">'+esc(ne.p.subject)+'</span><span class="up-d">'+fmtDate(ne.p.date)+' \u00B7 '+
+      clsLabel(ne.p.cls)+' \u00B7 '+ne.label+'</span></button>');
+    if(up.length)h+='<div class="ups">'+up.join('')+'</div>';
     if(notices.length){
-      h+='<div class="sec-label">Notices up</div><div class="hm-list">'+notices.slice(0,2).map(function(n){
+      h+='<div class="sec-label">On the board</div><div class="hm-list">'+notices.slice(0,2).map(function(n){
         return '<button class="hm-note" data-act="nav" data-name="notices">'+
           '<span class="hn-t">'+(n.pinned?'<span class="hm-pin">Pinned</span>':'')+esc(n.title)+'</span>'+
           '<span class="hn-b">'+esc(n.body)+'</span>'+
           '<span class="hn-d">'+fmtDate(n.date)+'</span></button>';
       }).join('')+'</div>';
     }
-    h+='<div class="sec-label">Staff at a glance</div><div class="hm-staff">'+
-      staffRow('teachers','Teachers')+staffRow('drivers','Drivers')+'</div>';
-    h+='<div class="sec-label">Quick actions</div><div class="hm-quick">'+
-      '<button class="hm-q" data-act="nav" data-name="attendance"><span class="hm-ic">'+I.att+'</span>Mark attendance</button>'+
-      '<button class="hm-q" data-act="quick-pay"><span class="hm-ic">'+I.rupee+'</span>Record a payment</button>'+
-      '<button class="hm-q" data-act="add-notice"><span class="hm-ic">'+I.notice+'</span>Add a notice</button>'+
-    '</div>';
-    h+='</div>';
-    return h;
-  };
-
-  /* ---------- the diary index: thirteen clean lines, not the old grid ---------- */
-  window.vDiaryIndex=function(){
-    try{v13ensure()}catch(e){}
-    if(!ui.v13)ui.v13={};
-    if(!ui.v13.date)ui.v13.date=today();
-    var d=ui.v13.date;
-    var done=0;
-    try{done=v16classes(d).length}catch(e){}
-    var h=header({title:'Diary',sub:done+' of '+CLASSES.length+' classes uploaded'});
-    h+='<div class="body">';
-    h+='<div class="drow">'+
-        '<button class="dbtn" data-act="v16-day" data-id="-1" aria-label="Day before">'+I.left+'</button>'+
-        '<div class="dlab"><b>'+esc(fmtLong(d))+'</b><span>'+(d===today()?'Today':'Diary day')+'</span></div>'+
-        '<button class="dbtn" data-act="v16-day" data-id="1" aria-label="Day after">'+I.right+'</button>'+
-        '<label class="dpick">Another date<input type="date" id="v16d" value="'+esc(d)+'"></label>'+
+    /* who is in today, at a glance */
+    var attToday=(db.att||{})[today()]||{};
+    function sagRow(list,group){
+      return list.map(function(x){
+        var st=((attToday[group]||{})[x.id])||'U';
+        var word={P:'in',A:'away',H:'half day',L:'on leave',U:'not marked'}[st]||'not marked';
+        return '<div class="sag-r" data-s="'+st+'"><span class="sag-d"></span>'+
+          '<span class="sag-n">'+esc(x.name)+'</span><span class="sag-s">'+word+'</span></div>';
+      }).join('');
+    }
+    h+='<div class="sec-label">Staff at a glance</div><div class="sag">'+
+      '<div class="sag-c"><div class="sag-h">Teachers</div>'+sagRow(db.teachers,'teachers')+'</div>'+
+      '<div class="sag-c"><div class="sag-h">Drivers</div>'+sagRow(db.drivers,'drivers')+'</div>'+
       '</div>';
-    h+='<div class="dlist">'+CLASSES.map(function(c){
-        var n=0;
-        try{n=v16of(d,c).length}catch(e){}
-        return '<button class="dline'+(n?' on':'')+'" data-act="nav" data-name="diaryclass" data-id="'+esc(c)+'">'+
-          '<span class="dn">'+esc(clsLabel(c))+'</span>'+
-          '<span class="ds">'+(n?(n+' photo'+(n>1?'s':'')):'Not uploaded')+'</span>'+
-          '<span class="da">'+(window.I&&I.chev?I.chev:'')+'</span></button>';
-      }).join('')+'</div>';
-    h+='<p class="footnote">Pick a class to see its photos or upload one. A teacher uploads from her own login; the office can do it here when a teacher forgets.</p>';
-    if(window.V16&&V16.failed)h+='<p class="footnote" style="color:var(--danger)">Photos cannot be saved in this browser. Open the app in Chrome.</p>';
     h+='</div>';
     return h;
   };
-  try{VIEWS.diary=window.vDiaryIndex}catch(e){}
+  try{VIEWS.diary=window.vDiaryIndex||window.v13Diary}catch(e){}
+
+  /* ---------- the students are not part of this school's office ---------- */
+  var _sections=window.v4sections;
+  window.v4sections=function(){
+    return _sections().filter(function(x){return x.k!=='students'});
+  };
+  var _attTabs=window.attTabs;
+  window.attTabs=function(d){
+    var html=_attTabs(d);
+    return html.replace(/<button[^>]*data-id="students"[\s\S]*?<\/button>/,'');
+  };
+  try{if(!ui.att)ui.att={};if(ui.att.tab==='students'||!ui.att.tab)ui.att.tab='teachers'}catch(e){}
+  try{
+    side.innerHTML='<div class="side-k">Sections</div>'+listHTML()+footHTML();
+    drawer.querySelector('.dpanel').innerHTML='<div class="dhead"><b>Sections</b>'+
+      '<button class="hdr-btn" data-act="drawer-close" aria-label="Close">'+(window.I?I.x:'')+'</button></div>'+
+      listHTML()+footHTML();
+  }catch(e){}
 
   try{VIEWS.home=window.vHome;VIEWS.main=window.vHome}catch(e){}
 
@@ -8583,6 +8723,34 @@ v13ensure();
     if(document.getElementById('stage').firstElementChild)paint(null);
   }catch(e){}
   syncSide();paintClock();
+
+  /* the panel's own door sits in the strip, and the stage says which section is on */
+  var DOOR='<svg viewBox="0 0 24 34" aria-hidden="true">'+
+    '<path class="d-fill" d="M2 33V13a10 10 0 0 1 20 0v20z"/>'+
+    '<path class="d-trim" d="M4.3 33V13.5a7.7 7.7 0 0 1 15.4 0V33"/>'+
+    '<path class="d-seam" d="M12 6.4V33"/>'+
+    '<circle class="d-knob" cx="17.1" cy="22" r="1.4"/></svg>';
+  function markStage(){
+    try{
+      var st=document.getElementById('stage');
+      var h=st.querySelector('.hdr');
+      if(h&&!h.querySelector('.hdr-door')){
+        var d=document.createElement('span');
+        d.className='hdr-door';d.innerHTML=DOOR;
+        var back=h.querySelector('.hdr-back');
+        if(back&&back.nextSibling)h.insertBefore(d,back.nextSibling);else h.insertBefore(d,h.firstChild);
+      }
+      st.setAttribute('data-k',activeKey()||'home');
+      /* on a phone the subtitle keeps its first half, so it never ends in an ellipsis */
+      var sub=h&&h.querySelector('.hdr-s');
+      if(sub&&window.innerWidth<760){
+        var first=sub.textContent.split('\u00B7')[0].trim();
+        if(first&&first!==sub.textContent.trim())sub.textContent=first;
+      }
+    }catch(e){}
+  }
+  markStage();
+  try{new MutationObserver(markStage).observe(document.getElementById('stage'),{childList:true,subtree:false})}catch(e){}
   try{collapseRows(document.querySelector('.screen:last-child'))}catch(e){}
   setInterval(paintClock,1000);
 })();
