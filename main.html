@@ -1181,6 +1181,143 @@ a.snav{color:inherit;text-decoration:none;cursor:pointer}
 a.snav:hover{background:#F3EFE4;color:var(--ink)}
 
 </style>
+<style>
+/* ================= main.html: the school at a glance ================= */
+.m-body{padding-bottom:34px}
+.m-in{animation:mRise .6s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes mRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* the session card */
+.m-session{position:relative;margin:10px 0 6px;padding:18px 18px 16px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FAF7F0 100%);
+  border:1px solid #EADFC6;box-shadow:0 14px 30px -22px rgba(1,32,79,.55),0 1px 0 rgba(255,255,255,.9) inset}
+.m-session::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--gold) 0%,var(--gold-2) 45%,#A9750F 100%)}
+.m-ses-top{display:flex;align-items:center;gap:12px}
+.m-crest{flex:0 0 auto;width:44px;height:48px;display:grid;place-items:center}
+.m-crest svg{width:44px;height:48px;display:block}
+.m-ses-id b{display:block;font-family:var(--serif);font-size:1.0625rem;line-height:1.15;color:var(--navy);letter-spacing:.01em}
+.m-ses-id span{display:block;margin-top:3px;font-size:.6875rem;line-height:1.35;color:var(--muted);font-weight:600}
+.m-ses-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.m-pill{font-size:.625rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#8A6516;
+  background:rgba(241,165,4,.13);border:1px solid rgba(241,165,4,.35);border-radius:999px;padding:5px 10px}
+.m-today{font-family:var(--hand);font-size:.875rem;color:rgba(18,35,61,.65)}
+.m-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(min-width:560px){.m-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m-stat{padding:11px 12px 10px;border-radius:13px;background:#fff;border:1px solid #EDE4D2}
+.m-stat b{display:block;font-family:var(--serif);font-size:1.5rem;line-height:1;color:var(--navy)}
+.m-stat b i{font-style:normal;font-size:.75rem;font-family:var(--sans);font-weight:800;color:var(--muted);margin-left:2px}
+.m-stat span{display:block;margin-top:6px;font-size:.625rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.m-stat.due b{color:var(--terra)}
+
+/* section headings on this page */
+.m-k{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 10px}
+.m-k b{font-size:.6875rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.m-k span{font-family:var(--hand);font-size:.9375rem;color:rgba(18,35,61,.62)}
+
+/* the notice board */
+.m-note{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:9px;border-radius:13px;
+  background:#FFFDF8;border:1px solid #EADFC6;border-left:3px solid var(--gold);cursor:pointer}
+.m-note b{display:block;font-family:var(--serif);font-size:.9375rem;color:var(--navy)}
+.m-note p{margin:4px 0 0;font-size:.75rem;line-height:1.45;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m-note i{display:inline-block;margin-bottom:5px;font-style:normal;font-size:.5625rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:#8A6516;background:rgba(241,165,4,.14);border-radius:5px;padding:2px 6px}
+
+/* diary: every class, filled or not */
+.m-classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:520px){.m-classes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.m-classes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.m-cl{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;background:#fff;
+  border:1px solid #EDE4D2;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.m-cl em{margin-left:auto;font-style:normal;font-size:.625rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.m-cl.on{background:linear-gradient(180deg,#FFF8E6,#FFF3D6);border-color:rgba(241,165,4,.55)}
+.m-cl.on em{color:#8A6516}
+.m-tick{flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:1.5px dashed #D9CFB8;display:grid;place-items:center}
+.m-cl.on .m-tick{border:0;background:var(--gold);color:#fff}
+.m-tick svg{width:11px;height:11px;display:block}
+
+/* the one attendance box */
+.m-att{padding:18px 16px 16px;border-radius:18px;background:#fff;border:1px solid #EDE4D2;
+  box-shadow:0 12px 26px -22px rgba(1,32,79,.5)}
+.m-att-big{display:flex;align-items:flex-end;gap:8px}
+.m-att-big b{font-family:var(--serif);font-size:2.25rem;line-height:.95;color:var(--navy)}
+.m-att-big span{font-family:var(--serif);font-size:1.0625rem;color:var(--muted);padding-bottom:3px}
+.m-att-sub{margin-top:7px;font-size:.75rem;color:var(--muted);font-weight:600}
+.m-bar{position:relative;height:9px;margin-top:12px;border-radius:999px;background:#F1EBDD;overflow:hidden}
+.m-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--gold-d),var(--gold));transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+
+/* buttons */
+.m-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;
+  padding:13px 16px;border:0;border-radius:12px;background:linear-gradient(180deg,#0A2E67,#01204F);
+  color:#FFFDF8;font-family:var(--sans);font-size:.875rem;font-weight:700;letter-spacing:.02em;cursor:pointer;
+  box-shadow:0 10px 22px -14px rgba(1,32,79,.9)}
+.m-btn:active{transform:translateY(1px)}
+.m-btn.gold{background:linear-gradient(180deg,#FFC63F,#F1A504);color:#3A2A05;box-shadow:0 10px 22px -16px rgba(169,117,15,.9)}
+.m-btn.ghost{background:transparent;color:var(--navy);border:1.5px dashed #D9CFB8;box-shadow:none}
+.m-btn svg{width:16px;height:16px}
+
+/* staff at a glance */
+.m-type{padding:14px 14px 12px;border-radius:16px;background:#fff;border:1px solid #EDE4D2;margin-bottom:12px;
+  box-shadow:0 12px 26px -24px rgba(1,32,79,.5)}
+.m-type-h{display:flex;align-items:center;gap:9px}
+.m-type-h .m-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(1,32,79,.06);color:var(--navy)}
+.m-type-h .m-ic svg{width:16px;height:16px}
+.m-type-h b{font-family:var(--serif);font-size:1rem;color:var(--navy)}
+.m-type-h u{margin-left:auto;text-decoration:none;font-family:var(--serif);font-size:1.25rem;color:var(--navy)}
+.m-type-h u em{font-style:normal;font-size:.625rem;font-family:var(--sans);font-weight:800;color:var(--muted);margin-left:3px;letter-spacing:.08em}
+.m-counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.m-c{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;font-size:.6875rem;font-weight:700;
+  background:#F6F2E7;color:#5B6470}
+.m-c b{font-weight:800}
+.m-c.p{background:rgba(241,165,4,.16);color:#7A5606}
+.m-c.h{background:rgba(194,86,43,.14);color:#8C3B2E}
+.m-c.a{background:rgba(18,35,61,.10);color:#26364F}
+.m-c.l{background:rgba(169,117,15,.12);color:#6B4B08}
+.m-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.m-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 8px;border-radius:999px;
+  background:#FFFDF8;border:1px solid #EADFC6;font-size:.8125rem;font-weight:600;color:var(--ink);cursor:pointer}
+.m-chip .m-dot{width:8px;height:8px;border-radius:50%;background:#D9CFB8}
+.m-chip[data-s="P"]{border-color:rgba(241,165,4,.6);background:#FFF8E6}
+.m-chip[data-s="P"] .m-dot{background:var(--gold)}
+.m-chip[data-s="H"]{border-color:rgba(194,86,43,.45);background:#FDF0EB}
+.m-chip[data-s="H"] .m-dot{background:var(--terra)}
+.m-chip[data-s="A"]{border-color:rgba(18,35,61,.22);background:#F4F6F9}
+.m-chip[data-s="A"] .m-dot{background:#26364F}
+.m-chip[data-s="L"]{border-color:rgba(169,117,15,.4);background:#FBF5E8}
+.m-chip[data-s="L"] .m-dot{background:#A9750F}
+.m-empty{padding:12px 2px 4px;font-size:.8125rem;color:var(--muted)}
+
+/* my sheets */
+.m-sheet{padding:6px 2px 4px}
+.m-sheet h3{margin:6px 4px 2px;font-family:var(--serif);font-size:1.25rem;color:var(--navy)}
+.m-sh-sub{margin:0 4px 14px;font-size:.75rem;color:var(--muted);font-weight:600}
+.m-sh-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.m-sh-opt{padding:14px 10px;border-radius:13px;border:1.5px solid #EADFC6;background:#FFFDF8;cursor:pointer;
+  font-family:var(--sans);font-size:.875rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px;justify-content:center}
+.m-sh-opt .m-dot{width:9px;height:9px;border-radius:50%}
+.m-sh-opt[aria-pressed="true"]{border-color:var(--gold);background:#FFF6DF;box-shadow:0 0 0 2px rgba(241,165,4,.18) inset}
+.m-sh-opt[data-v="P"] .m-dot{background:var(--gold)}
+.m-sh-opt[data-v="H"] .m-dot{background:var(--terra)}
+.m-sh-opt[data-v="A"] .m-dot{background:#26364F}
+.m-sh-opt[data-v="L"] .m-dot{background:#A9750F}
+.m-sh-close{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:#F1EBDD;color:var(--ink);
+  font-family:var(--sans);font-weight:700;font-size:.875rem;cursor:pointer}
+.m-fld{margin:0 0 11px}
+.m-fld label{display:block;font-size:.6875rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.m-fld input,.m-fld textarea,.m-fld select{width:100%;box-sizing:border-box;padding:12px 12px;border-radius:11px;
+  border:1.5px solid #E6DFCE;background:#FFFDF8;font-family:var(--sans);font-size:.9375rem;color:var(--ink)}
+.m-fld textarea{min-height:84px;resize:vertical}
+.m-fld input:focus,.m-fld textarea:focus,.m-fld select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px rgba(241,165,4,.15)}
+.m-pin{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.m-pin input{width:18px;height:18px;accent-color:#F1A504}
+
+@media(prefers-reduced-motion:reduce){
+  .m-in{animation:none!important}
+  .m-bar i{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div id="app"><div id="stage"></div></div>
@@ -9474,5 +9611,302 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
 </script>
 
+<script>
+/* ================= main.html: the school at a glance ================= */
+(function(){
+  'use strict';
+
+  var CREST='<svg viewBox="0 0 44 48" fill="none" aria-hidden="true">'
+    +'<path d="M22 2.5l17 6.2v13.6c0 10.6-7.2 18.9-17 23.2C12.2 41.2 5 32.9 5 22.3V8.7L22 2.5z" fill="#01204F"/>'
+    +'<path d="M22 6.2l13.4 4.9v11.2c0 8.6-5.7 15.4-13.4 19-7.7-3.6-13.4-10.4-13.4-19V11.1L22 6.2z" fill="none" stroke="#F1A504" stroke-width="1.1" opacity=".85"/>'
+    +'<text x="22" y="26" text-anchor="middle" font-family="Georgia,serif" font-size="12.5" font-weight="bold" fill="#F1A504">HK</text>'
+    +'</svg>';
+
+  var TYPES=[{k:'teachers',n:'Teachers',ic:'teacher'},{k:'drivers',n:'Drivers',ic:'bus'}];
+
+  function listOf(k){ if(!Array.isArray(db[k])) db[k]=[]; return db[k]; }
+  function staffTypes(){
+    var extra=(Array.isArray(db.staffTypes)?db.staffTypes:[]).filter(function(t){
+      return t&&t.k&&t.k!=='teachers'&&t.k!=='drivers'&&t.n;
+    });
+    return TYPES.concat(extra);
+  }
+  function iconFor(t){ try{ return (I&&I[t.ic])||I.staff||''; }catch(e){ return ''; } }
+  function attDay(d){ d=d||today(); if(!db.att)d.att={}; if(!db.att[d])db.att[d]={}; return db.att[d]; }
+  function stateOf(type,id){ var o=attDay()[type]||{}; return o[id]||'U'; }
+  function countsFor(type){
+    var o=attDay()[type]||{}, c={P:0,H:0,A:0,L:0,U:0};
+    listOf(type).forEach(function(p){ var s=o[p.id]||'U'; c[s]=(c[s]||0)+1; });
+    return c;
+  }
+  function setAtt(type,id,v){
+    var day=attDay(); if(!day[type])day[type]={};
+    if(day[type][id]===v) delete day[type][id]; else day[type][id]=v;
+    save(); refreshMain();
+  }
+  function refreshMain(){
+    try{ refresh(true); }catch(e){ try{ paint(null); }catch(_){} }
+    setTimeout(animate,60);
+  }
+  function word(v){ return {P:'Present',H:'Half day',A:'Absent',L:'On leave',U:'Not marked'}[v]||'Not marked'; }
+  function pct(a,b){ return b>0?Math.round(a*100/b):0; }
+
+  /* ---------- the view ---------- */
+  function cell(label,value,sub,cls,countable){
+    return '<div class="m-stat '+(cls||'')+'"><b'+(countable?' data-count="'+value+'"':'')+'>'+value+'</b>'
+      +'<span>'+esc(label)+'</span></div>';
+  }
+  window.VIEWS.main=function(){
+    var s=stats(), d=today(), dd=v14diaryToday();
+    var studs=listOf('students'), kids=studs.length;
+    var day=attDay()['students']||{};
+    var came=0, half=0, away=0;
+    Object.keys(day).forEach(function(id){ var v=day[id]; if(v==='P')came++; else if(v==='H')half++; else if(v==='A')away++; });
+    var notes=(db.notices||[]).slice().sort(function(a,b){
+      if(!!b.pinned!==!!a.pinned) return b.pinned?1:-1;
+      return String(b.date||'').localeCompare(String(a.date||''));
+    });
+    var h=header({title:'Main'});
+    h+='<div class="body m-body">';
+
+    /* the session card */
+    h+='<section class="m-session m-in" style="--i:0">'
+      +'<div class="m-ses-top"><span class="m-crest">'+CREST+'</span>'
+      +'<div class="m-ses-id"><b>H.K Hind Public School</b>'
+      +'<span>Bidhipur, Sadabad, Bisawar &middot; Uttar Pradesh 281302</span></div></div>'
+      +'<div class="m-ses-row"><span class="m-pill">Session '+esc(db.session||'2027-28')+'</span>'
+      +'<span class="m-today">'+esc(fmtDate(d))+'</span></div>'
+      +'<div class="m-stats">'
+      +cell('Students',kids,'',null,true)
+      +cell('Teachers',s.teachers,'',null,true)
+      +cell('Drivers',s.drivers,'',null,true)
+      +(s.feesDue>0?cell('Fees due',inr(s.feesDue),'','due'):'')
+      +'</div></section>';
+
+    /* the board */
+    h+='<div class="m-k m-in" style="--i:1"><b>On the board</b><span>'+(notes.length?notes.length+(notes.length>1?' notices':' notice'):'nothing yet')+'</span></div>';
+    h+='<div class="m-in" style="--i:2">';
+    notes.slice(0,3).forEach(function(n){
+      h+='<div class="m-note">'+(n.pinned?'<i>Pinned</i>':'')
+        +'<b>'+esc(n.title||'')+'</b><p>'+esc(n.body||'')+'</p></div>';
+    });
+    h+='<button class="m-btn gold" data-m-act="notice">'+I.plus+' Add a notice</button></div>';
+
+    /* diary, every class */
+    h+='<div class="m-k m-in" style="--i:3"><b>Diary today</b><span>'+dd.filled.length+' of '+dd.total+' classes filled</span></div>';
+    h+='<div class="m-classes m-in" style="--i:4">';
+    CLASSES.forEach(function(c){
+      var on=dd.filled.indexOf(c)>=0;
+      h+='<div class="m-cl'+(on?' on':'')+'"><span class="m-tick">'+(on?I.check:'')+'</span>'
+        +'<span>'+esc(clsLabel(c))+'</span><em>'+(on?'done':'not yet')+'</em></div>';
+    });
+    h+='</div>';
+
+    /* the one attendance box */
+    var totalKids=kids, cameAll=came+half;
+    h+='<div class="m-k m-in" style="--i:5"><b>Attendance today</b><span>children</span></div>';
+    h+='<section class="m-att m-in" style="--i:6">';
+    if(totalKids>0){
+      h+='<div class="m-att-big"><b>'+came+'</b><span>of '+totalKids+' children came</span></div>'
+        +'<div class="m-att-sub">'+(half?half+' half day &middot; ':'')+(away?away+' away':'nobody away')+'</div>'
+        +'<div class="m-bar"><i data-w="'+pct(cameAll,totalKids)+'"></i></div>';
+    }else{
+      h+='<div class="m-att-big"><b>0</b><span>children on roll yet</span></div>'
+        +'<div class="m-att-sub">The count fills itself as children are added.</div>'
+        +'<div class="m-bar"><i data-w="0"></i></div>';
+    }
+    h+='<button class="m-btn" data-m-go="attendance.html">'+I.att+' Mark attendance</button></section>';
+
+    /* staff at a glance */
+    h+='<div class="m-k m-in" style="--i:7"><b>Staff at a glance</b><span>tap a name to mark the day</span></div>';
+    staffTypes().forEach(function(t,idx){
+      var list=listOf(t.k), c=countsFor(t.k);
+      h+='<section class="m-type m-in" style="--i:'+(8+idx)+'">'
+        +'<div class="m-type-h"><span class="m-ic">'+iconFor(t)+'</span><b>'+esc(t.n)+'</b>'
+        +'<u>'+list.length+'<em>people</em></u></div>'
+        +'<div class="m-counts">'
+        +'<span class="m-c p"><b>'+c.P+'</b> in</span>'
+        +'<span class="m-c h"><b>'+c.H+'</b> half</span>'
+        +'<span class="m-c a"><b>'+c.A+'</b> away</span>'
+        +'<span class="m-c l"><b>'+c.L+'</b> leave</span>'
+        +(c.U?'<span class="m-c"><b>'+c.U+'</b> not marked</span>':'')
+        +'</div>';
+      if(list.length){
+        h+='<div class="m-chips">';
+        list.forEach(function(p){
+          var st=stateOf(t.k,p.id);
+          h+='<button class="m-chip" data-s="'+st+'" data-m-act="person" data-type="'+esc(t.k)+'" data-id="'+esc(p.id)+'">'
+            +'<span class="m-dot"></span>'+esc(p.name||'')+'</button>';
+        });
+        h+='</div>';
+      }else{
+        h+='<div class="m-empty">Nobody here yet.</div>';
+      }
+      h+='<button class="m-btn ghost" data-m-act="addperson" data-type="'+esc(t.k)+'">'+I.plus+' Add someone to '+esc(t.n)+'</button>';
+      h+='</section>';
+    });
+    h+='<button class="m-btn ghost" data-m-act="addtype">'+I.plus+' Add a staff type</button>';
+    h+='</div>';
+    setTimeout(animate,40);
+    return h;
+  };
+
+  /* ---------- small motions ---------- */
+  function animate(){
+    try{
+      var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var st=document.getElementById('stage');
+      Array.prototype.forEach.call(st.querySelectorAll('[data-count]'),function(el){
+        var to=Number(el.getAttribute('data-count'))||0;
+        if(reduce||to===0){ el.textContent=to; return; }
+        var t0=0, dur=620;
+        function step(ts){ if(!t0)t0=ts; var p=Math.min(1,(ts-t0)/dur); var e=1-Math.pow(1-p,3);
+          el.textContent=Math.round(to*e); if(p<1)requestAnimationFrame(step); else el.textContent=to; }
+        el.textContent='0'; requestAnimationFrame(step);
+      });
+      Array.prototype.forEach.call(st.querySelectorAll('.m-bar i'),function(el){
+        var w=el.getAttribute('data-w')||0;
+        if(reduce){ el.style.width=w+'%'; return; }
+        el.style.width='0%';
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.width=w+'%'; }); });
+      });
+    }catch(e){}
+  }
+
+  /* ---------- sheets ---------- */
+  function sheetAtt(type,id){
+    var p=listOf(type).filter(function(x){return x.id===id})[0]; if(!p)return;
+    var cur=stateOf(type,id);
+    var label=(staffTypes().filter(function(t){return t.k===type})[0]||{}).n||'Staff';
+    var opts=[['P','Present'],['H','Half day'],['A','Absent'],['L','On leave']].map(function(o){
+      return '<button class="m-sh-opt" data-v="'+o[0]+'" data-m-act="setatt" data-type="'+esc(type)+'" data-id="'+esc(id)+'"'
+        +(cur===o[0]?' aria-pressed="true"':'')+'><span class="m-dot"></span>'+o[1]+'</button>';
+    }).join('');
+    openSheet('<div class="m-sheet"><h3>'+esc(p.name||'')+'</h3>'
+      +'<p class="m-sh-sub">'+esc(label)+' &middot; '+esc(fmtDate(today()))+(cur!=='U'?' &middot; now '+word(cur):'')+'</p>'
+      +'<div class="m-sh-opts">'+opts+'</div>'
+      +'<button class="m-sh-close" data-m-act="close">Close</button></div>');
+  }
+  function sheetAddType(){
+    openSheet('<div class="m-sheet"><h3>Add a staff type</h3>'
+      +'<p class="m-sh-sub">A peon, a maid, anyone. A new box appears on this page by itself.</p>'
+      +'<div class="m-fld"><label for="m-tn">Name of the type</label>'
+      +'<input id="m-tn" placeholder="Peon, Maid, Cook" autocomplete="off"></div>'
+      +'<button class="m-btn" data-m-act="savetype">Add the type</button>'
+      +'<button class="m-sh-close" data-m-act="close">Close</button></div>');
+    setTimeout(function(){ var i=document.getElementById('m-tn'); if(i)i.focus(); },120);
+  }
+  function sheetAddPerson(type){
+    var label=(staffTypes().filter(function(t){return t.k===type})[0]||{}).n||'Staff';
+    openSheet('<div class="m-sheet"><h3>Add to '+esc(label)+'</h3>'
+      +'<p class="m-sh-sub">Name and mobile are enough. Salary and the rest stay on the Staff page.</p>'
+      +'<div class="m-fld"><label for="m-pn">Name</label><input id="m-pn" autocomplete="off"></div>'
+      +'<div class="m-fld"><label for="m-pp">Mobile</label><input id="m-pp" inputmode="numeric" autocomplete="off"></div>'
+      +'<button class="m-btn" data-m-act="saveperson" data-type="'+esc(type)+'">Add</button>'
+      +'<button class="m-sh-close" data-m-act="close">Close</button></div>');
+    setTimeout(function(){ var i=document.getElementById('m-pn'); if(i)i.focus(); },120);
+  }
+  function sheetNotice(){
+    openSheet('<div class="m-sheet"><h3>Add a notice</h3>'
+      +'<p class="m-sh-sub">It goes on the board here and on the user side.</p>'
+      +'<div class="m-fld"><label for="m-nt">Title</label><input id="m-nt" autocomplete="off"></div>'
+      +'<div class="m-fld"><label for="m-nb">Message</label><textarea id="m-nb"></textarea></div>'
+      +'<div class="m-fld"><label for="m-nk">Type</label><select id="m-nk">'
+      +'<option value="general">General</option><option value="holiday">Holiday</option>'
+      +'<option value="exam">Exam</option><option value="function">Function</option></select></div>'
+      +'<label class="m-pin"><input type="checkbox" id="m-np"> Pin it to the top</label>'
+      +'<button class="m-btn gold" data-m-act="savenotice">Put it on the board</button>'
+      +'<button class="m-sh-close" data-m-act="close">Close</button></div>');
+    setTimeout(function(){ var i=document.getElementById('m-nt'); if(i)i.focus(); },120);
+  }
+  function val(id){ var e=document.getElementById(id); return e?String(e.value||'').trim():''; }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-m-act],[data-m-go]'):null;
+    if(!el)return;
+    var go=el.getAttribute('data-m-go');
+    if(go){ location.href=go; return; }
+    var a=el.getAttribute('data-m-act');
+    if(a==='close'){ closeSheet(); return; }
+    if(a==='person'){ sheetAtt(el.getAttribute('data-type'), el.getAttribute('data-id')); return; }
+    if(a==='setatt'){
+      var type=el.getAttribute('data-type'), id=el.getAttribute('data-id'), v=el.getAttribute('data-v');
+      setAtt(type,id,v);
+      var p=listOf(type).filter(function(x){return x.id===id})[0]||{};
+      closeSheet(); toast((p.name||'Marked')+' \u00b7 '+word(stateOf(type,id)));
+      return;
+    }
+    if(a==='addperson'){ sheetAddPerson(el.getAttribute('data-type')); return; }
+    if(a==='saveperson'){
+      var t=el.getAttribute('data-type'), name=val('m-pn'), ph=val('m-pp');
+      if(!name){ toast('Write the name first'); return; }
+      var list=listOf(t);
+      var rec={id:(t.slice(0,2).toUpperCase())+'-'+String(Date.now()).slice(-5), name:name, phone:ph, role:t};
+      list.push(rec); save(); closeSheet(); refreshMain(); toast(name+' added');
+      return;
+    }
+    if(a==='addtype'){ sheetAddType(); return; }
+    if(a==='savetype'){
+      var n=val('m-tn'); if(!n){ toast('Write the name first'); return; }
+      var k=n.toLowerCase().replace(/[^a-z0-9]+/g,'')||('type'+Date.now());
+      if(!Array.isArray(db.staffTypes))db.staffTypes=[];
+      var exists=staffTypes().filter(function(x){return x.k===k}).length;
+      if(exists){ toast('That type is already here'); return; }
+      db.staffTypes.push({k:k,n:n});
+      if(!Array.isArray(db[k]))db[k]=[];
+      save(); closeSheet(); refreshMain(); toast(n+' added to the page');
+      return;
+    }
+    if(a==='notice'){ sheetNotice(); return; }
+    if(a==='savenotice'){
+      var title=val('m-nt'), body=val('m-nb');
+      if(!title){ toast('Write a title first'); return; }
+      var pin=document.getElementById('m-np');
+      var rec2={ id:(typeof uid==='function'?uid('no'):('no'+String(Date.now()).slice(-6))),
+        title:title, body:body, date:today(), kind:val('m-nk')||'general', pinned:!!(pin&&pin.checked) };
+      if(!Array.isArray(db.notices))db.notices=[];
+      db.notices.unshift(rec2);
+      save(); closeSheet(); refreshMain(); toast('Notice on the board');
+      return;
+    }
+  },true);
+
+  /* ---------- Firebase: the records travel ---------- */
+  var FB_URL='https://hk-hind-school-default-rtdb.firebaseio.com/school/data.json';
+  var fbTimer=null;
+  function fbPush(){
+    try{
+      /* the logins and PINs stay on this device; the school's records travel */
+      var copy={};
+      Object.keys(db).forEach(function(k){ if(k!=='auth') copy[k]=db[k]; });
+      db._fbts=Date.now(); copy._fbts=db._fbts;
+      fetch(FB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)}).catch(function(){});
+    }catch(e){}
+  }
+  function fbSoon(){ try{ clearTimeout(fbTimer); fbTimer=setTimeout(fbPush,900); }catch(e){} }
+  /* the first paint of the page happens before this layer loads */
+  try{ if(typeof stack!=='undefined' && stack && stack[0] && stack[0].name==='main'){ refresh(true); } }catch(e){ try{paint(null)}catch(_){} }
+  setTimeout(animate,80);
+
+  try{
+    var _saveRaw=save;
+    save=function(){ var r; try{ r=_saveRaw.apply(null,arguments); }catch(e){ r=e; } fbSoon(); return r; };
+    fetch(FB_URL+'?ts='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(remote){
+        if(!remote||typeof remote!=='object'||!remote._fbts)return;
+        if(!Array.isArray(remote.teachers)||!Array.isArray(remote.students))return;
+        var rt=Number(remote._fbts)||0, lt=Number(db._fbts)||0;
+        if(rt<=lt)return;
+        Object.keys(db).forEach(function(k){ if(k!=='auth') delete db[k]; });
+        Object.keys(remote).forEach(function(k){ db[k]=remote[k]; });
+        try{ _saveRaw(); }catch(e){}
+        refreshMain();
+        toast('Records brought in from the cloud');
+      }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
