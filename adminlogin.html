@@ -1071,7 +1071,7 @@ form.wipeout{opacity:0;transition:opacity .32s ease .18s}
         storedPw = ADMIN_PASSWORD;
         isSeed = true;
       }
-      if (sameId(id, storedId) && String(pw) === String(storedPw)){
+      if (sameId(id, storedId) && String(pw).trim() === String(storedPw).trim()){
         if (isSeed) seedOffice();
         openOffice();
       } else {
