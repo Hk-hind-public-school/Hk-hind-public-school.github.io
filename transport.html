@@ -5967,6 +5967,7 @@ function v7Card(){
 
 /* ---------- the phone's back button: one page, never out of the app ---------- */
 (function(){
+  if(window.HK_BOOT)return;
   function guard(){try{history.pushState({hk:1},'');return true}catch(e){return false}}
   guard();
   window.addEventListener('popstate',function(){
@@ -9279,8 +9280,11 @@ v13ensure();
   markStage();
   try{new MutationObserver(markStage).observe(document.getElementById('stage'),{childList:true,subtree:false})}catch(e){}
 
-  /* ---------- real history: every section is a page of its own ---------- */
+  /* ---------- real history: every section is a page of its own ----------
+     on a section page this router stands down: the page is one entry, and
+     back leaves it for the panel instead of cycling through hashes */
   (function(){
+    if(window.HK_BOOT)return;
     var HOME='home';
     function curK(){var k='';try{k=activeKey()||''}catch(e){}return k||HOME}
     function viewOf(k){
@@ -9420,6 +9424,42 @@ document.addEventListener('click',function(e){
         try{history.replaceState({d:1},'')}catch(e){}
       }
     }catch(e){}
+  }catch(e){}
+})();
+/* ================= back on a section page leaves the page ================= */
+(function(){
+  if(!window.HK_BOOT) return;
+  /* the page owns exactly one history entry: the one it was loaded with */
+  try{ history.replaceState({hk:1,d:1},''); }catch(e){}
+  var ref='';
+  try{ ref=document.referrer||''; }catch(e){}
+  var fromSite=false;
+  try{ fromSite=!!ref && ref.indexOf(location.origin)===0; }catch(e){}
+  /* did the app itself handle this pop (an in-page step back)? */
+  try{
+    if(typeof doPop==='function'){
+      var _doPop=doPop;
+      doPop=function(){ window.__hkPopped=true; return _doPop.apply(null,arguments); };
+    }
+  }catch(e){}
+  if(!fromSite){
+    /* nothing of ours behind this page: keep the phone's back inside the site */
+    try{ history.pushState({hkGuard:1},''); }catch(e){}
+    window.addEventListener('popstate',function(){
+      if(window.__hkPopped){ window.__hkPopped=false; return; }
+      try{ if(typeof stack!=='undefined' && stack && stack.length>1){ return; } }catch(e){}
+      location.href='adminpanel.html';
+    });
+  }
+  try{
+    var _back=back;
+    back=function(){
+      try{
+        if(typeof stack!=='undefined' && stack && stack.length>1){ return _back(); }
+        if(fromSite && history.length>1){ history.back(); return; }
+      }catch(e){}
+      location.href='adminpanel.html';
+    };
   }catch(e){}
 })();
 
