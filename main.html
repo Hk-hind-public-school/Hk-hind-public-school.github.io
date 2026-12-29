@@ -6332,7 +6332,9 @@ function v3recent(n){
     var p=list.filter(function(x){return x.id===r.id})[0];
     if(p&&p.active!==false&&db.auth.creds[r.id]&&db.auth.creds[r.id].id)ok=true;
   }
+  var _askSignin=location.search.indexOf('signin')>=0;
   if(ok)startSession(r.role,r.id,true);
+  else if(!_askSignin&&!db.auth.adminId){ startSession('admin','',true); }
   else{if(db.auth.remember){db.auth.remember=null;save()}openAuth();}
 })();
 /* ============================================================
