@@ -1442,187 +1442,159 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 </script>
 <style id="hk-att">
 /* ============================================================================
-   attendance.html - the day's register
-   One page. The day at the top, a tab for each kind of person, the counts for
-   the day, then every name with its four buttons. Nothing here navigates away.
+   attendance.html - the day's register, kept light
+   No boxes inside boxes. One hairline where a border used to be, one clear
+   action on a row, quiet labels, and the figures doing the talking.
    ============================================================================ */
-.at-body{padding-bottom:26px}
+.at-body{padding-bottom:34px}
 .at-page{max-width:1120px;margin:0 auto}
 
-/* ---------- the day at the top ---------- */
-.at-date{position:relative;display:flex;align-items:center;gap:4px;padding:11px 8px 12px;margin:0 0 10px;
-  background:linear-gradient(180deg,#FFFDF9,#FCF7ED);border:1px solid #E8DCC4;border-radius:15px;
-  box-shadow:0 12px 26px -24px rgba(1,32,79,.6),0 1px 0 #fff inset}
-.at-date::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:2px;
-  background:linear-gradient(90deg,rgba(241,165,4,0),var(--gold) 26%,var(--gold) 74%,rgba(241,165,4,0))}
-.at-nav{width:42px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--navy);flex:0 0 auto;
-  transition:background .15s ease,transform .12s ease}
-.at-nav:active{background:#F2ECDD;transform:scale(.96)}
-.at-nav svg{width:20px;height:20px}
+/* ---------- the day ---------- */
+.at-date{display:flex;align-items:center;gap:2px;padding:4px 0 10px;margin:0 0 4px;
+  border-bottom:1px solid var(--gold-line)}
+.at-nav{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--navy);
+  flex:0 0 auto;opacity:.72}
+.at-nav:active{background:#F6F1E4;opacity:1}
+.at-nav svg{width:18px;height:18px}
 .at-mid{flex:1 1 auto;min-width:0;text-align:center;position:relative}
-.at-dow{font-size:.6875rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--gold-ink);
+.at-dow{font-size:.6875rem;font-weight:700;letter-spacing:.19em;text-transform:uppercase;color:var(--gold-ink);
   line-height:1.2}
 .at-dwrap{position:relative;display:inline-block;max-width:100%}
-.at-d{display:block;font-family:var(--serif);font-weight:600;font-size:1.1875rem;line-height:1.25;
-  color:var(--navy);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-d{display:block;font-family:var(--serif);font-weight:600;font-size:1.3125rem;line-height:1.25;
+  color:var(--navy);letter-spacing:.002em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .at-din{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;background:transparent;
   -webkit-appearance:none;appearance:none;cursor:pointer;font-size:16px}
-.at-rel{margin-top:2px;font-size:.75rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.at-rel b{color:var(--gold-ink);font-weight:700}
-.at-quick{display:flex;gap:8px;margin:-2px 0 12px}
-.at-today{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;
-  border:1px solid var(--gold-line);background:#FFFDF8;color:var(--navy);font-size:.8125rem;font-weight:700;
-  letter-spacing:.02em}
+.at-rel{margin-top:1px;font-size:.75rem;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.at-quick{display:flex;justify-content:center;margin:0 0 2px}
+.at-today{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;
+  color:var(--gold-ink);font-size:.8125rem;font-weight:600;letter-spacing:.01em}
 .at-today:active{background:#FBF3E0}
-.at-today svg{width:15px;height:15px;color:var(--gold-ink)}
-.at-nowchip{margin-left:auto;align-self:center;font-size:.6875rem;font-weight:700;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--gold-ink);background:rgba(241,165,4,.12);border:1px solid rgba(241,165,4,.34);
-  border-radius:999px;padding:5px 10px}
-.at-nowchip.past{color:#6B5B3E;background:#F4EFE4;border-color:#E2D8C2}
-.at-nowchip.soon{color:#2C5F86;background:#EDF3F8;border-color:#D3E2EE}
+.at-today svg{width:14px;height:14px}
 
-/* ---------- the tabs: one per kind of person, and they slide ---------- */
-.at-tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
-  padding:0 0 2px;margin:0 -16px 10px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+/* ---------- the tabs: words on a rule, not buttons ---------- */
+.at-tabs{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  margin:6px -16px 0;padding:0 16px;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .at-tabs::-webkit-scrollbar{display:none}
-.at-tab{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;
-  padding:9px 13px;border-radius:11px;border:1px solid var(--line-strong);background:#FFFDF8;
-  color:var(--ink-2);font-size:.875rem;font-weight:600;letter-spacing:.005em;white-space:nowrap}
-.at-tab svg{width:16px;height:16px;color:var(--muted)}
-.at-tab .c{font-size:.6875rem;font-weight:700;letter-spacing:.02em;color:var(--muted);
-  background:#F1EDE2;border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums}
-.at-tab.on{background:linear-gradient(180deg,#0B3568,#01204F);border-color:#01204F;color:#FFFDF8;
-  box-shadow:0 10px 20px -16px rgba(1,32,79,.9)}
-.at-tab.on svg{color:var(--gold-2)}
-.at-tab.on .c{background:rgba(255,255,255,.16);color:#FFF3D6}
-.at-tab.add{border-style:dashed;color:var(--gold-ink);background:transparent}
-.at-tab.add svg{color:var(--gold-ink)}
+.at-tab{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:baseline;gap:6px;
+  padding:9px 0 8px;margin-bottom:-1px;border-bottom:2px solid transparent;
+  color:var(--muted);font-size:.875rem;font-weight:600;letter-spacing:.005em;white-space:nowrap}
+.at-tab svg{display:none}
+.at-tab .c{font-size:.75rem;font-weight:600;letter-spacing:0;color:#9AA3B2;font-variant-numeric:tabular-nums}
+.at-tab.on{color:var(--navy);border-bottom-color:var(--gold)}
+.at-tab.on .c{color:var(--gold-ink)}
+.at-tab.add{display:none}
 
-/* ---------- the day's counts ---------- */
-.at-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 14px;
-  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* ---------- the day's counts: figures, no frames ---------- */
+.at-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;margin:16px 0 0}
 @media(min-width:700px){.at-sum{grid-template-columns:repeat(6,1fr)}}
-.at-s{padding:10px 8px 9px;border-left:1px solid var(--line)}
-.at-s:first-child{border-left:0;padding-left:2px}
-.at-s b{display:block;font-family:var(--serif);font-weight:600;font-size:1.375rem;line-height:1.05;
+.at-s{padding:0 0 10px}
+.at-s b{display:block;font-family:var(--serif);font-weight:600;font-size:1.5rem;line-height:1.05;
   color:var(--navy);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
-.at-s span{display:block;margin-top:4px;font-size:.6875rem;font-weight:700;letter-spacing:.1em;
+.at-s span{display:block;margin-top:3px;font-size:.6875rem;font-weight:600;letter-spacing:.09em;
   text-transform:uppercase;color:var(--muted);line-height:1.2}
 .at-s.p b{color:#1C6B4B}
 .at-s.h b{color:var(--gold-ink)}
 .at-s.a b{color:#A32B22}
 .at-s.l b{color:#2C5F86}
-.at-s.u b{color:#7A8394}
-.at-bar{position:relative;height:7px;border-radius:999px;background:#EFE9DC;overflow:hidden;margin:0 0 16px}
-.at-bar i{position:absolute;top:0;bottom:0;left:0;border-radius:999px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
-.at-bar i.p{background:#1C6B4B}
+.at-s.u b{color:#8A93A2}
+.at-bar{position:relative;height:4px;border-radius:999px;background:#EDE7D9;overflow:hidden;margin:0 0 14px}
+.at-bar i{position:absolute;top:0;bottom:0;left:0;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.at-bar i.p{background:#2E7D5B}
 .at-bar i.h{background:var(--gold)}
-.at-bar i.a{background:#C0392B}
-.at-bar i.l{background:#6E93B8}
+.at-bar i.a{background:#C0564A}
+.at-bar i.l{background:#7C9DBC}
 
-/* ---------- the bar above the list ---------- */
-.at-tools{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+/* ---------- one quiet line above the names ---------- */
+.at-tools{display:flex;align-items:center;gap:10px;margin:0 0 6px;min-height:34px}
 .at-tools .at-note{font-size:.8125rem;color:var(--muted);line-height:1.35}
-.at-all{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;
-  border:1px solid rgba(28,107,75,.35);background:rgba(28,107,75,.07);color:#175B40;
-  font-size:.8125rem;font-weight:700;letter-spacing:.01em;white-space:nowrap}
-.at-all:active{background:rgba(28,107,75,.14)}
-.at-all svg{width:15px;height:15px}
-.at-all.gold{border-color:var(--gold-line);background:rgba(241,165,4,.08);color:var(--gold-ink)}
-.at-all.gold:active{background:rgba(241,165,4,.16)}
+.at-all{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 2px;
+  color:#1C6B4B;font-size:.8125rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+  border-bottom:1px solid rgba(28,107,75,.35)}
+.at-all:active{opacity:.7}
+.at-all svg{width:14px;height:14px}
+.at-all.gold{color:var(--gold-ink);border-bottom-color:rgba(169,117,15,.4)}
 
-/* ---------- the class list: classes first, children only when a class is opened ---------- */
-.at-clist{display:flex;flex-direction:column;margin:2px 0 6px}
-.at-crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 4px;
-  border-bottom:1px solid rgba(1,32,79,.09);background:transparent}
+/* ---------- the class list ---------- */
+.at-clist{display:flex;flex-direction:column;margin:0 0 4px}
+.at-crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 0;
+  border-bottom:1px solid rgba(1,32,79,.075);background:transparent}
 .at-crow:last-child{border-bottom:0}
-.at-crow:active{background:#FBF7EC}
+.at-crow:active{background:#FCF9F0}
 .at-crow-t{flex:1 1 auto;min-width:0}
 .at-crow-n{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy);
   line-height:1.25;letter-spacing:.004em}
 .at-crow-s{display:block;margin-top:2px;font-size:.8125rem;color:var(--muted);line-height:1.3;
   font-variant-numeric:tabular-nums}
-.at-crow-x{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;color:#9AA3B2}
-.at-crow-x svg{width:16px;height:16px}
-.at-crow.done .at-crow-x{color:#1C6B4B}
-.at-crow.done .at-crow-s{color:#3D6B58}
-.at-cback{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:6px 10px 6px 6px;
-  border-radius:9px;color:var(--gold-ink);font-size:.8125rem;font-weight:700;letter-spacing:.01em}
-.at-cback:active{background:#FBF3E0}
-.at-cback svg{width:16px;height:16px}
+.at-crow-x{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;color:#B3BAC6}
+.at-crow-x svg{width:15px;height:15px}
+.at-crow.done .at-crow-x{color:#2E7D5B}
+.at-cback{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:5px 8px 5px 2px;
+  color:var(--gold-ink);font-size:.8125rem;font-weight:600;letter-spacing:.01em}
+.at-cback:active{opacity:.7}
+.at-cback svg{width:15px;height:15px}
 
-/* ---------- one class ---------- */
-.at-cls{margin:0 0 18px}
-.at-cls-h{display:flex;align-items:center;gap:9px;padding:0 2px 7px;border-bottom:1px solid var(--gold-line)}
-.at-cls-h::before{content:"";flex:0 0 auto;width:6px;height:6px;border-radius:1px;transform:rotate(45deg);
-  background:var(--gold);box-shadow:0 0 0 2px rgba(241,165,4,.13)}
-.at-cls-h b{font-family:var(--serif);font-size:1rem;font-weight:600;color:var(--navy);letter-spacing:.005em}
-.at-cls-h span{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
-.at-cls-h .at-cls-all{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--gold-ink);
-  padding:5px 9px;border-radius:8px;border:1px solid var(--gold-line);background:#FFFDF8;white-space:nowrap}
-.at-cls-h .at-cls-all:active{background:#FBF3E0}
+/* ---------- an opened class ---------- */
+.at-cls{margin:0 0 12px}
+.at-cls-h{display:flex;align-items:baseline;gap:9px;padding:0 0 9px;border-bottom:1px solid var(--gold-line)}
+.at-cls-h b{font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy);letter-spacing:.004em}
+.at-cls-h span{font-size:.8125rem;color:var(--muted);font-weight:500}
+.at-cls-h .at-cls-all{margin-left:auto;font-size:.8125rem;font-weight:600;color:var(--gold-ink);
+  padding:4px 2px;border-bottom:1px solid rgba(169,117,15,.4);background:none;white-space:nowrap}
+.at-cls-h .at-cls-all:active{opacity:.7}
 .at-rows{display:flex;flex-direction:column}
 
-/* ---------- one person ---------- */
-.at-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:11px 2px;
-  border-bottom:1px solid rgba(1,32,79,.07)}
+/* ---------- one person: name, then one row of four words ---------- */
+.at-row{padding:12px 0 10px;border-bottom:1px solid rgba(1,32,79,.055)}
 .at-row:last-child{border-bottom:0}
-.at-who{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0}
-@media(min-width:700px){.at-who{flex:1 1 auto}}
-.at-av{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-  font-family:var(--serif);font-weight:600;font-size:.8125rem;letter-spacing:.02em;
-  background:#F3EEE2;color:var(--navy);border:1px solid #E4D9C2}
+.at-who{display:flex;align-items:baseline;gap:9px}
+.at-av{display:none}
 .at-nm{flex:1 1 auto;min-width:0}
-.at-nm b{display:block;font-size:.9375rem;font-weight:600;color:var(--ink);line-height:1.25;
-  letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.at-nm span{display:block;margin-top:2px;font-size:.75rem;color:var(--muted);line-height:1.3;
+.at-nm b{display:block;font-size:.9375rem;font-weight:600;color:var(--ink);line-height:1.3;
+  letter-spacing:.004em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-nm span{display:block;margin-top:1px;font-size:.75rem;color:var(--muted);line-height:1.35;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.at-nm a{color:var(--navy);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold-line)}
-.at-state{flex:0 0 auto;font-size:.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
-  padding:4px 9px;border-radius:6px;border:1px solid var(--line-strong);color:var(--muted);background:#FCFAF4}
-.at-state.p{color:#175B40;border-color:rgba(28,107,75,.3);background:rgba(28,107,75,.08)}
-.at-state.h{color:var(--gold-ink);border-color:var(--gold-line);background:rgba(241,165,4,.1)}
-.at-state.a{color:#96281F;border-color:rgba(163,43,34,.28);background:rgba(163,43,34,.07)}
-.at-state.l{color:#2C5F86;border-color:rgba(44,95,134,.3);background:rgba(44,95,134,.08)}
-@media(min-width:700px){.at-state{order:3}}
+.at-nm a{color:var(--ink-2);font-weight:500;text-decoration:none;border-bottom:1px solid var(--gold-line)}
+.at-state{flex:0 0 auto;font-size:.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#9AA3B2;padding:0;background:none;border:0}
+.at-state.p{color:#2E7D5B}
+.at-state.h{color:var(--gold-ink)}
+.at-state.a{color:#A6392D}
+.at-state.l{color:#2C5F86}
+.at-state.u{color:#9AA3B2}
 
-/* the four buttons */
-.at-seg{flex:1 1 100%;display:flex;gap:0;border:1px solid var(--line-strong);border-radius:10px;
-  overflow:hidden;background:#FFFDF8}
-@media(min-width:700px){.at-seg{flex:0 0 auto;width:auto;order:2;margin-left:auto}}
-.at-seg button{flex:1 1 0;min-height:38px;padding:0 8px;font-size:.8125rem;font-weight:600;
-  color:var(--ink-2);border-left:1px solid var(--line);background:transparent;letter-spacing:.005em;
+.at-seg{display:flex;gap:6px;margin:8px 0 0}
+.at-seg button{flex:1 1 0;min-height:34px;padding:0 4px;border:0;border-radius:8px;background:transparent;
+  color:#8A93A2;font-size:.8125rem;font-weight:500;letter-spacing:.005em;
   transition:background .12s ease,color .12s ease}
-.at-seg button:first-child{border-left:0}
-.at-seg button:active{background:#F4EFE2}
+.at-seg button:active{background:#F3EEE1}
 .at-seg button.on{font-weight:700}
-.at-seg button.on[data-v="P"]{background:rgba(28,107,75,.12);color:#14523A}
-.at-seg button.on[data-v="H"]{background:rgba(241,165,4,.16);color:#7A5A0E}
-.at-seg button.on[data-v="A"]{background:rgba(163,43,34,.1);color:#8E241B}
-.at-seg button.on[data-v="L"]{background:rgba(44,95,134,.12);color:#255478}
+.at-seg button.on[data-v="P"]{background:rgba(46,125,91,.11);color:#1C6B4B}
+.at-seg button.on[data-v="H"]{background:rgba(241,165,4,.15);color:#8A6516}
+.at-seg button.on[data-v="A"]{background:rgba(163,43,34,.09);color:#A6392D}
+.at-seg button.on[data-v="L"]{background:rgba(44,95,134,.1);color:#2C5F86}
 
-/* a person on approved leave: the reason and the days, no buttons */
-.at-leave{flex:1 1 100%;display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;
-  background:linear-gradient(180deg,#F2F7FB,#EAF1F7);border:1px solid #CFDFEC}
-@media(min-width:700px){.at-leave{flex:0 0 auto;order:2;margin-left:auto;max-width:52%}}
-.at-leave svg{width:16px;height:16px;flex:0 0 auto;color:#2C5F86}
-.at-leave b{display:block;font-size:.8125rem;font-weight:700;color:#24506F;line-height:1.2}
-.at-leave span{display:block;margin-top:2px;font-size:.75rem;color:#41657F;line-height:1.3}
+/* ---------- approved leave: a line of writing, not a panel ---------- */
+.at-leave{display:flex;align-items:flex-start;gap:8px;margin:8px 0 0;padding:0}
+.at-leave svg{width:14px;height:14px;flex:0 0 auto;margin-top:2px;color:#2C5F86}
+.at-leave b{display:inline;font-size:.8125rem;font-weight:600;color:#24506F}
+.at-leave span{display:block;margin-top:1px;font-size:.75rem;color:var(--muted);line-height:1.35}
 
-/* ---------- a day with nothing on it yet ---------- */
-.at-empty{padding:22px 16px;text-align:center;border:1px dashed var(--line-strong);border-radius:14px;
-  background:#FFFDF8;margin:4px 0 14px}
+/* ---------- nothing yet ---------- */
+.at-empty{padding:26px 8px;text-align:center}
 .at-empty b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy)}
 .at-empty span{display:block;margin-top:6px;font-size:.8125rem;color:var(--muted);line-height:1.45}
-.at-empty .at-empty-act{margin-top:12px}
 
-/* ---------- the sheet that adds a kind of staff ---------- */
+/* ---------- the sheet ---------- */
 .at-sheet-t{font-family:var(--serif);font-size:1.1875rem;font-weight:600;color:var(--navy);line-height:1.2}
 .at-sheet-s{margin-top:5px;font-size:.8125rem;color:var(--muted);line-height:1.45}
 .at-sheet-body{margin-top:14px}
 .at-sheet-foot{display:flex;gap:9px;margin-top:16px}
 .at-sheet-foot .btn{flex:1 1 0}
 .at-hint{margin-top:10px;font-size:.75rem;color:var(--muted);line-height:1.5}
+.at-footlink{margin-top:22px;text-align:center}
+.at-footlink button{font-size:.8125rem;font-weight:500;color:#98A0AE;letter-spacing:.01em;
+  border-bottom:1px solid rgba(1,32,79,.12);padding:2px}
+.at-footlink button:active{color:var(--muted)}
 
 </style>
 </head>
@@ -9935,8 +9907,6 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
         + '" data-at="tab" data-k="' + esc(g.k) + '">' + g.ic() + '<span>' + esc(g.n) + '</span>'
         + '<span class="c">' + (c.total ? c.P + '/' + c.total : '0') + '</span></button>';
     });
-    h += '<button class="at-tab add" data-at="newtype" title="Add a kind of staff">' + I.plus
-      + '<span>Staff type</span></button>';
     return h + '</div>';
   }
 
@@ -10087,7 +10057,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   function emptyFor(g) {
     var gname = (groups().filter(function (x) { return x.k === g; })[0] || { n: g }).n;
     return '<div class="at-empty"><b>No ' + esc(String(gname).toLowerCase()) + ' yet</b>'
-      + '<span>Add the first one in Staff, and the name comes up here by itself.</span></div>';
+      + '<span>Anyone added on Main or Staff comes up here by itself.</span></div>';
   }
 
   function bodyOf(g, date) {
@@ -10122,8 +10092,8 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     h += toolsRow(ST.tab, c, gs);
     h += bodyOf(ST.tab, date);
     if (c.total) {
-      h += '<div style="margin-top:18px;text-align:center">'
-        + '<button class="at-today" data-at="clear">Clear every mark on this day</button></div>';
+      h += '<div class="at-footlink">'
+        + '<button data-at="clear">Clear every mark on this day</button></div>';
     }
     h += '</div></div>';
     return h;
@@ -10212,20 +10182,6 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   }
 
   /* ---------- the sheet: one more kind of staff ---------- */
-  function sheetNewType() {
-    openSheet('<div class="at-sheet-t">One more kind of staff</div>'
-      + '<div class="at-sheet-s">Write the name, like Peon, Guard or Clerk. It gets its own tab on this page and on Main, and its own register.</div>'
-      + '<div class="at-sheet-body"><div class="field"><label for="at-type">Name</label>'
-      + '<input class="inp" id="at-type" type="text" placeholder="Peon" autocomplete="off"></div>'
-      + '<div class="at-hint">Nothing is added to their list yet. You can add the people after.</div></div>'
-      + '<div class="at-sheet-foot"><button class="btn btn-primary" data-at="savetype">Add the type</button>'
-      + '<button class="btn btn-ghost" data-act="close">Cancel</button></div>');
-    setTimeout(function () {
-      var el = document.getElementById('at-type');
-      if (el) el.focus();
-    }, 120);
-  }
-
   function sheetClear() {
     openSheet('<div class="at-sheet-t">Clear this day?</div>'
       + '<div class="at-sheet-s">Every mark on ' + esc(pretty(ST.date)) + ' comes off, for every kind of person. The names stay.</div>'
@@ -10298,26 +10254,6 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       toast('The day is clear');
       return;
     }
-    if (a === 'newtype') { sheetNewType(); return; }
-    if (a === 'savetype') {
-      var inp = document.getElementById('at-type');
-      var name = inp ? String(inp.value || '').trim() : '';
-      if (!name) { toast('Write the name first'); return; }
-      var k = name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-      if (!k) { toast('Write the name in letters'); return; }
-      if (!Array.isArray(db.staffTypes)) db.staffTypes = [];
-      var taken = db.staffTypes.filter(function (t) { return t && t.k === k; }).length;
-      if (taken || k === 'teachers' || k === 'drivers' || k === 'students') { toast('That one is already here'); return; }
-      db.staffTypes.push({ k: k, n: name });
-      if (!Array.isArray(db[k])) db[k] = [];
-      try { save(); } catch (e) {}
-      fbSoon();
-      closeSheet();
-      ST.tab = k;
-      refresh(true);
-      toast(name + ' has its own tab now');
-      return;
-    }
   }, false);
 
   /* the date picker in the middle of the strip */
@@ -10336,6 +10272,26 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   try { refresh(true); } catch (e) {}
   pullAndPaint(ST.date);
   pullAll();
+
+  /* ---------- the page keeps itself in step, without a reload ---------- */
+  function reread() {
+    try { db = load(); } catch (e) {}
+    try { refresh(true); } catch (e) {}
+  }
+  /* another tab on this phone changed the record */
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key === 'hkHind.app.v2') reread();
+  });
+  /* another device changed it: ask every half minute, and at once when the page is picked up again */
+  setInterval(function () {
+    if (document.hidden) return;
+    pullAll();
+    pullAndPaint(ST.date);
+  }, 30000);
+  window.addEventListener('focus', function () { pullAll(); pullAndPaint(ST.date); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { pullAll(); pullAndPaint(ST.date); }
+  });
 })();
 
 </script>
