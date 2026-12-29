@@ -1379,13 +1379,21 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 </style>
 <script id="hk-demo-purge">
 /* ---------------------------------------------------------------------------
-   The old demo school, removed on the way in.
-   A device that still carries the starter record we used to ship (sixteen made
-   up children, five made up teachers) is cleaned here, before the page reads
-   it. The cleaned record is pushed up as well, so the cloud stops handing the
-   demo to every other device.
-   It only ever fires on a record that is provably the demo one - the demo ids
-   (st01..st16) or the demo names - so a real school can never be touched.
+   Junk left behind by the old demo school, removed on the way in.
+   1. A device that still carries the starter record we used to ship (sixteen
+      made up children, five made up teachers) is cleaned whole: the people and
+      everything that hung off them go. The cleaned record is pushed up, so the
+      cloud stops handing the demo to every other device. It only ever fires on
+      a record that is provably the demo one - the demo ids (st01..st16) or the
+      demo names - so a real school can never be touched.
+   2. A mark for a person who is not in the students, teachers, drivers or
+      staff-type lists is junk by definition, whatever wrote it, and comes off.
+      The one exception is a mark newer than this record's own timestamp: that
+      only means this phone's people list is the one running behind, so the
+      mark is kept until the newer record arrives.
+   3. In a record with no people at all, a stock list or expense list that
+      matches the demo seed exactly is demo leftover too. One different value
+      anywhere and it is left alone.
    hkDemoPurged stays in the record as the mark that this has happened.
    --------------------------------------------------------------------------- */
 (function () {
@@ -1412,17 +1420,112 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     var isDemo = demoIds >= 3
       || (d.sample === true && (demoIds >= 1 || demoNames >= 2 || demoStaff >= 2))
       || demoNames >= 6;
-    if (!isDemo) return;
 
-    /* the people and everything that hung off them */
-    d.students = []; d.teachers = []; d.drivers = []; d.staffTypes = [];
-    d.att = {}; d.attTs = {}; d.stamps = {};
-    d.marks = []; d.salary = []; d.advances = []; d.leaves = [];
-    d.fees = []; d.notices = []; d.expenses = []; d.items = []; d.issues = [];
-    d.vehicles = []; d.tt = []; d.diary = []; d.plan = []; d.dash = [];
-    if (d.diaryPhotos && typeof d.diaryPhotos === 'object') d.diaryPhotos = {};
-    d.sample = false;
-    d.hkDemoPurged = 1;
+    var changed = false;
+
+    if (isDemo) {
+      /* the people and everything that hung off them */
+      d.students = []; d.teachers = []; d.drivers = []; d.staffTypes = [];
+      d.att = {}; d.attTs = {}; d.stamps = {};
+      d.marks = []; d.salary = []; d.advances = []; d.leaves = [];
+      d.fees = []; d.notices = []; d.expenses = []; d.items = []; d.issues = [];
+      d.vehicles = []; d.tt = []; d.diary = []; d.plan = []; d.dash = [];
+      if (d.diaryPhotos && typeof d.diaryPhotos === 'object') d.diaryPhotos = {};
+      d.sample = false;
+      d.hkDemoPurged = 1;
+      changed = true;
+    } else {
+      /* ---- 1. marks for people who are not on any list ---- */
+      var known = {};
+      function takeIds(list) {
+        (Array.isArray(list) ? list : []).forEach(function (x) {
+          if (x && x.id !== undefined && x.id !== null && String(x.id) !== '') known[String(x.id)] = 1;
+        });
+      }
+      takeIds(d.students); takeIds(d.teachers); takeIds(d.drivers);
+      (Array.isArray(d.staffTypes) ? d.staffTypes : []).forEach(function (t) {
+        if (t && t.k) takeIds(d[t.k]);
+      });
+      var people = Object.keys(known).length;
+      var fresh = Number(d._fbts) || 0;
+      function alive(id, t) {
+        if (known[String(id)]) return true;
+        /* newer than our own record: our people list may be the one behind */
+        return !!(people && t && t > fresh);
+      }
+
+      if (d.att && typeof d.att === 'object') {
+        Object.keys(d.att).forEach(function (date) {
+          var day = d.att[date];
+          if (!day || typeof day !== 'object') return;
+          var ts = (d.attTs && d.attTs[date]) || {};
+          Object.keys(day).forEach(function (g) {
+            var grp = day[g];
+            if (!grp || typeof grp !== 'object') return;
+            Object.keys(grp).forEach(function (id) {
+              if (alive(id, Number(ts[g + '|' + id]) || 0)) return;
+              delete grp[id];
+              changed = true;
+            });
+            if (!Object.keys(grp).length) delete day[g];
+          });
+          if (!Object.keys(day).length) delete d.att[date];
+        });
+      }
+      if (d.attTs && typeof d.attTs === 'object') {
+        Object.keys(d.attTs).forEach(function (date) {
+          var m = d.attTs[date];
+          if (!m || typeof m !== 'object') return;
+          Object.keys(m).forEach(function (key) {
+            var at = key.indexOf('|');
+            if (at < 1) return;
+            if (alive(key.slice(at + 1), Number(m[key]) || 0)) return;
+            delete m[key];
+            changed = true;
+          });
+          if (!Object.keys(m).length) delete d.attTs[date];
+        });
+      }
+
+      /* ---- 2. the demo stock and expense lists, in a record with no people ---- */
+      if (!people && d.sample === false) {
+        var DEMO_ITEMS = [
+          { id: 'it01', name: 'School shirt (white)', size: '28', received: 60, price: 450 },
+          { id: 'it02', name: 'School shirt (white)', size: '30', received: 45, price: 450 },
+          { id: 'it03', name: 'Trousers (grey)', size: '28', received: 55, price: 520 },
+          { id: 'it04', name: 'School tie', size: 'Standard', received: 80, price: 120 },
+          { id: 'it05', name: 'Belt', size: 'Standard', received: 70, price: 90 },
+          { id: 'it06', name: 'Black shoes', size: '6', received: 40, price: 650 },
+          { id: 'it07', name: 'Socks (pair)', size: 'Free', received: 90, price: 60 },
+          { id: 'it08', name: 'Notebook 200 pages', size: 'A4', received: 240, price: 45 },
+          { id: 'it09', name: 'Pencil box', size: 'Standard', received: 50, price: 110 },
+          { id: 'it10', name: 'School bag', size: 'Standard', received: 35, price: 480 }
+        ];
+        var DEMO_EXPENSES = [
+          { id: 'xp01', date: '2026-12-05', head: 'Books and copies', amount: 18500, paidTo: 'Sharma Book Depot, Hathras', note: 'Bulk order for new session' },
+          { id: 'xp02', date: '2026-12-08', head: 'Electricity bill', amount: 2400, paidTo: 'UP Power Corp', note: 'November' },
+          { id: 'xp03', date: '2026-12-12', head: 'Repair - classroom fans', amount: 3200, paidTo: 'Rafiq Electrician', note: '3 fans rewound' },
+          { id: 'xp04', date: '2026-12-19', head: 'Stationery', amount: 5400, paidTo: 'Gupta Traders', note: 'Chalk, registers, markers' }
+        ];
+        function isSeed(list, seed) {
+          if (!Array.isArray(list) || list.length !== seed.length) return false;
+          for (var i = 0; i < seed.length; i++) {
+            var a = list[i], b = seed[i];
+            if (!a || typeof a !== 'object') return false;
+            var ka = Object.keys(b), kb = Object.keys(a);
+            if (ka.length !== kb.length) return false;
+            for (var j = 0; j < ka.length; j++) {
+              if (String(a[ka[j]]) !== String(b[ka[j]])) return false;
+            }
+          }
+          return true;
+        }
+        if (isSeed(d.items, DEMO_ITEMS)) { d.items = []; changed = true; }
+        if (isSeed(d.expenses, DEMO_EXPENSES)) { d.expenses = []; changed = true; }
+      }
+    }
+
+    if (!changed) return;
     d.updated = new Date().toISOString();
     d._fbts = Date.now();
     localStorage.setItem(K, JSON.stringify(d));
