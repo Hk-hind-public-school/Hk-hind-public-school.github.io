@@ -1597,6 +1597,45 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 .at-footlink button:active{color:var(--muted)}
 
 </style>
+<script id="hk-reset">
+/* ---------------------------------------------------------------------------
+   The one tap that clears a phone still holding the old demo school.
+   It runs only when the address carries ?reset=1, never on a normal open.
+   The people and everything that hung off them go; her logins, settings,
+   holidays, calendar, exams and syllabus stay. The cleaned record is pushed up
+   and the parameter is taken off the address so a reload cannot repeat it.
+   --------------------------------------------------------------------------- */
+(function () {
+  try {
+    if (!/[?&]reset=1(&|$)/.test(String(location.search || ''))) return;
+    var K = 'hkHind.app.v2', keep = ['auth', 'settings', 'cal', 'holidays', 'exams', 'syl', 'session', 'v'];
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object' || d instanceof Array) d = { v: 2, session: '2027-28' };
+    Object.keys(d).forEach(function (k) {
+      if (keep.indexOf(k) > -1) return;
+      if (d[k] instanceof Array) d[k] = [];
+      else if (d[k] && typeof d[k] === 'object') d[k] = {};
+    });
+    d.students = []; d.teachers = []; d.drivers = [];
+    d.sample = false;
+    d.hkDemoPurged = 1;
+    d.updated = new Date().toISOString();
+    d._fbts = Date.now();
+    try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {}
+    try {
+      var copy = {};
+      Object.keys(d).forEach(function (k) { if (k !== 'auth') copy[k] = d[k]; });
+      fetch('https://hk-hind-school-default-rtdb.firebaseio.com/school/data.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(copy)
+      }).catch(function () {});
+    } catch (e) {}
+    try { history.replaceState(history.state || {}, '', location.pathname + (location.hash || '')); } catch (e) {}
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <div id="app"><div id="stage"></div></div>
