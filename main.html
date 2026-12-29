@@ -10238,7 +10238,9 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       var copy={};
       Object.keys(db).forEach(function(k){ if(k!=='auth') copy[k]=db[k]; });
       db._fbts=Date.now(); copy._fbts=db._fbts;
-      fetch(FB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)}).catch(function(){});
+      return fetch(FB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)})
+        .then(function(){ try{ if(window.HK_PULL) window.HK_PULL(); }catch(e){} })
+        .catch(function(){});
     }catch(e){}
   }
   function fbSoon(){ try{ clearTimeout(fbTimer); fbTimer=setTimeout(fbPush,900); }catch(e){} }
@@ -10268,21 +10270,39 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   try{
     var _saveRaw=save;
     save=function(){ var r; try{ r=_saveRaw.apply(null,arguments); }catch(e){ r=e; } fbSoon(); return r; };
-    fetch(FB_URL+'?ts='+Date.now(),{cache:'no-store'})
-      .then(function(r){ return r.ok?r.json():null; })
-      .then(function(remote){
-        if(!remote||typeof remote!=='object'||!remote._fbts)return;
-        if(looksDemo(remote))return;
-        if(!Array.isArray(remote.teachers)||!Array.isArray(remote.students))return;
-        var rt=Number(remote._fbts)||0, lt=Number(db._fbts)||0;
-        if(rt<=lt)return;
-        Object.keys(db).forEach(function(k){ if(k!=='auth') delete db[k]; });
-        Object.keys(remote).forEach(function(k){ db[k]=remote[k]; });
-        try{ _saveRaw(); }catch(e){}
-        refreshMain();
-        toast('Records brought in from the cloud');
-      }).catch(function(){});
+    window.HK_PULL=function(){
+      return fetch(FB_URL+'?ts='+Date.now(),{cache:'no-store'})
+        .then(function(r){ return r.ok?r.json():null; })
+        .then(function(remote){
+          if(!remote||typeof remote!=='object'||!remote._fbts)return false;
+          if(looksDemo(remote))return false;
+          if(!Array.isArray(remote.teachers)||!Array.isArray(remote.students))return false;
+          var rt=Number(remote._fbts)||0, lt=Number(db._fbts)||0;
+          if(rt<=lt)return false;
+          Object.keys(db).forEach(function(k){ if(k!=='auth') delete db[k]; });
+          Object.keys(remote).forEach(function(k){ db[k]=remote[k]; });
+          try{ _saveRaw(); }catch(e){}
+          refreshMain();
+          return true;
+        }).catch(function(){ return false; });
+    };
+    window.HK_PULL().then(function(got){ if(got) toast('Records brought in from the cloud'); });
   }catch(e){}
+
+  /* ---------- keeping in step, cheaply: three minutes, and only on screen ---------- */
+  (function () {
+    var MS = 180000;
+    function fresh() { try { if (window.HK_PULL) window.HK_PULL(); } catch (e) {} }
+    setInterval(function () { if (!document.hidden) fresh(); }, MS);
+    window.addEventListener('focus', function () { if (!document.hidden) fresh(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) fresh(); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) fresh(); });
+    window.addEventListener('storage', function (e) {
+      if (e && e.key && e.key !== 'hkHind.app.v2') return;
+      try { db = load(); } catch (x) {}
+      try { refreshMain(); } catch (x) {}
+    });
+  })();
 })();
 </script>
 </body>

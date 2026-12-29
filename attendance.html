@@ -10149,7 +10149,8 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       Object.keys(db).forEach(function (k) { if (k !== 'auth') copy[k] = db[k]; });
       db._fbts = Date.now();
       copy._fbts = db._fbts;
-      fetch(FB + 'data.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(copy) })
+      return fetch(FB + 'data.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(copy) })
+        .then(function () { pullAll(); pullAndPaint(ST.date); })
         .catch(function () {});
     } catch (e) {}
   }
@@ -10321,15 +10322,18 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   window.addEventListener('storage', function (e) {
     if (!e || e.key === 'hkHind.app.v2') reread();
   });
-  /* another device changed it: ask every half minute, and at once when the page is picked up again */
+  /* another device changed it: ask every three minutes, and at once when the page is picked up again */
   setInterval(function () {
     if (document.hidden) return;
     pullAll();
     pullAndPaint(ST.date);
-  }, 30000);
+  }, 180000);
   window.addEventListener('focus', function () { pullAll(); pullAndPaint(ST.date); });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { pullAll(); pullAndPaint(ST.date); }
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e && e.persisted) { pullAll(); pullAndPaint(ST.date); }
   });
 })();
 
