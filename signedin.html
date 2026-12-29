@@ -1124,6 +1124,71 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
   } catch (e) {}
 })();
 </script>
+<style id="hk-ptw">
+/* ============================================================================
+   signedin.html - a teacher's own week
+   The same sheet as the timetable page, calmer: smaller arched plaques, ruled
+   paper, no frame and no ornament, and only the periods that are theirs.
+   ============================================================================ */
+
+.ptw{margin:14px 0 0}
+.ptw-hd{display:flex;align-items:baseline;gap:10px;margin:0 0 2px}
+.ptw-who{font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--pt-navy,#01204F);letter-spacing:.01em}
+.ptw-cnt{margin-left:auto;font-size:0.6875rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--pt-gold-d,#A9750F)}
+
+.ptw-orn{display:flex;align-items:center;gap:10px;margin:9px 0 12px}
+.ptw-orn::before,.ptw-orn::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(227,220,203,0),rgba(227,220,203,1) 20%,rgba(227,220,203,1) 80%,rgba(227,220,203,0))}
+.ptw-orn i{width:5px;height:5px;transform:rotate(45deg);background:var(--pt-gold,#F1A504);flex:0 0 auto;
+  box-shadow:0 0 0 3px #FFFDF8,0 0 0 4px rgba(241,165,4,.35)}
+.ptw-orn span{font-family:var(--hand,'HKHand',cursive);font-size:0.875rem;color:#8A8F7A;white-space:nowrap}
+
+.ptw-grid{column-count:1;column-gap:16px}
+.ptw-day{position:relative;break-inside:avoid;page-break-inside:avoid;margin:0 0 15px}
+.ptw-arch{position:relative;display:block;width:100%;max-width:170px;margin:0 0 6px;padding:14px 8px 7px;
+  text-align:center;border-radius:44% 44% 4px 4px/36% 36% 4px 4px;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 7px),
+    radial-gradient(120% 90% at 50% -20%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%),
+    linear-gradient(158deg,#134381 0%,#0B2C60 46%,#051A38 100%);
+  box-shadow:inset 0 0 0 1px rgba(241,165,4,.5),inset 0 0 0 3px rgba(241,165,4,.09),
+    0 3px 8px -6px rgba(1,32,79,.7)}
+.ptw-arch::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:4px;transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(160deg,#FFF6D4,#E8BE55 45%,#8E6A14)}
+.ptw-dn{display:block;font-family:var(--serif);font-size:0.75rem;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#F7E4AE;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.ptw-day.today .ptw-arch{box-shadow:inset 0 0 0 1px rgba(241,165,4,1),inset 0 0 0 3px rgba(241,165,4,.18),
+    0 0 0 1px rgba(241,165,4,.55),0 3px 10px -4px rgba(241,165,4,.6)}
+.ptw-day.today .ptw-dn{color:#FFEFC4}
+
+.ptw-p{display:grid;grid-template-columns:26px 1fr;gap:9px;align-items:baseline;padding:7px 2px;
+  border-top:1px solid rgba(227,220,203,.85)}
+.ptw-p:first-of-type{border-top:0}
+.ptw-n{font-family:var(--serif);font-size:1rem;font-weight:600;color:var(--pt-navy,#01204F);text-align:center;line-height:1}
+.ptw-ps{display:block;font-size:0.9375rem;font-weight:600;color:var(--pt-ink,#12233D);line-height:1.25}
+.ptw-pc{display:block;font-size:0.75rem;font-weight:500;color:var(--pt-muted,#6E7A8A);margin-top:2px}
+.ptw-free{padding:4px 2px 2px;font-family:var(--hand,'HKHand',cursive);font-size:0.9375rem;color:#98A0AE}
+
+.ptw-note{margin:16px 0 0;font-family:var(--hand,'HKHand',cursive);font-size:0.875rem;color:#8A8F7A;
+  text-align:center;line-height:1.5}
+.ptw-empty{padding:26px 6px 22px;text-align:center}
+.ptw-empty b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--pt-navy,#01204F)}
+.ptw-empty span{display:block;font-size:0.8125rem;color:var(--pt-muted,#6E7A8A);margin:6px auto 0;max-width:270px;line-height:1.55}
+
+/* the two words at the top: the diary, or my week */
+.ptw-lens{display:flex;gap:20px;align-items:flex-end;margin:10px 0 2px;
+  border-bottom:1px solid var(--pt-line,#E3DCCB)}
+.ptw-lens button{position:relative;padding:8px 1px 9px;font-size:0.875rem;font-weight:700;
+  color:var(--pt-muted,#6E7A8A);letter-spacing:.01em;background:none;border:0;cursor:pointer}
+.ptw-lens button[aria-pressed="true"]{color:var(--pt-navy,#01204F)}
+.ptw-lens button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--pt-gold,#F1A504);border-radius:2px}
+
+/* one column at every width: a week has to read Monday, Tuesday, Wednesday,
+   Thursday, Friday straight down, with nothing beside anything */
+
+</style>
 </head>
 <body>
 <div class="arrive" id="arrive" aria-hidden="true"></div>
@@ -2203,6 +2268,216 @@ function boot(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
 else boot();
 
+})();
+
+</script>
+<script id="hk-ptw-js">
+/* ============================================================================
+   signedin.html - the teacher's own week
+   ----------------------------------------------------------------------------
+   A teacher who signs in gets two things on this page: the class diary, and
+   their own week. The week is read only - nothing here writes to the cloud -
+   and it is built from the school's timetable: every period that carries this
+   teacher's name, day by day, with the class named on each one.
+
+   The page's own diary stays exactly as it was. This layer only adds the two
+   words at the top and the sheet behind the second one.
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var RTDB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+  var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var DOW_FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+
+  var S = null;
+  try { S = JSON.parse(sessionStorage.getItem('hk-session') || 'null'); } catch (e) { S = null; }
+
+  var ST = { mode: 'diary', school: null, busy: false };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clsLabel(c) { return (c === 'Nursery' || c === 'LKG' || c === 'UKG') ? c : 'Class ' + c; }
+  function key(s) { return String(s || '').trim().toLowerCase(); }
+  function todayDay() {
+    var d = new Date().getDay();
+    return d === 0 ? 'Mon' : DAYS[Math.min(d - 1, DAYS.length - 1)];
+  }
+
+  /* ---------- who is looking ---------- */
+  function me() {
+    if (!S || !S.name) return null;
+    var school = ST.school || {};
+    var list = [].concat(school.teachers || [], school.drivers || []);
+    var rec = list.filter(function (t) {
+      return t && (t.id === S.id || (S.name && key(t.name) === key(S.name)));
+    })[0] || null;
+    return { name: (rec && rec.name) || S.name, rec: rec, role: S.role || 'teacher' };
+  }
+  function myRows(who) {
+    var tt = (ST.school && ST.school.tt) || [];
+    if (!who) return [];
+    var n = key(who.name);
+    return tt.filter(function (r) { return r && key(r.teacher) === n; });
+  }
+  function classWeek(who) {
+    var cls = who && who.rec && who.rec.cls;
+    if (!cls) return [];
+    var tt = (ST.school && ST.school.tt) || [];
+    return tt.filter(function (r) { return r && String(r.cls) === String(cls); });
+  }
+
+  /* ---------- the sheet ---------- */
+  function rowsOn(rows, day) {
+    return rows.filter(function (r) { return r.day === day; })
+      .sort(function (a, b) { return (Number(a.period) || 0) - (Number(b.period) || 0); });
+  }
+  function dayBlock(rows, day, withClass) {
+    var list = rowsOn(rows, day);
+    return '<div class="ptw-day' + (day === todayDay() ? ' today' : '') + '">' +
+      '<div class="ptw-arch"><span class="ptw-dn">' + DOW_FULL[day] + '</span></div>' +
+      (list.length ? list.map(function (r) {
+        return '<div class="ptw-p"><span class="ptw-n">' + esc(String(Number(r.period) || '')) + '</span>' +
+          '<span><span class="ptw-ps">' + esc(r.subject || 'Period') + '</span>' +
+          (withClass ? '<span class="ptw-pc">' + esc(clsLabel(r.cls)) + '</span>' : '') + '</span></div>';
+      }).join('') : '<div class="ptw-free">free</div>') +
+      '</div>';
+  }
+
+  function weekHTML() {
+    var who = me();
+    if (!who) {
+      return '<div class="ptw"><div class="ptw-empty"><b>Sign in to see your week</b>' +
+        '<span>Your timetable comes with your own login.</span></div></div>';
+    }
+    if (who.role === 'driver') {
+      return '<div class="ptw"><div class="ptw-empty"><b>The week sheet is for teachers</b>' +
+        '<span>The office keeps your route and your bus. If you also take classes, ask the office to put your name on the periods.</span></div></div>';
+    }
+    var mine = myRows(who);
+    var own = mine.length > 0;
+    var rows = own ? mine : classWeek(who);
+    if (!rows.length) {
+      return '<div class="ptw"><div class="ptw-empty"><b>No periods on your name yet</b>' +
+        '<span>The office writes the timetable. The moment your periods are on it, they show up here by themselves.</span></div></div>';
+    }
+    var days = DAYS.filter(function (d) { return rowsOn(rows, d).length; });
+    var clsSeen = {}, clsList = [];
+    rows.forEach(function (r) {
+      var c = String(r.cls);
+      if (!clsSeen[c]) { clsSeen[c] = 1; clsList.push(c); }
+    });
+    var head = own
+      ? '<div class="ptw-hd"><span class="ptw-who">Your week</span>' +
+        '<span class="ptw-cnt">' + rows.length + (rows.length === 1 ? ' period' : ' periods') + ' \u00B7 ' +
+        clsList.length + (clsList.length === 1 ? ' class' : ' classes') + '</span></div>'
+      : '<div class="ptw-hd"><span class="ptw-who">Your class\u2019s week</span>' +
+        '<span class="ptw-cnt">' + clsLabel(who.rec.cls) + ' \u00B7 ' + rows.length + ' periods</span></div>';
+
+    return '<div class="ptw">' + head +
+      '<div class="ptw-orn"><i></i><span>' + (own ? 'your periods, day by day' : 'the class you look after') + '</span><i></i></div>' +
+      '<div class="ptw-grid">' + days.map(function (d) { return dayBlock(rows, d, own); }).join('') + '</div>' +
+      '<p class="ptw-note">' + (own ? 'The office keeps this sheet. If a period is wrong, tell the office.'
+        : 'No period carries your name yet, so this is your class\u2019s week.') + '</p></div>';
+  }
+
+  /* ---------- putting it on the page ---------- */
+  function host() { return document.getElementById('portal'); }
+  function rest() { return document.getElementById('ptRest'); }
+
+  function ensure() {
+    var h = host();
+    if (!h || !S) return false;
+    var lens = document.getElementById('ptwLens');
+    if (!lens) {
+      lens = document.createElement('div');
+      lens.id = 'ptwLens';
+      lens.className = 'ptw-lens';
+      lens.innerHTML = '<button data-ptw="diary" aria-pressed="true">The diary</button>' +
+        '<button data-ptw="week" aria-pressed="false">My week</button>';
+      var r = rest();
+      if (r && r.parentNode === h) h.insertBefore(lens, r);
+      else h.appendChild(lens);
+    }
+    var panel = document.getElementById('ptwPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'ptwPanel';
+      panel.style.display = 'none';
+      var r2 = rest();
+      if (r2 && r2.parentNode === h) h.insertBefore(panel, r2.nextSibling);
+      else h.appendChild(panel);
+    }
+    return true;
+  }
+
+  function paint() {
+    if (!ensure()) return;
+    var lens = document.getElementById('ptwLens');
+    var panel = document.getElementById('ptwPanel');
+    var r = rest();
+    Array.prototype.forEach.call(lens.querySelectorAll('button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-ptw') === ST.mode ? 'true' : 'false');
+    });
+    if (ST.mode === 'week') {
+      panel.innerHTML = weekHTML();
+      panel.style.display = '';
+      if (r) r.style.display = 'none';
+    } else {
+      panel.style.display = 'none';
+      panel.innerHTML = '';
+      if (r) r.style.display = '';
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-ptw]') : null;
+    if (!b) return;
+    ST.mode = b.getAttribute('data-ptw');
+    paint();
+  }, false);
+
+  /* ---------- the record, read only ---------- */
+  function localSchool() {
+    try { return JSON.parse(localStorage.getItem('hkHind.app.v2') || 'null'); } catch (e) { return null; }
+  }
+  function pull() {
+    if (ST.busy) return Promise.resolve(false);
+    ST.busy = true;
+    return fetch(RTDB + 'data.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        if (remote && typeof remote === 'object' && Array.isArray(remote.tt)) ST.school = remote;
+        else if (!ST.school) ST.school = localSchool() || {};
+        ST.busy = false;
+        if (ST.mode === 'week') paint();
+        return true;
+      })
+      .catch(function () {
+        ST.busy = false;
+        if (!ST.school) ST.school = localSchool() || {};
+        if (ST.mode === 'week') paint();
+        return false;
+      });
+  }
+
+  function boot() {
+    if (!S) return;
+    ensure();
+    paint();
+    pull();
+    setInterval(function () { if (!document.hidden) pull(); }, 180000);
+    window.addEventListener('focus', function () { if (!document.hidden) pull(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) pull(); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 800);
 })();
 
 </script>
