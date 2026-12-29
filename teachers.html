@@ -10517,5 +10517,14 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   }catch(e){}
 })();
 </script>
+<script>
+/* gate-free: open straight into the page */
+(function(){
+  function kill(){var a=document.getElementById('auth');if(a){a.hidden=true;a.style.display='none';}}
+  try{ openAuth=function(){ kill(); }; }catch(e){}
+  setTimeout(kill,60); setTimeout(kill,300); setTimeout(kill,900); setTimeout(kill,1800); setTimeout(kill,3000);
+})();
+</script>
+
 </body>
 </html>
