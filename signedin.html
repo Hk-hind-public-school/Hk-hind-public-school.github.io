@@ -1,72 +1,273 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="hk-write-lock">
-/* ---------------------------------------------------------------------------
-   WRITE LOCK - 29 Dec, evening.
-   No page in this panel may change the school's record in the cloud while the
-   sync is being rebuilt. Every write to the database is refused here, in the
-   browser, before any request leaves the device: PUT, PATCH, POST and DELETE
-   are all answered locally and never sent. Reads still work, so the pages show
-   what the cloud holds; a read cannot change it.
+<head><script id="hk-sync">
+/* ============================================================================
+   hk-sync.js - one change, one path
+   ----------------------------------------------------------------------------
+   The cloud record is the truth. A page reads it on load and paints from it.
+   When the person using the page changes something, only that one thing is
+   written, at its own path:
 
-   This sits first in the head, so the page's own older push code, the load-time
-   cleanup, the reset link and the diary photo upload all go through it.
-   Remove this block to allow writing again.
-   --------------------------------------------------------------------------- */
+       teachers/<id>                 one teacher
+       tt/<id>                       one period
+       att/<date>/<group>/<id>       one mark
+       settings/startTime            one value
+
+   No page ever sends a list and no page ever sends the whole record, so no page
+   can empty one. A deletion is a DELETE of that one path plus a tombstone with
+   a timestamp at _gone/<key>/<id>, never an absent row. auth never travels.
+
+   A collection may arrive in either shape - a list, or an object keyed by id -
+   and is normalised to a list in memory only. The shape in the cloud is never
+   rewritten by a read.
+
+   A load that changes nothing sends nothing at all.
+   ============================================================================ */
 (function () {
   'use strict';
-  if (window.__hkWriteLock) return;
-  window.__hkWriteLock = 1;
-  window.__hkWritesBlocked = [];
-  function isDb(url) {
-    var s = String(url || '');
-    return s.indexOf('firebaseio.com') >= 0 || s.indexOf('/school/') >= 0;
-  }
-  /* a write is allowed only when a person did something on the page just before
-     it: a tap, a click, a key, a change. The load-time push and the cleanup run
-     with no gesture behind them and are refused. */
+  if (window.__hkSync) return;
+  window.__hkSync = 1;
+
+  var BASE = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/data.json';
+  var ROOT = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/data';
+  var POLL = 180000;
+
+  var snap = null;         /* the record as the cloud had it at the last sync */
+  var busy = false;
+  var queue = [];
   var lastGesture = 0;
-  var WINDOW_MS = 8000;
-  function touched() { lastGesture = Date.now(); }
-  ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown', 'change', 'submit', 'input']
-    .forEach(function (ev) { try { document.addEventListener(ev, touched, true); } catch (e) {} });
-  function afterGesture() { return lastGesture && (Date.now() - lastGesture) < WINDOW_MS; }
-  function refuse(url, method) {
-    try { window.__hkWritesBlocked.push(String(method) + ' ' + String(url).slice(0, 120)); } catch (e) {}
-    return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
-  }
+  var GESTURE_MS = 8000;
+  var sent = [];           /* what this device did, for the report */
+  var gone = {};           /* _gone as the cloud last showed it */
+
+  /* ---------- the old whole-record push is refused here ---------- */
   if (window.fetch) {
     var _f = window.fetch.bind(window);
     window.fetch = function (url, opts) {
-      var m = String((opts && opts.method) || 'GET').toUpperCase();
-      if (m !== 'GET' && m !== 'HEAD' && isDb(url) && !afterGesture()) return refuse(url, m);
+      var s2 = String(url || ''), m = String((opts && opts.method) || 'GET').toUpperCase();
+      if (m !== 'GET' && m !== 'HEAD' && s2.indexOf('/school/data.json') >= 0) {
+        try { sent.push('REFUSED whole-record ' + m); } catch (e) {}
+        return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
       return _f.apply(null, arguments);
     };
   }
-  if (window.XMLHttpRequest) {
-    var _open = XMLHttpRequest.prototype.open, _send = XMLHttpRequest.prototype.send;
-    XMLHttpRequest.prototype.open = function (m, u) {
-      this.__hkM = String(m || 'GET').toUpperCase();
-      this.__hkU = u;
-      return _open.apply(this, arguments);
-    };
-    XMLHttpRequest.prototype.send = function () {
-      if (this.__hkM !== 'GET' && this.__hkM !== 'HEAD' && isDb(this.__hkU) && !afterGesture()) {
-        try { window.__hkWritesBlocked.push(this.__hkM + ' ' + String(this.__hkU).slice(0, 120)); } catch (e) {}
-        try { this.abort(); } catch (e) {}
-        return;
+
+  function now() { return Date.now(); }
+  function isObj(v) { return v && typeof v === 'object' && !(v instanceof Array); }
+  function idOf(r) { return isObj(r) && r.id !== undefined && r.id !== null ? String(r.id) : ''; }
+  function enc(s) { return encodeURIComponent(String(s)); }
+  function cp(v) { return JSON.parse(JSON.stringify(v)); }
+
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown', 'change', 'submit', 'input']
+    .forEach(function (ev) { try { document.addEventListener(ev, function () { lastGesture = now(); }, true); } catch (e) {} });
+  function afterGesture() { return lastGesture && (now() - lastGesture) < GESTURE_MS; }
+
+  /* ---------- shape: list or keyed object, both become a list ----------
+     PLAIN holds the keys whose values are not rows: settings is a bag of
+     scalars, auth never travels, _gone is the tombstone map. Everything else
+     that is an array, or an object whose children are all objects, is a
+     collection of rows and is read as a list. */
+  var PLAIN = { settings: 1, auth: 1, _gone: 1, meta: 1, school: 1 };
+  function isColl(v, k) {
+    if (v instanceof Array) return true;
+    if (!isObj(v) || PLAIN[k]) return false;
+    var ks = Object.keys(v);
+    if (!ks.length) return false;
+    for (var i = 0; i < ks.length; i++) { if (!isObj(v[ks[i]])) return false; }
+    return true;
+  }
+  function norm(rec) {
+    var out = {};
+    Object.keys(rec || {}).forEach(function (k) {
+      var v = rec[k];
+      if (k === 'auth' || k === '_gone') return;          /* never travel, never used */
+      if (isColl(v, k)) {
+        var arr = [];
+        Object.keys(v).forEach(function (rk) {
+          var row = v[rk];
+          if (!isObj(row)) return;
+          if (idOf(row) === '') { var c = cp(row); c.id = rk; row = c; }
+          arr.push(row);
+        });
+        out[k] = arr;
+      } else {
+        out[k] = v;
       }
-      return _send.apply(this, arguments);
-    };
+    });
+    return out;
   }
-  if (navigator.sendBeacon) {
-    var _b = navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon = function (u, d) {
-      if (isDb(u) && !afterGesture()) { try { window.__hkWritesBlocked.push('BEACON ' + String(u).slice(0, 120)); } catch (e) {} return true; }
-      return _b(u, d);
-    };
+
+  /* ---------- what the page holds that the cloud should know ---------- */
+  /* demo rows the panel seeds into a fresh device: they are nobody's data and
+     they never travel - not up, and not as a deletion either */
+  var SEED_ID = /^(hkm[:\-_]?|st\d{2}|te\d{2}|dr\d{2}|it\d{2}|xp\d{2}|ho\d{2}|ex\d{2}|su[a-z0-9]{5,}|ch[a-z0-9]{5,}|cd[a-z0-9]{5,})/i;
+  function isSeedId(id) { return !id || SEED_ID.test(String(id)); }
+
+  function diff(oldV, newV, path, out) {
+    if (JSON.stringify(oldV) === JSON.stringify(newV)) return out;
+    if (isObj(newV) && isObj(oldV)) {
+      Object.keys(newV).forEach(function (k) { diff(oldV[k], newV[k], path.concat(k), out); });
+      Object.keys(oldV).forEach(function (k) {
+        if (!(k in newV)) out.push({ op: 'del', path: path.concat(k) });
+      });
+      return out;
+    }
+    if (newV instanceof Array && oldV instanceof Array) {
+      var oi = {}, ni = {};
+      oldV.forEach(function (r) { var id = idOf(r); if (id) oi[id] = r; });
+      newV.forEach(function (r) { var id = idOf(r); if (id) ni[id] = r; });
+      newV.forEach(function (r) {
+        var id = idOf(r);
+        if (!id) { sent.push('REFUSED row without id on /' + path.join('/')); return; }
+        if (!oi[id] || JSON.stringify(oi[id]) !== JSON.stringify(r)) out.push({ op: 'set', path: path.concat(id), value: r });
+      });
+      Object.keys(oi).forEach(function (id) { if (!ni[id]) out.push({ op: 'del', path: path.concat(id) }); });
+      return out;
+    }
+    if (newV instanceof Array || oldV instanceof Array) {
+      /* a list that is not a list of rows: never send it */
+      sent.push('REFUSED list on /' + path.join('/'));
+      return out;
+    }
+    out.push({ op: 'set', path: path.concat ? path : [], value: newV });
+    if (!path.length) out.pop();                 /* never write the root */
+    return out;
   }
+
+  function urlOf(path) { return ROOT + '/' + path.map(enc).join('/') + '.json'; }
+
+  function write(op) {
+    if (op.op === 'del') {
+      return fetch(urlOf(op.path), { method: 'DELETE' })
+        .then(function () {
+          return fetch(ROOT + '/_gone/' + enc(op.path[0]) + '/' + enc(op.path[1]) + '.json', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now())
+          });
+        });
+    }
+    return fetch(urlOf(op.path), {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(op.value)
+    });
+  }
+
+  function runQueue() {
+    if (busy || !queue.length) return Promise.resolve(false);
+    busy = true;
+    var ops = queue.slice(0);
+    queue.length = 0;
+    var p = Promise.resolve();
+    ops.forEach(function (op) {
+      p = p.then(function () {
+        if (op.path[0] === 'auth') return null;
+        if (op.path.length < 2) return null;                   /* never a collection or the root */
+        if (op.op === 'set' && isSeedId(op.path[1]) && !fromUser(op)) return null;
+        if (op.op === 'del' && isSeedId(op.path[1])) return null;
+        if (op.op === 'del' && gone[op.path[0]] && gone[op.path[0]][op.path[1]]) return null;
+        sent.push(op.op + ' /' + op.path.join('/'));
+        return write(op).catch(function () {});
+      });
+    });
+    return p.then(function () {
+      busy = false;
+      if (queue.length) return runQueue();
+      return true;
+    }).catch(function () { busy = false; return false; });
+  }
+  var userTouched = {};
+  function fromUser(op) { return !!userTouched[op.path[0]]; }
+
+  function push() {
+    if (!afterGesture()) return Promise.resolve(false);
+    var ops = diff(snap || {}, norm(db), [], []);
+    if (!ops.length) return Promise.resolve(false);
+    ops.forEach(function (o) { userTouched[o.path[0]] = 1; });
+    queue = queue.concat(ops);
+    return runQueue();
+  }
+
+  /* ---------- reading ---------- */
+  function adopt(remote) {
+    if (!isObj(remote)) return false;
+    var before = JSON.stringify(db);
+    gone = isObj(remote._gone) ? remote._gone : {};
+    var next = norm(remote);
+    /* rows this device made that the cloud has never seen go up, not away */
+    var extra = diff(next, norm(db), [], []).filter(function (o) {
+      if (o.op !== 'set' || o.path.length !== 2) return false;
+      if (isSeedId(o.path[1])) return false;
+      if (gone[o.path[0]] && gone[o.path[0]][o.path[1]]) return false;
+      return true;
+    });
+    /* anything tombstoned is not on this device either */
+    Object.keys(gone).forEach(function (k) {
+      if (!Array.isArray(next[k])) return;
+      next[k] = next[k].filter(function (r) { return !(gone[k] && gone[k][idOf(r)]); });
+    });
+    if (extra.length) {
+      extra.forEach(function (o) {
+        var arr = next[o.path[0]];
+        if (!Array.isArray(arr)) arr = next[o.path[0]] = [];
+        arr.push(cp(o.value));
+      });
+    }
+    db = next;
+    snap = norm(db);
+    try { if (window.__hkSaveRaw) window.__hkSaveRaw(); } catch (e) {}
+    try { repaint(); } catch (e) {}
+    return JSON.stringify(db) !== before || extra.length > 0;
+  }
+
+  function repaint() {
+    try { if (typeof window.HK_REPAINT === 'function') return window.HK_REPAINT(); } catch (e) {}
+    try { if (typeof refresh === 'function') return refresh(true); } catch (e) {}
+    try { if (typeof refreshMain === 'function') return refreshMain(); } catch (e) {}
+  }
+
+  function pull() {
+    return fetch(BASE + '?ts=' + now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        if (!isObj(remote)) return false;
+        adopt(remote);
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
+  function hookSave() {
+    if (typeof save !== 'function' || save.__hkSync) return false;
+    window.__hkSaveRaw = save;
+    var wrapped = function () {
+      var r;
+      try { r = window.__hkSaveRaw.apply(null, arguments); } catch (e) { r = e; }
+      push();
+      return r;
+    };
+    wrapped.__hkSync = 1;
+    save = wrapped;
+    return true;
+  }
+
+  function start() {
+    if (!hookSave()) { setTimeout(start, 120); return; }
+    snap = norm(db);
+    pull();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 80); });
+  else setTimeout(start, 80);
+
+  setInterval(function () { if (!document.hidden) pull(); }, POLL);
+  window.addEventListener('focus', function () { if (!document.hidden) pull(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) pull(); });
+
+  window.HK_PULL = pull;
+  window.HK_PUSH = push;
+  window.HK_SENT = function () { return sent.slice(0); };
+  window.HK_NORM = norm;
 })();
+
 </script>
 
 <meta charset="utf-8">
