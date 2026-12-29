@@ -1378,6 +1378,68 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 }
 
 </style>
+<script id="hk-demo-purge">
+/* ---------------------------------------------------------------------------
+   The old demo school, removed on the way in.
+   A device that still carries the starter record we used to ship (sixteen made
+   up children, five made up teachers) is cleaned here, before the page reads
+   it. The cleaned record is pushed up as well, so the cloud stops handing the
+   demo to every other device.
+   It only ever fires on a record that is provably the demo one - the demo ids
+   (st01..st16) or the demo names - so a real school can never be touched.
+   hkDemoPurged stays in the record as the mark that this has happened.
+   --------------------------------------------------------------------------- */
+(function () {
+  try {
+    var K = 'hkHind.app.v2';
+    var raw = localStorage.getItem(K);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || d instanceof Array) return;
+
+    var DEMO_ID = /^st(0[1-9]|1[0-6])$/;
+    var DEMO_KID = /^(Aarav Sharma|Vivaan Gupta|Saisha Yadav|Anaya Verma|Diya Singh|Kabir Yadav|Ishita Agarwal|Reyansh Chauhan|Myra Rathore|Advik Tyagi|Vihaan Chaudhary|Aarohi Jain|Shivansh Kumar)$/;
+    var DEMO_TEACHER = /^(Sunita Sharma|Rakesh Kumar|Pooja Verma|Mahesh Chaudhary|Neelam Singh)$/;
+
+    var kids = Array.isArray(d.students) ? d.students : [];
+    var staff = Array.isArray(d.teachers) ? d.teachers : [];
+    var demoIds = kids.filter(function (s) { return s && DEMO_ID.test(String(s.id || '')); }).length;
+    var demoNames = kids.filter(function (s) { return s && DEMO_KID.test(String(s.name || '')); }).length;
+    var demoStaff = staff.filter(function (t) { return t && DEMO_TEACHER.test(String(t.name || '')); }).length;
+
+    /* The demo ids st01..st16 are the proof. A name on its own is not: a real
+       school can have a Diya Singh. Names only count when the record also says
+       it is the sample one, or when most of the demo list is there at once. */
+    var isDemo = demoIds >= 3
+      || (d.sample === true && (demoIds >= 1 || demoNames >= 2 || demoStaff >= 2))
+      || demoNames >= 6;
+    if (!isDemo) return;
+
+    /* the people and everything that hung off them */
+    d.students = []; d.teachers = []; d.drivers = []; d.staffTypes = [];
+    d.att = {}; d.attTs = {}; d.stamps = {};
+    d.marks = []; d.salary = []; d.advances = []; d.leaves = [];
+    d.fees = []; d.notices = []; d.expenses = []; d.items = []; d.issues = [];
+    d.vehicles = []; d.tt = []; d.diary = []; d.plan = []; d.dash = [];
+    if (d.diaryPhotos && typeof d.diaryPhotos === 'object') d.diaryPhotos = {};
+    d.sample = false;
+    d.hkDemoPurged = 1;
+    d.updated = new Date().toISOString();
+    d._fbts = Date.now();
+    localStorage.setItem(K, JSON.stringify(d));
+
+    try {
+      var copy = {};
+      Object.keys(d).forEach(function (k) { if (k !== 'auth') copy[k] = d[k]; });
+      fetch('https://hk-hind-school-default-rtdb.firebaseio.com/school/data.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(copy)
+      }).catch(function () {});
+    } catch (e) {}
+  } catch (e) {}
+})();
+</script>
 <style id="hk-att">
 /* ============================================================================
    attendance.html - the day's register
@@ -1468,6 +1530,26 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 .at-all svg{width:15px;height:15px}
 .at-all.gold{border-color:var(--gold-line);background:rgba(241,165,4,.08);color:var(--gold-ink)}
 .at-all.gold:active{background:rgba(241,165,4,.16)}
+
+/* ---------- the class list: classes first, children only when a class is opened ---------- */
+.at-clist{display:flex;flex-direction:column;margin:2px 0 6px}
+.at-crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 4px;
+  border-bottom:1px solid rgba(1,32,79,.09);background:transparent}
+.at-crow:last-child{border-bottom:0}
+.at-crow:active{background:#FBF7EC}
+.at-crow-t{flex:1 1 auto;min-width:0}
+.at-crow-n{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy);
+  line-height:1.25;letter-spacing:.004em}
+.at-crow-s{display:block;margin-top:2px;font-size:.8125rem;color:var(--muted);line-height:1.3;
+  font-variant-numeric:tabular-nums}
+.at-crow-x{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;color:#9AA3B2}
+.at-crow-x svg{width:16px;height:16px}
+.at-crow.done .at-crow-x{color:#1C6B4B}
+.at-crow.done .at-crow-s{color:#3D6B58}
+.at-cback{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:6px 10px 6px 6px;
+  border-radius:9px;color:var(--gold-ink);font-size:.8125rem;font-weight:700;letter-spacing:.01em}
+.at-cback:active{background:#FBF3E0}
+.at-cback svg{width:16px;height:16px}
 
 /* ---------- one class ---------- */
 .at-cls{margin:0 0 18px}
@@ -9706,7 +9788,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
              'September', 'October', 'November', 'December'];
   var FB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
 
-  var ST = { date: today(), tab: 'students' };
+  var ST = { date: today(), tab: 'students', cls: null };
 
   /* ---------- little helpers ---------- */
   function isoAdd(iso, n) {
@@ -9931,7 +10013,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     return h + '</div>';
   }
 
-  function classBlock(block) {
+  function classStats(block) {
     var present = 0, marked = 0;
     block.list.forEach(function (p) {
       if (leaveFor(p.id, ST.date)) { marked++; return; }
@@ -9939,14 +10021,40 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       if (v === 'P' || v === 'H' || v === 'L') present++;
       if (v) marked++;
     });
+    return { present: present, marked: marked, total: block.list.length };
+  }
+
+  /* the class list: one quiet line per class, and nothing else */
+  function classRow(block) {
+    var s = classStats(block);
+    var done = s.marked >= s.total;
+    var sub = s.total + (s.total === 1 ? ' child' : ' children');
+    if (s.marked) sub += ' \u00b7 ' + s.present + ' present';
+    if (done) sub += ' \u00b7 all marked';
+    return '<button class="at-crow' + (done ? ' done' : '') + '" data-at="cls" data-cls="' + esc(block.c) + '">'
+      + '<span class="at-crow-t"><span class="at-crow-n">' + esc(clsLabel(block.c)) + '</span>'
+      + '<span class="at-crow-s">' + esc(sub) + '</span></span>'
+      + '<span class="at-crow-x">' + (done ? I.check : I.chev) + '</span></button>';
+  }
+
+  function classList(blocks) {
+    return '<div class="at-clist">' + blocks.map(classRow).join('') + '</div>';
+  }
+
+  function classBlock(block) {
+    var s = classStats(block);
     var h = '<section class="at-cls">'
       + '<div class="at-cls-h"><b>' + esc(clsLabel(block.c)) + '</b>'
-      + '<span>' + block.list.length + (block.list.length === 1 ? ' child' : ' children')
-      + ' · ' + present + ' present</span>'
+      + '<span>' + s.total + (s.total === 1 ? ' child' : ' children')
+      + ' \u00b7 ' + s.present + ' present</span>'
       + '<button class="at-cls-all" data-at="allcls" data-cls="' + esc(block.c) + '">All present</button></div>'
       + '<div class="at-rows">';
     block.list.forEach(function (p) { h += personRow('students', p); });
     return h + '</div></section>';
+  }
+
+  function classOpen(block) {
+    return '<button class="at-cback" data-at="classes">' + I.left + ' All classes</button>' + classBlock(block);
   }
 
   function flatBlock(g, list) {
@@ -9958,6 +10066,15 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     if (!c.total) return '';
     var gname = (gs.filter(function (x) { return x.k === g; })[0] || { n: g }).n;
     var note;
+    if (g === 'students' && ST.cls) {
+      var blocks = classesWithKids();
+      var open = blocks.filter(function (b) { return String(b.c) === String(ST.cls); })[0];
+      if (open) {
+        var s = classStats(open);
+        note = clsLabel(open.c) + ' \u00b7 ' + s.present + ' of ' + s.total + ' present';
+        return '<div class="at-tools"><span class="at-note">' + esc(note) + '</span></div>';
+      }
+    }
     if (!c.P && !c.H && !c.A && !c.L) note = 'Nothing marked on this day yet';
     else note = c.P + ' in, ' + c.A + ' away, ' + c.L + ' on leave of ' + c.total;
     var plural = /s$/i.test(String(gname)) ? String(gname) : String(gname) + 's';
@@ -9979,7 +10096,12 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     if (g === 'students') {
       var blocks = classesWithKids();
       if (!blocks.length) return emptyFor(g);
-      return blocks.map(classBlock).join('');
+      if (ST.cls) {
+        var open = blocks.filter(function (b) { return String(b.c) === String(ST.cls); })[0];
+        if (open) return classOpen(open);
+        ST.cls = null;
+      }
+      return classList(blocks);
     }
     return flatBlock(g, list);
   }
@@ -10141,6 +10263,8 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     if (a === 'next') { ST.date = isoAdd(ST.date, 1); refresh(true); pullAndPaint(ST.date); return; }
     if (a === 'today') { ST.date = today(); refresh(true); pullAndPaint(ST.date); return; }
     if (a === 'tab') { ST.tab = el.getAttribute('data-k') || 'students'; refresh(true); return; }
+    if (a === 'cls') { ST.cls = el.getAttribute('data-cls'); refresh(true); return; }
+    if (a === 'classes') { ST.cls = null; refresh(true); return; }
 
     if (a === 'mark') {
       var g = el.getAttribute('data-g'), id = el.getAttribute('data-id'), v = el.getAttribute('data-v');

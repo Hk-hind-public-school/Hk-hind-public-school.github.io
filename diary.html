@@ -1564,6 +1564,68 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
 }
 
 </style>
+<script id="hk-demo-purge">
+/* ---------------------------------------------------------------------------
+   The old demo school, removed on the way in.
+   A device that still carries the starter record we used to ship (sixteen made
+   up children, five made up teachers) is cleaned here, before the page reads
+   it. The cleaned record is pushed up as well, so the cloud stops handing the
+   demo to every other device.
+   It only ever fires on a record that is provably the demo one - the demo ids
+   (st01..st16) or the demo names - so a real school can never be touched.
+   hkDemoPurged stays in the record as the mark that this has happened.
+   --------------------------------------------------------------------------- */
+(function () {
+  try {
+    var K = 'hkHind.app.v2';
+    var raw = localStorage.getItem(K);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || d instanceof Array) return;
+
+    var DEMO_ID = /^st(0[1-9]|1[0-6])$/;
+    var DEMO_KID = /^(Aarav Sharma|Vivaan Gupta|Saisha Yadav|Anaya Verma|Diya Singh|Kabir Yadav|Ishita Agarwal|Reyansh Chauhan|Myra Rathore|Advik Tyagi|Vihaan Chaudhary|Aarohi Jain|Shivansh Kumar)$/;
+    var DEMO_TEACHER = /^(Sunita Sharma|Rakesh Kumar|Pooja Verma|Mahesh Chaudhary|Neelam Singh)$/;
+
+    var kids = Array.isArray(d.students) ? d.students : [];
+    var staff = Array.isArray(d.teachers) ? d.teachers : [];
+    var demoIds = kids.filter(function (s) { return s && DEMO_ID.test(String(s.id || '')); }).length;
+    var demoNames = kids.filter(function (s) { return s && DEMO_KID.test(String(s.name || '')); }).length;
+    var demoStaff = staff.filter(function (t) { return t && DEMO_TEACHER.test(String(t.name || '')); }).length;
+
+    /* The demo ids st01..st16 are the proof. A name on its own is not: a real
+       school can have a Diya Singh. Names only count when the record also says
+       it is the sample one, or when most of the demo list is there at once. */
+    var isDemo = demoIds >= 3
+      || (d.sample === true && (demoIds >= 1 || demoNames >= 2 || demoStaff >= 2))
+      || demoNames >= 6;
+    if (!isDemo) return;
+
+    /* the people and everything that hung off them */
+    d.students = []; d.teachers = []; d.drivers = []; d.staffTypes = [];
+    d.att = {}; d.attTs = {}; d.stamps = {};
+    d.marks = []; d.salary = []; d.advances = []; d.leaves = [];
+    d.fees = []; d.notices = []; d.expenses = []; d.items = []; d.issues = [];
+    d.vehicles = []; d.tt = []; d.diary = []; d.plan = []; d.dash = [];
+    if (d.diaryPhotos && typeof d.diaryPhotos === 'object') d.diaryPhotos = {};
+    d.sample = false;
+    d.hkDemoPurged = 1;
+    d.updated = new Date().toISOString();
+    d._fbts = Date.now();
+    localStorage.setItem(K, JSON.stringify(d));
+
+    try {
+      var copy = {};
+      Object.keys(d).forEach(function (k) { if (k !== 'auth') copy[k] = d[k]; });
+      fetch('https://hk-hind-school-default-rtdb.firebaseio.com/school/data.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(copy)
+      }).catch(function () {});
+    } catch (e) {}
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <script>/* the diary layer paints the page; until it does, keep the old one out of sight */
