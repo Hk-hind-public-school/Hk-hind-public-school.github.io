@@ -1232,6 +1232,8 @@ a.snav:hover{background:#F3EFE4;color:var(--ink)}
 @media(min-width:900px){.m-classes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .m-cl{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;background:#fff;
   border:1px solid #EDE4D2;font-size:.8125rem;font-weight:600;color:var(--ink)}
+.m-cl{width:100%;text-align:left;font-family:var(--sans);cursor:pointer;box-shadow:none}
+.m-cl:active{transform:translateY(1px)}
 .m-cl em{margin-left:auto;font-style:normal;font-size:.625rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .m-cl.on{background:linear-gradient(180deg,#FFF8E6,#FFF3D6);border-color:rgba(241,165,4,.55)}
 .m-cl.on em{color:#8A6516}
@@ -9627,6 +9629,44 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 (function(){
   'use strict';
 
+  /* a class counts as filled when its photo diary is up, whichever device put it there */
+  try{
+    if(typeof v14diaryToday==='function'){
+      var _ddToday=v14diaryToday;
+      v14diaryToday=function(){
+        var t=_ddToday();
+        var ph=(db&&db.diaryPhotos&&typeof db.diaryPhotos==='object')?db.diaryPhotos:{};
+        var d=t.date, filled=[], empty=[];
+        CLASSES.forEach(function(c){
+          if(t.filled.indexOf(c)>=0||ph[d+'|'+c]) filled.push(c); else empty.push(c);
+        });
+        return {date:d,filled:filled,empty:empty,total:CLASSES.length};
+      };
+    }
+  }catch(e){}
+
+  /* today's diary records also come from their own path, so a sync that
+     lagged on one device cannot hide what another device put up */
+  try{
+    var _d0=today();
+    fetch('https://hk-hind-school-default-rtdb.firebaseio.com/school/diaryDays/'+_d0+'.json?ts='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(o){
+        if(!o||typeof o!=='object') return;
+        var ph=db.diaryPhotos||(db.diaryPhotos={}), ch=false;
+        Object.keys(o).forEach(function(c){
+          var rem=o[c]; if(!rem||!rem.c) return;
+          var k=_d0+'|'+rem.c, loc=ph[k];
+          var rat=Date.parse(rem.at||0)||0, lat=loc?(Date.parse(loc.at||0)||0):0;
+          if(!loc||rat>lat){
+            ph[k]={d:_d0,c:rem.c,p:rem.p?1:undefined,note:rem.note||undefined,at:rem.at||undefined,by:rem.by||undefined,sentAt:rem.sentAt||undefined};
+            ch=true;
+          }
+        });
+        if(ch){ save(); refresh(true); }
+      }).catch(function(){});
+  }catch(e){}
+
   var CREST='<svg viewBox="0 0 44 48" fill="none" aria-hidden="true">'
     +'<path d="M22 2.5l17 6.2v13.6c0 10.6-7.2 18.9-17 23.2C12.2 41.2 5 32.9 5 22.3V8.7L22 2.5z" fill="#01204F"/>'
     +'<path d="M22 6.2l13.4 4.9v11.2c0 8.6-5.7 15.4-13.4 19-7.7-3.6-13.4-10.4-13.4-19V11.1L22 6.2z" fill="none" stroke="#F1A504" stroke-width="1.1" opacity=".85"/>'
@@ -9712,8 +9752,9 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     h+='<div class="m-classes m-in" style="--i:4">';
     CLASSES.forEach(function(c){
       var on=dd.filled.indexOf(c)>=0;
-      h+='<div class="m-cl'+(on?' on':'')+'"><span class="m-tick">'+(on?I.check:'')+'</span>'
-        +'<span>'+esc(clsLabel(c))+'</span><em>'+(on?'done':'not yet')+'</em></div>';
+      h+='<button class="m-cl'+(on?' on':'')+'" data-m-go="diary.html#c='+encodeURIComponent(c)+'&d='+encodeURIComponent(d)+'"'
+        +' aria-label="'+esc(clsLabel(c))+' diary"><span class="m-tick">'+(on?I.check:'')+'</span>'
+        +'<span>'+esc(clsLabel(c))+'</span><em>'+(on?'done':'not yet')+'</em></button>';
     });
     h+='</div>';
 
