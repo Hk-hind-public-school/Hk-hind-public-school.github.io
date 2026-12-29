@@ -10341,5 +10341,38 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
 </script>
 
+
+<script>
+/* Panel entry: open straight into the admin screens, no role gate. */
+(function(){
+  var K='hkHind.app.v2';
+  try{
+    var raw=localStorage.getItem(K);
+    var d=raw?JSON.parse(raw):{};
+    if(!d||typeof d!=='object')d={};
+    if(!d.auth||typeof d.auth!=='object')d.auth={};
+    if(!d.auth.adminId)d.auth.adminId='HKADMIN';
+    if(!d.auth.adminPass)d.auth.adminPass='1234';
+    if(!d.auth.creds||typeof d.auth.creds!=='object')d.auth.creds={};
+    d.auth.remember={role:'admin',id:''};
+    if(d.auth.rememberOn===undefined)d.auth.rememberOn=true;
+    localStorage.setItem(K,JSON.stringify(d));
+  }catch(e){}
+  function hideGate(){
+    var a=document.getElementById('auth');
+    if(a){a.hidden=true;a.style.display='none';}
+  }
+  function boot(){
+    if(!window.__hkPanelIn){
+      window.__hkPanelIn=1;
+      try{ startSession('admin','',true); }catch(e){}
+    }
+    hideGate();
+  }
+  try{ openAuth=function(){ boot(); }; }catch(e){}
+  setTimeout(boot,60); setTimeout(hideGate,300); setTimeout(hideGate,900);
+  setTimeout(hideGate,1800); setTimeout(hideGate,3200);
+})();
+</script>
 </body>
 </html>
