@@ -727,6 +727,140 @@ body.hk-settled .tick-in{animation:marq 42s linear infinite}
 body.hk-settled .arrive,body.hk-settled .portal{display:none!important}
 
 
+/* ================= the user side: the class diary, read only ================= */
+.pt-wrap{max-width:1080px;margin:0 auto;padding:clamp(14px,2.6vh,30px) clamp(14px,4.6vw,34px) 8px;
+  --pt-navy:#01204F;--pt-gold:#F1A504;--pt-gold-d:#A9750F;--pt-line:#E3DCCB;--pt-ink:#12233D;--pt-muted:#6E7A8A}
+.pt-head{padding-bottom:6px}
+.pt-eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--serif,Georgia,serif);font-size:.6875rem;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--pt-gold-d);font-weight:700}
+.pt-eyebrow i{flex:0 0 26px;height:1px;background:linear-gradient(90deg,rgba(169,117,15,.7),rgba(169,117,15,0))}
+.pt-h1{margin:10px 0 0;font-family:var(--serif,Georgia,serif);font-weight:700;color:var(--pt-navy);
+  font-size:clamp(1.375rem,1.1rem + 2.2vw,2.125rem);line-height:1.12;letter-spacing:-.01em}
+.pt-sub{margin:8px 0 0;font-size:.8125rem;line-height:1.5;color:var(--pt-muted);font-weight:600}
+.pt-sub b{color:var(--pt-ink);font-weight:800;white-space:nowrap}
+.pt-sub .pt-chip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;
+  background:rgba(241,165,4,.16);color:#8A6516;font-size:.625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+
+/* the day */
+.pt-day{display:flex;align-items:center;gap:8px;margin:18px 0 14px;padding:12px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#FFFDF8,#FAF7F0);border:1px solid #EADFC6;
+  box-shadow:0 14px 30px -26px rgba(1,32,79,.7)}
+.pt-arrow{flex:0 0 auto;width:40px;height:42px;padding:0;border-radius:11px;border:1px solid #E6DFCE;
+  background:#FFFDF8;color:var(--pt-navy);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1}
+.pt-arrow svg{width:18px;height:18px}
+.pt-arrow:active{background:#F4EFE2}
+.pt-datemid{flex:1 1 auto;min-width:0;text-align:center}
+.pt-dow{display:block;font-family:var(--serif,Georgia,serif);font-size:.6875rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--pt-gold-d);font-weight:700}
+.pt-date{display:block;margin-top:2px;font-family:var(--serif,Georgia,serif);font-size:1.25rem;font-weight:700;
+  color:var(--pt-navy);line-height:1.15}
+.pt-rel{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;font-size:.5625rem;
+  font-weight:800;letter-spacing:.13em;text-transform:uppercase;background:rgba(241,165,4,.15);color:#8A6516}
+.pt-rel.past{background:rgba(18,35,61,.07);color:#4A5871}
+.pt-rel.future{background:rgba(194,86,43,.11);color:#8C3B2E}
+
+/* the two columns */
+.pt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){.pt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:start}}
+
+/* the diary itself */
+.pt-card{background:#FFFDF8;border:1px solid #EADFC6;border-radius:18px;overflow:hidden;
+  box-shadow:0 18px 40px -34px rgba(1,32,79,.8)}
+.pt-shot{position:relative;display:block;width:100%;padding:0;border:0;background:#F4EDDD;cursor:pointer;
+  aspect-ratio:4/3;overflow:hidden}
+@media(min-width:900px){.pt-shot{aspect-ratio:5/4}}
+.pt-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;
+  transition:opacity .35s ease}
+.pt-shot img.on{opacity:1}
+.pt-shot .pt-zoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:999px;background:rgba(1,32,79,.82);color:#FFFDF8;font-size:.625rem;
+  font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.pt-shot .pt-zoom svg{width:12px;height:12px}
+.pt-body{padding:15px 16px 16px}
+.pt-note{margin:0;font-size:.875rem;line-height:1.6;color:var(--pt-ink);white-space:pre-wrap;word-break:break-word}
+.pt-note.empty{color:#A9B0BC;font-style:italic}
+.pt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:11px;padding-top:11px;
+  border-top:1px dashed #E7DFCC;font-size:.6875rem;font-weight:700;color:var(--pt-muted)}
+.pt-meta b{color:#8A6516;font-weight:800}
+.pt-sig{display:inline-flex;align-items:center;gap:6px;font-size:.625rem;font-weight:800;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--pt-gold-d)}
+
+/* nothing there yet */
+.pt-empty{padding:26px 22px 28px;text-align:center}
+.pt-empty svg{width:26px;height:26px;color:rgba(169,117,15,.75)}
+.pt-empty b{display:block;margin-top:9px;font-family:var(--serif,Georgia,serif);font-size:.9375rem;color:var(--pt-navy)}
+.pt-empty span{display:block;margin:5px auto 0;max-width:30ch;font-size:.75rem;line-height:1.55;color:var(--pt-muted);font-weight:600}
+
+/* the week */
+.pt-side{min-width:0;background:#FFFDF8;border:1px solid #EADFC6;border-radius:16px;padding:14px 14px 8px;
+  box-shadow:0 16px 36px -34px rgba(1,32,79,.8)}
+.pt-k{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.pt-k b{font-size:.625rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--pt-muted)}
+.pt-k span{font-family:var(--serif,Georgia,serif);font-size:.8125rem;color:rgba(18,35,61,.6)}
+.pt-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pt-wd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 8px;border-radius:11px;
+  border:1px solid #E6DFCE;background:#FFFDF8;cursor:pointer;font-family:var(--sans,system-ui,sans-serif)}
+.pt-wd em{font-style:normal;font-size:.5625rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pt-muted)}
+.pt-wd b{font-family:var(--serif,Georgia,serif);font-size:.9375rem;color:var(--pt-ink);line-height:1}
+.pt-wd i{width:5px;height:5px;border-radius:50%;background:#D9CFB8}
+.pt-wd.has i{background:var(--pt-gold)}
+.pt-wd.on{border-color:var(--pt-gold);background:#FFF6DF;box-shadow:0 0 0 2px rgba(241,165,4,.16) inset}
+.pt-wd.on b{color:var(--pt-navy)}
+.pt-wd:active{transform:translateY(1px)}
+
+/* the days before this one */
+.pt-recent{margin-top:16px;padding-top:13px;border-top:1px dashed #E7DFCC}
+.pt-recent .pt-k{margin-bottom:8px}
+.pt-day-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;border:0;border-bottom:1px solid #F1EADB;
+  background:none;cursor:pointer;text-align:left;font-family:var(--sans,system-ui,sans-serif)}
+.pt-day-row:last-child{border-bottom:0}
+.pt-day-row b{flex:0 0 auto;font-family:var(--serif,Georgia,serif);font-size:.8125rem;font-weight:700;color:var(--pt-navy);min-width:62px}
+.pt-day-row span{flex:1 1 auto;min-width:0;font-size:.75rem;color:var(--pt-muted);font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-day-row i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--pt-gold)}
+.pt-day-row.on b{color:#8A6516}
+.pt-day-row:active{background:#FFF8E6}
+
+/* the whole school, when the login has no class */
+.pt-list{margin-top:4px}
+.pt-row{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-bottom:7px;border-radius:12px;
+  border:1px solid #EDE4D2;background:#FFFDF8;cursor:pointer;text-align:left;font-family:var(--sans,system-ui,sans-serif)}
+.pt-row.has{border-color:rgba(241,165,4,.55);background:linear-gradient(180deg,#FFFDF6,#FFF9E9)}
+.pt-row b{font-family:var(--serif,Georgia,serif);font-size:.875rem;color:var(--pt-ink);font-weight:700}
+.pt-row em{margin-left:auto;font-style:normal;font-size:.59375rem;font-weight:800;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--pt-muted)}
+.pt-row.has em{color:#8A6516}
+.pt-row .pt-dot{width:7px;height:7px;border-radius:50%;background:#D9CFB8}
+.pt-row.has .pt-dot{background:var(--pt-gold)}
+
+/* the whole photo */
+.pt-full{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:rgba(6,14,28,.95)}
+.pt-full.on{display:flex;animation:ptFade .22s ease both}
+.pt-full.closing{animation:ptFadeOut .18s ease both}
+.pt-fbar{display:flex;align-items:center;gap:11px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;color:#FFFDF8}
+.pt-fclose{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:11px;
+  background:rgba(255,253,248,.13);color:#FFFDF8;cursor:pointer}
+.pt-fclose svg{width:18px;height:18px}
+.pt-fcap b{display:block;font-family:var(--serif,Georgia,serif);font-size:1rem}
+.pt-fcap span{display:block;margin-top:2px;font-size:.625rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:800;color:rgba(241,165,4,.9)}
+.pt-fimg{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:6px 10px calc(16px + env(safe-area-inset-bottom))}
+.pt-fimg img{display:block;max-width:100%;max-height:100%;border-radius:6px;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.9);animation:ptZoom .26s cubic-bezier(.2,.8,.25,1) both}
+@keyframes ptFade{from{opacity:0}to{opacity:1}}
+@keyframes ptFadeOut{from{opacity:1}to{opacity:0}}
+@keyframes ptZoom{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+
+.pt-load{display:flex;align-items:center;gap:10px;padding:26px 4px;color:var(--pt-muted);font-size:.8125rem;font-weight:700}
+.pt-load i{width:20px;height:20px;border-radius:50%;border:2px solid #E6DCC4;border-top-color:var(--pt-gold);
+  animation:ptSpin .8s linear infinite}
+@keyframes ptSpin{to{transform:rotate(360deg)}}
+
+@media(prefers-reduced-motion:reduce){
+  .pt-full,.pt-fimg img{animation:none!important}
+  .pt-load i{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -780,12 +914,13 @@ body.hk-settled .arrive,body.hk-settled .portal{display:none!important}
   <span class="pnum" id="pnum" aria-hidden="true">4</span>
 
   <div class="main" style="display:block">
-    <section class="hero" style="max-width:720px;margin:0 auto;padding-top:clamp(18px,4vh,44px)">
-      <div class="eb"><span class="gm">Signed in</span><i></i><span>Session 2027-28</span></div>
-      <h1 style="margin:14px 0 0"><span class="ln"><span id="who">Welcome</span></span></h1>
-      <p class="sub" style="margin-top:10px"><b id="who-role">Teacher</b> &middot; ID <b id="who-id">-</b></p>
-      <p class="sub" style="margin-top:6px;opacity:.75">The dashboard comes next.</p>
-      <p class="sub" style="margin-top:18px"><a href="user-login.html" style="color:var(--gold-d);font-weight:700;text-decoration:underline">Back to the user page</a></p>
+    <section class="pt-wrap" id="portal">
+      <header class="pt-head">
+        <div class="pt-eyebrow">Diary<i></i>Session 2027-28</div>
+        <h1 class="pt-h1"><span id="who">Welcome</span></h1>
+        <p class="pt-sub"><b id="who-role">Teacher</b> &middot; <span id="who-cls">the school&rsquo;s diary</span> &middot; ID <b id="who-id">-</b></p>
+      </header>
+      <div id="ptRest"><div class="pt-load"><i></i>Opening the diary&hellip;</div></div>
     </section>
   </div>
 
@@ -1412,6 +1547,379 @@ body.hk-settled .arrive,body.hk-settled .portal{display:none!important}
   addEventListener('pageshow', function(e){ if (e.persisted){ settle(); } });
   addEventListener('popstate', function(){ if (document.body.classList.contains('through')) settle(); });
 })();
+</script>
+<script>
+/* ================= the user side: the class diary, read only ================= */
+(function(){
+'use strict';
+
+var RTDB='https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+var CLASSES=['Nursery','LKG','UKG','1','2','3','4','5','6','7','8','9','10'];
+var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var ST={date:todayISO(), cls:'', school:null, days:{}, photos:{}, sel:'', ready:false};
+var S=null; try{ S=JSON.parse(sessionStorage.getItem('hk-session')); }catch(e){}
+
+function pad(n){ return (n<10?'0':'')+n; }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseISO(iso){ var p=String(iso||'').split('-'); return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null; }
+function addDays(iso,n){ var d=parseISO(iso)||new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function clsLabel(c){ return (c==='Nursery'||c==='LKG'||c==='UKG')?c:'Class '+c; }
+function prettyDate(d){ var x=parseISO(d); return x?(x.getDate()+' '+MONS[x.getMonth()]+' '+x.getFullYear()):d; }
+function dowOf(d){ var x=parseISO(d); return x?DOW[x.getDay()]:''; }
+function dayKind(d){ var t=todayISO(); return d===t?'today':(d<t?'past':'future'); }
+function timeShort(iso){ var d=new Date(iso); if(!d||isNaN(d.getTime())) return ''; var h=d.getHours(),m=d.getMinutes(),ap=h>=12?'pm':'am'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+ap; }
+function dayShort(iso){ var d=new Date(iso); if(!d||isNaN(d.getTime())) return ''; return d.getDate()+' '+MONS[d.getMonth()]; }
+
+var SV={
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h2.6L8 6h8l1.4 2.5H20a1 1 0 011 1V18a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M19 19v2H6.5"/></svg>'
+};
+
+/* ---------- who is looking ---------- */
+function userRec(){
+  try{
+    if(!S) return null;
+    var d=JSON.parse(localStorage.getItem('hk-users-v1')||'null');
+    if(!d) return null;
+    return (d.teachers&&d.teachers[S.id])||(d.drivers&&d.drivers[S.id])||null;
+  }catch(e){ return null; }
+}
+function normCls(v){
+  var s=String(v||'').trim().toLowerCase();
+  if(!s) return '';
+  if(s.indexOf('nursery')>=0) return 'Nursery';
+  if(s.indexOf('lkg')>=0) return 'LKG';
+  if(s.indexOf('ukg')>=0) return 'UKG';
+  var m=s.match(/(\d{1,2})/);
+  if(m){ var n=+m[1]; if(n>=1&&n<=10) return String(n); }
+  return '';
+}
+function resolveClass(school){
+  var u=userRec(), c='';
+  if(u&&u.cls) c=normCls(u.cls);
+  if(!c&&school&&S){
+    var nm=String(S.name||'').trim().toLowerCase();
+    var list=[].concat(school.teachers||[],school.drivers||[]);
+    for(var i=0;i<list.length;i++){
+      var t=list[i]; if(!t) continue;
+      if(t.id===S.id||(nm&&String(t.name||'').trim().toLowerCase()===nm)){
+        if(t.cls){ c=normCls(t.cls); break; }
+      }
+    }
+  }
+  if(!c&&school&&S&&Array.isArray(school.students)){
+    var nm2=String(S.name||'').trim().toLowerCase();
+    var st=school.students.filter(function(x){
+      return x&&(x.id===S.id||(nm2&&String(x.name||'').trim().toLowerCase()===nm2));
+    })[0];
+    if(st&&st.cls) c=normCls(st.cls);
+  }
+  return c;
+}
+
+/* ---------- the school's records, read only ---------- */
+function localSchool(){
+  try{ return JSON.parse(localStorage.getItem('hkHind.app.v2')||'null'); }catch(e){ return null; }
+}
+function loadSchool(){
+  var local=localSchool();
+  return fetch(RTDB+'data.json?ts='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(remote){
+      if(remote&&typeof remote==='object'&&(remote.diaryPhotos||Array.isArray(remote.teachers))) return remote;
+      return local||{};
+    })
+    .catch(function(){ return local||{}; });
+}
+function recsFromSchool(date){
+  var out={}, ph=(ST.school&&ST.school.diaryPhotos)||{};
+  Object.keys(ph).forEach(function(k){ var r=ph[k]; if(r&&r.d===date&&r.c) out[r.c]=r; });
+  return out;
+}
+function dayRecords(date){
+  if(ST.days[date]) return Promise.resolve(ST.days[date]);
+  return fetch(RTDB+'diaryDays/'+date+'.json?ts='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(o){
+      var out=recsFromSchool(date);
+      if(o&&typeof o==='object'){
+        Object.keys(o).forEach(function(c){
+          var rem=o[c]; if(!rem||!rem.c) return;
+          var loc=out[rem.c];
+          var rat=Date.parse(rem.at||0)||0, lat=loc?(Date.parse(loc.at||0)||0):0;
+          if(!loc||rat>lat) out[rem.c]=rem;
+        });
+      }
+      ST.days[date]=out;
+      return out;
+    })
+    .catch(function(){ ST.days[date]=recsFromSchool(date); return ST.days[date]; });
+}
+
+/* ---------- the photo ---------- */
+var _idb=null;
+function idbPhoto(k){
+  try{
+    if(!window.indexedDB) return Promise.resolve(null);
+    if(!_idb){
+      _idb=new Promise(function(res,rej){
+        var r=indexedDB.open('hkDiary',1);
+        r.onupgradeneeded=function(){ var d=r.result; if(!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs'); };
+        r.onsuccess=function(){ res(r.result); };
+        r.onerror=function(){ rej(r.error); };
+      });
+    }
+    return _idb.then(function(d){
+      return new Promise(function(res){
+        try{
+          var q=d.transaction('blobs','readonly').objectStore('blobs').get('f|'+k);
+          q.onsuccess=function(){ var b=q.result; res(b?URL.createObjectURL(b):null); };
+          q.onerror=function(){ res(null); };
+        }catch(e){ res(null); }
+      });
+    }).catch(function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
+}
+function photoURL(date,cls){
+  var k=date+'|'+cls;
+  if(ST.photos[k]) return Promise.resolve(ST.photos[k]);
+  return idbPhoto(k).then(function(local){
+    if(local){ ST.photos[k]=local; return local; }
+    return fetch(RTDB+'diaryPhotos/'+date+'/'+encodeURIComponent(cls)+'.json?ts='+Date.now(),{cache:'no-store'})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(o){ if(o&&o.img){ ST.photos[k]=o.img; return o.img; } return ''; })
+      .catch(function(){ return ''; });
+  });
+}
+
+/* ---------- the page ---------- */
+function headHTML(){
+  var u=userRec();
+  var role=(S&&S.role==='driver')?'Driver':'Teacher';
+  var cls=ST.cls;
+  var line=cls?('Class teacher of <b>'+esc(clsLabel(cls))+'</b>'):'The whole school\u2019s diary';
+  return '<header class="pt-head">'
+    +'<div class="pt-eyebrow">Diary<i></i>Session '+esc((ST.school&&ST.school.session)||'2027-28')+'</div>'
+    +'<h1 class="pt-h1"><span id="who">'+esc((S&&S.name)||'Welcome')+'</span></h1>'
+    +'<p class="pt-sub"><b id="who-role">'+role+'</b> &middot; <span id="who-cls">'+line+'</span>'
+      +' &middot; ID <b id="who-id">'+esc((S&&S.id)||'-')+'</b></p>'
+  +'</header>';
+}
+function dayHTML(){
+  var d=ST.date, kind=dayKind(d);
+  var rel={today:'Today',past:'Past day',future:'Still to come'}[kind];
+  return '<div class="pt-day">'
+    +'<button class="pt-arrow" data-pt="prev" aria-label="The day before"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></button>'
+    +'<div class="pt-datemid"><span class="pt-dow">'+esc(dowOf(d))+'</span>'
+      +'<b class="pt-date">'+esc(prettyDate(d))+'</b>'
+      +'<span class="pt-rel '+kind+'">'+esc(rel)+'</span></div>'
+    +'<button class="pt-arrow" data-pt="next" aria-label="The day after"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>'
+  +'</div>';
+}
+function cardHTML(rec,cls){
+  if(!cls) return '';
+  var hasPhoto=!!(rec&&rec.p), note=String((rec&&rec.note)||'').trim();
+  if(!rec||(!hasPhoto&&!note)){
+    return '<article class="pt-card"><div class="pt-empty">'+SV.book
+      +'<b>No diary for '+esc(clsLabel(cls))+' on '+esc(prettyDate(ST.date))+'</b>'
+      +'<span>'+(dayKind(ST.date)==='future'?'This day is still to come.':'The class teacher has not put one up for this day.')+'</span>'
+      +'</div></article>';
+  }
+  var h='<article class="pt-card">';
+  if(hasPhoto){
+    h+='<button class="pt-shot" data-pt="full" data-cls="'+esc(cls)+'" aria-label="Open the photo">'
+      +'<img id="ptImg" alt="'+esc(clsLabel(cls))+' diary, '+esc(prettyDate(ST.date))+'">'
+      +'<span class="pt-zoom">'+SV.zoom+'Tap to open</span></button>';
+  }
+  h+='<div class="pt-body">';
+  h+='<p class="pt-note'+(note?'':' empty')+'">'+(note?esc(note):'No note with this diary.')+'</p>';
+  h+='<div class="pt-meta"><span class="pt-sig">'+esc(clsLabel(cls))+' &middot; Diary</span>'
+    +(rec.at?'<span>Put up '+esc(dayShort(rec.at))+' at '+esc(timeShort(rec.at))+(rec.by?' by '+esc(rec.by):'')+'</span>':'')
+  +'</div>';
+  h+='</div></article>';
+  return h;
+}
+function schoolHTML(recs){
+  var up=0;
+  CLASSES.forEach(function(c){ if(recs[c]) up++; });
+  var h='<article class="pt-card"><div class="pt-body">'
+    +'<div class="pt-k"><b>Classes</b><span>'+up+' of '+CLASSES.length+' up on this day</span></div>'
+    +'<div class="pt-list">';
+  CLASSES.forEach(function(c){
+    var r=recs[c];
+    h+='<button class="pt-row'+(r?' has':'')+'" data-pt="pick" data-cls="'+esc(c)+'">'
+      +'<span class="pt-dot"></span><b>'+esc(clsLabel(c))+'</b>'
+      +'<em>'+(r?(r.p?'photo':'note'):'not yet')+'</em></button>';
+  });
+  h+='</div></div></article>';
+  return h;
+}
+function weekHTML(recs){
+  var out=[], start=addDays(ST.date,-3);
+  var ph=(ST.school&&ST.school.diaryPhotos)||{};
+  for(var i=0;i<7;i++){
+    var d=addDays(start,i), has=false;
+    if(ST.cls) has=!!ph[d+'|'+ST.cls]||!!recs[d];
+    else has=Object.keys(ph).some(function(k){ return k.indexOf(d+'|')===0; });
+    var x=parseISO(d);
+    out.push('<button class="pt-wd'+(has?' has':'')+(d===ST.date?' on':'')+'" data-pt="go" data-date="'+d+'">'
+      +'<em>'+esc(DOW[x.getDay()].slice(0,3))+'</em><b>'+x.getDate()+'</b><i></i></button>');
+  }
+  return '<aside class="pt-side"><div class="pt-k"><b>This week</b><span>'
+    +(ST.cls?esc(clsLabel(ST.cls)):'the school')+'</span></div><div class="pt-week">'+out.join('')+'</div>'
+    +recentHTML()+'</aside>';
+}
+
+/* the days before this one, so a week can be looked over in one glance */
+function recentHTML(){
+  var cls=ST.sel||ST.cls;
+  if(!cls) return '';
+  var ph=(ST.school&&ST.school.diaryPhotos)||{};
+  var rows=Object.keys(ph).map(function(k){ return ph[k]; }).filter(function(r){
+    return r&&r.c===cls&&r.d&&r.d<ST.date;
+  });
+  rows.sort(function(a,b){ return String(b.d).localeCompare(String(a.d)); });
+  rows=rows.slice(0,5);
+  if(!rows.length) return '';
+  var h='<div class="pt-recent"><div class="pt-k"><b>Before this</b><span>tap a day</span></div>';
+  rows.forEach(function(r){
+    var note=String(r.note||'').trim();
+    var x=parseISO(r.d)||new Date();
+    h+='<button class="pt-day-row" data-pt="go" data-date="'+esc(r.d)+'">'
+      +'<b>'+x.getDate()+' '+esc(MONS[x.getMonth()])+'</b>'
+      +'<span>'+esc(note||(r.p?'Photo only':'No note'))+'</span><i></i></button>';
+  });
+  return h+'</div>';
+}
+function render(){
+  var host=document.getElementById('portal');
+  if(!host) return;
+  var rest=document.getElementById('ptRest');
+  if(!S){
+    rest.innerHTML='<article class="pt-card"><div class="pt-empty">'+SV.book
+      +'<b>Please sign in</b><span>The diary is for the school\u2019s own teachers and children.</span>'
+      +'<p style="margin-top:14px"><a href="user-login.html" style="color:#A9750F;font-weight:800">Go to the sign in page</a></p>'
+      +'</div></article>';
+    return;
+  }
+  if(!ST.ready){
+    rest.innerHTML='<div class="pt-load"><i></i>Opening the diary\u2026</div>';
+    return;
+  }
+  var recs=ST.days[ST.date]||recsFromSchool(ST.date);
+  var main;
+  if(!ST.days[ST.date]){
+    main='<article class="pt-card"><div class="pt-load" style="padding:34px 20px;justify-content:center">'
+      +'<i></i>Looking for that day\u2019s diary\u2026</div></article>';
+  }else if(ST.sel) main=cardHTML(recs[ST.sel],ST.sel);
+  else if(ST.cls) main=cardHTML(recs[ST.cls],ST.cls);
+  else main=schoolHTML(recs);
+  rest.innerHTML=dayHTML()+'<div class="pt-grid"><div>'+main+'</div>'+weekHTML(recs)+'</div>';
+  paintPhoto();
+}
+function paintPhoto(){
+  var img=document.getElementById('ptImg');
+  if(!img) return;
+  var cls=ST.sel||ST.cls;
+  photoURL(ST.date,cls).then(function(u){
+    if(u){ img.src=u; img.classList.add('on'); }
+    else{
+      var shot=img.parentNode;
+      if(shot){
+        shot.removeAttribute('data-pt');
+        shot.style.cursor='default';
+        var z=shot.querySelector('.pt-zoom');
+        if(z) z.innerHTML='No photo here';
+      }
+    }
+  });
+}
+
+/* ---------- the whole photo ---------- */
+var full=null;
+function openFull(cls){
+  var k=ST.date+'|'+cls;
+  var u=ST.photos[k];
+  if(!u){ photoURL(ST.date,cls).then(function(x){ if(x) openFull(cls); }); return; }
+  if(!full){
+    full=document.createElement('div');
+    full.className='pt-full';
+    full.innerHTML='<div class="pt-fbar"><button class="pt-fclose" aria-label="Close">'+SV.x+'</button>'
+      +'<div class="pt-fcap"><b></b><span></span></div></div><div class="pt-fimg"><img alt=""></div>';
+    document.body.appendChild(full);
+    full.querySelector('.pt-fclose').addEventListener('click',closeFull);
+    full.addEventListener('click',function(e){ if(e.target===full) closeFull(); });
+  }
+  full.querySelector('.pt-fcap b').textContent=clsLabel(cls);
+  full.querySelector('.pt-fcap span').textContent=prettyDate(ST.date);
+  full.querySelector('.pt-fimg img').src=u;
+  full.classList.remove('closing');
+  full.classList.add('on');
+  document.documentElement.style.overflow='hidden';
+  try{ history.pushState({ptFull:1},''); }catch(e){}
+  window.__ptFull=1;
+}
+function closeFull(){
+  if(!full||!full.classList.contains('on')) return;
+  full.classList.add('closing');
+  document.documentElement.style.overflow='';
+  setTimeout(function(){ full.classList.remove('on','closing'); },190);
+  if(window.__ptFull){ window.__ptFull=0; }
+}
+window.addEventListener('popstate',function(){
+  if(full&&full.classList.contains('on')){ window.__ptFull=0; closeFull(); }
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target&&e.target.closest?e.target.closest('[data-pt]'):null;
+  if(!el) return;
+  var act=el.getAttribute('data-pt');
+  if(act==='prev'){ ST.date=addDays(ST.date,-1); ST.sel=''; loadDay(); return; }
+  if(act==='next'){ ST.date=addDays(ST.date,1); ST.sel=''; loadDay(); return; }
+  if(act==='go'){ ST.date=el.getAttribute('data-date'); ST.sel=''; loadDay(); return; }
+  if(act==='pick'){ ST.sel=el.getAttribute('data-cls'); render(); return; }
+  if(act==='full'){ openFull(el.getAttribute('data-cls')); return; }
+},false);
+
+function loadDay(){
+  render();
+  dayRecords(ST.date).then(function(){ render(); });
+}
+
+/* ---------- start ---------- */
+function boot(){
+  var host=document.getElementById('portal');
+  if(!host) return;
+  if(!S){ render(); return; }
+  render();
+  loadSchool().then(function(school){
+    ST.school=school||{};
+    ST.cls=resolveClass(ST.school);
+    ST.ready=true;
+    var w=document.getElementById('who');
+    if(w) w.textContent=(S&&S.name)||'Welcome';
+    var host2=document.getElementById('portal');
+    if(host2){
+      var head=host2.querySelector('.pt-head');
+      if(head) head.outerHTML=headHTML();
+    }
+    render();
+    return dayRecords(ST.date).then(function(){ render(); });
+  }).catch(function(){
+    ST.ready=true; render();
+  });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else boot();
+
+})();
+
 </script>
 </body>
 </html>
