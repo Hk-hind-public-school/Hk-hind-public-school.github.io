@@ -22,6 +22,15 @@
     var s = String(url || '');
     return s.indexOf('firebaseio.com') >= 0 || s.indexOf('/school/') >= 0;
   }
+  /* a write is allowed only when a person did something on the page just before
+     it: a tap, a click, a key, a change. The load-time push and the cleanup run
+     with no gesture behind them and are refused. */
+  var lastGesture = 0;
+  var WINDOW_MS = 8000;
+  function touched() { lastGesture = Date.now(); }
+  ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown', 'change', 'submit', 'input']
+    .forEach(function (ev) { try { document.addEventListener(ev, touched, true); } catch (e) {} });
+  function afterGesture() { return lastGesture && (Date.now() - lastGesture) < WINDOW_MS; }
   function refuse(url, method) {
     try { window.__hkWritesBlocked.push(String(method) + ' ' + String(url).slice(0, 120)); } catch (e) {}
     return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -30,7 +39,7 @@
     var _f = window.fetch.bind(window);
     window.fetch = function (url, opts) {
       var m = String((opts && opts.method) || 'GET').toUpperCase();
-      if (m !== 'GET' && m !== 'HEAD' && isDb(url)) return refuse(url, m);
+      if (m !== 'GET' && m !== 'HEAD' && isDb(url) && !afterGesture()) return refuse(url, m);
       return _f.apply(null, arguments);
     };
   }
@@ -42,7 +51,7 @@
       return _open.apply(this, arguments);
     };
     XMLHttpRequest.prototype.send = function () {
-      if (this.__hkM !== 'GET' && this.__hkM !== 'HEAD' && isDb(this.__hkU)) {
+      if (this.__hkM !== 'GET' && this.__hkM !== 'HEAD' && isDb(this.__hkU) && !afterGesture()) {
         try { window.__hkWritesBlocked.push(this.__hkM + ' ' + String(this.__hkU).slice(0, 120)); } catch (e) {}
         try { this.abort(); } catch (e) {}
         return;
@@ -53,7 +62,7 @@
   if (navigator.sendBeacon) {
     var _b = navigator.sendBeacon.bind(navigator);
     navigator.sendBeacon = function (u, d) {
-      if (isDb(u)) { try { window.__hkWritesBlocked.push('BEACON ' + String(u).slice(0, 120)); } catch (e) {} return true; }
+      if (isDb(u) && !afterGesture()) { try { window.__hkWritesBlocked.push('BEACON ' + String(u).slice(0, 120)); } catch (e) {} return true; }
       return _b(u, d);
     };
   }
