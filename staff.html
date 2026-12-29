@@ -9756,5 +9756,597 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   }catch(e){}
 })();
 </script>
+<style id="hk-staff">
+/* ============================================================================
+   staff.html - the people of the school, by type
+   A tab for each kind of person (Teachers, Drivers, and any type she adds on
+   Main). One card per person: the name, the ID they sign in with, a small
+   Delete at the top of the card, and Details below it.
+   No boxes inside boxes, hairline rules, quiet labels, serif names.
+   ============================================================================ */
+.sf-body{padding-bottom:34px}
+.sf-page{max-width:980px;margin:0 auto}
+
+/* ---------- the register head: the crest, the school, a gold double rule ---------- */
+.sf-head{display:flex;align-items:center;gap:11px;padding:4px 0 13px}
+.sf-crest{flex:0 0 auto;width:32px;height:36px}
+.sf-crest svg{width:100%;height:100%;display:block}
+.sf-head-t b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy);
+  letter-spacing:.012em;line-height:1.2}
+.sf-head-t span{display:block;margin-top:2px;font-size:.59375rem;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--gold-d);line-height:1.3}
+
+/* ---------- the filters: one arched plate for each kind of person ---------- */
+.sf-tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  margin:0 -16px;padding:0 16px;border-bottom:2px solid var(--gold-line);scrollbar-width:none}
+@media(min-width:820px){.sf-tabs{margin-left:-28px;margin-right:-28px;padding:0 28px}}
+.sf-tabs::-webkit-scrollbar{display:none}
+.sf-tab{flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;
+  padding:8px 13px 9px;margin-bottom:-2px;border:1px solid transparent;border-bottom:0;
+  border-radius:13px 13px 0 0;background:none;color:var(--muted);white-space:nowrap}
+.sf-tab svg{width:16px;height:16px;opacity:.6;flex:0 0 auto}
+.sf-tab .n{font-family:var(--serif);font-size:.9375rem;font-weight:600;letter-spacing:.006em}
+.sf-tab .c{font-size:.6875rem;font-weight:700;color:#A39B88;font-variant-numeric:tabular-nums;
+  background:#F1EADA;border-radius:999px;padding:1px 7px;min-width:20px;text-align:center;line-height:1.5}
+.sf-tab.on{background:var(--surface);border-color:var(--gold-line);color:var(--navy);
+  box-shadow:inset 0 2px 0 var(--gold)}
+.sf-tab.on svg{opacity:1;color:var(--gold-d)}
+.sf-tab.on .c{background:var(--gold-soft);color:var(--gold-d)}
+
+/* ---------- one quiet line under the tabs ---------- */
+.sf-line{margin:14px 0 12px;font-size:.8125rem;color:var(--muted);line-height:1.4;
+  font-variant-numeric:tabular-nums}
+.sf-line b{font-weight:600;color:var(--ink-2)}
+
+/* ---------- the people ---------- */
+.sf-list{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:820px){.sf-list{grid-template-columns:1fr 1fr;gap:12px}}
+.sf-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:13px 15px 9px}
+.sf-h{display:flex;align-items:flex-start;gap:10px}
+.sf-med{flex:0 0 auto;width:38px;height:42px;border-radius:19px 19px 7px 7px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#FFFEFB 0%,#F5EEDF 100%);border:1px solid var(--gold-line);
+  font-family:var(--serif);font-size:.8125rem;font-weight:600;color:var(--navy);letter-spacing:.03em;
+  font-variant-numeric:lining-nums}
+.sf-hx{flex:1 1 auto;min-width:0}
+.sf-n{min-width:0;font-family:var(--serif);font-weight:600;font-size:1.0625rem;
+  line-height:1.25;letter-spacing:.004em;color:var(--navy);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-del{flex:0 0 auto;width:32px;height:32px;margin:-6px -8px 0 0;display:grid;place-items:center;
+  border-radius:8px;color:#B0A897;background:none}
+.sf-del:active{background:var(--danger-soft);color:var(--danger)}
+.sf-del svg{width:15px;height:15px}
+.sf-id{margin-top:3px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;
+  font-size:.75rem;color:var(--muted);letter-spacing:.02em}
+.sf-id b{font-size:.8125rem;font-weight:700;letter-spacing:.09em;color:var(--ink)}
+.sf-pin{font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.sf-setid{font-size:.75rem;font-weight:600;color:var(--gold-d);letter-spacing:.02em;
+  border-bottom:1px solid rgba(169,117,15,.35);padding:1px 0;background:none}
+.sf-rows{margin:8px 0 0 48px;display:flex;flex-direction:column;gap:3px}
+.sf-r{display:flex;gap:10px;align-items:baseline;font-size:.8125rem;line-height:1.4}
+.sf-r span{flex:0 0 68px;font-size:.625rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#A8AFBA;padding-top:2px}
+.sf-r b{font-weight:600;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sf-r i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-2);font-weight:600}
+.sf-f{margin:10px 0 0 48px;padding-top:7px;border-top:1px solid rgba(1,32,79,.07);display:flex;align-items:center}
+.sf-details{display:inline-flex;align-items:center;gap:4px;background:none;padding:3px 0;
+  font-size:.8125rem;font-weight:600;color:var(--gold-d);letter-spacing:.01em}
+.sf-details:active{opacity:.7}
+.sf-details svg{width:14px;height:14px}
+
+/* ---------- nothing yet ---------- */
+.sf-empty{padding:34px 10px 30px;text-align:center}
+.sf-empty .sf-eic{display:inline-grid;place-items:center;width:50px;height:56px;margin:0 auto 13px;
+  border-radius:25px 25px 9px 9px;border:1px solid var(--gold-line);
+  background:linear-gradient(180deg,#FFFEFB 0%,#F5EEDF 100%);color:var(--gold-d)}
+.sf-empty .sf-eic svg{width:21px;height:21px}
+.sf-empty b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy)}
+.sf-empty span{display:block;margin-top:7px;font-size:.8125rem;color:var(--muted);line-height:1.5}
+.sf-foot{margin:20px 0 0;font-size:.75rem;color:#9AA0AB;line-height:1.55}
+
+/* ---------- the sheet ---------- */
+.sf-sh-t{font-family:var(--serif);font-size:1.1875rem;font-weight:600;color:var(--navy);line-height:1.2}
+.sf-sh-s{margin-top:4px;font-size:.75rem;color:var(--muted);letter-spacing:.03em}
+.sf-grid{display:grid;gap:10px;margin-top:14px;grid-template-columns:1fr}
+@media(min-width:560px){.sf-grid.two{grid-template-columns:1fr 1fr}}
+.sf-grid.pair{grid-template-columns:1fr 1fr;gap:8px}
+.sf-sh-h{display:flex;align-items:flex-start;gap:10px}
+.sf-sh-h>div{flex:1 1 auto;min-width:0}
+.sf-sh-x{flex:0 0 auto;width:34px;height:34px;margin:-6px -8px 0 0;display:grid;place-items:center;
+  border-radius:9px;color:#9AA0AB;background:none}
+.sf-sh-x svg{width:17px;height:17px}
+.sf-fld label{display:block;font-size:.625rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:#98A0AE;margin-bottom:5px}
+.sf-in{width:100%;min-height:46px;border:1px solid var(--line-strong);border-radius:11px;padding:10px 12px;
+  font:inherit;font-size:1rem;line-height:1.4;background:var(--surface);color:var(--ink)}
+.sf-in:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.sf-sec{margin-top:18px;padding-top:13px;border-top:1px solid var(--line)}
+.sf-sec>b{display:block;font-size:.625rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:#98A0AE}
+.sf-note{margin:9px 0 0;font-size:.75rem;color:var(--muted);line-height:1.5}
+.sf-act{display:flex;gap:9px;margin-top:16px}
+.sf-act .btn{flex:1 1 0}
+.sf-danger{margin-top:20px;padding-top:13px;border-top:1px solid var(--line)}
+.sf-delbtn{background:none;font-size:.8125rem;font-weight:600;color:var(--danger);padding:4px 0}
+.sf-delbtn:active{opacity:.7}
+</style>
+<script id="hk-staff-js">
+/* ============================================================================
+   staff.html - the people, by type
+   ----------------------------------------------------------------------------
+   The tabs are not written into this file. They come from the school's own
+   record: Teachers and Drivers, plus every type she makes on Main (a Peon, a
+   Maid), so the day she adds one its tab is here.
+
+   A card carries the name, the ID the person signs in with, a small Delete at
+   the top, and Details below. The ID on the card and the ID the user side
+   accepts are the same value, read from the same place (auth.creds) and
+   written from the same sheet, so they cannot drift apart.
+
+   Delete asks twice before anyone is removed.
+
+   Nothing is here until it is added. A name added on Main arrives by itself:
+   another tab on this phone at once, another phone within half a minute.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (!window.VIEWS) return;
+
+  var FB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+  var ST = { tab: 'teachers', g: '', id: '' };
+  var _saveRaw = null;
+
+  /* ---------- the kinds of people ---------- */
+  function types() {
+    var out = [
+      { k: 'teachers', n: 'Teachers', ic: function () { return I.teacher; } },
+      { k: 'drivers', n: 'Drivers', ic: function () { return I.bus; } }
+    ];
+    var extra = Array.isArray(db.staffTypes) ? db.staffTypes : [];
+    extra.forEach(function (t) {
+      if (!t || !t.k || !t.n) return;
+      if (t.k === 'teachers' || t.k === 'drivers' || t.k === 'students') return;
+      out.push({ k: t.k, n: t.n, ic: function () { return I.staff || I.teacher; } });
+    });
+    return out;
+  }
+  function typeOne(k) {
+    if (k === 'teachers') return 'Teacher';
+    if (k === 'drivers') return 'Driver';
+    var n = typeName(k);
+    return n;
+  }
+  function typeName(k) {
+    var t = types().filter(function (x) { return x.k === k; })[0];
+    return t ? t.n : 'Staff';
+  }
+  function listOf(k) { if (!Array.isArray(db[k])) db[k] = []; return db[k]; }
+  function person(g, id) { return listOf(g).filter(function (p) { return p && p.id === id; })[0] || null; }
+  function creds(p) { return (db.auth && db.auth.creds && db.auth.creds[p.id]) || null; }
+  function byName(a, b) { return String(a.name || '').localeCompare(String(b.name || '')); }
+
+  /* everybody, whatever their type: an ID must be unique across all of them */
+  function findAny(pid) {
+    var found = null;
+    types().forEach(function (t) {
+      listOf(t.k).forEach(function (p) { if (p && p.id === pid) found = p; });
+    });
+    return found;
+  }
+
+  /* ---------- the bus a driver keeps ---------- */
+  function vehiclesOf(pid) {
+    var vs = Array.isArray(db.vehicles) ? db.vehicles : [];
+    return vs.filter(function (v) { return v && v.driverId === pid; });
+  }
+  function busOf(p) {
+    var v = vehiclesOf(p.id)[0];
+    return (v && v.bus) || p.vehicle || '';
+  }
+  function routeOf(p) {
+    var v = vehiclesOf(p.id)[0];
+    return (v && v.route) || p.route || '';
+  }
+  function kidsOf(p) {
+    var vs = vehiclesOf(p.id);
+    if (vs.length) {
+      var n = vs.reduce(function (a, v) { return a + (Number(v.children) || 0); }, 0);
+      return n;
+    }
+    var kids = Array.isArray(db.students) ? db.students : [];
+    var bus = String(p.vehicle || '').trim().toLowerCase();
+    if (!bus) return 0;
+    return kids.filter(function (s) {
+      return s && String(s.bus || s.vehicle || '').trim().toLowerCase() === bus;
+    }).length;
+  }
+  function routeFmt(r) {
+    var s = String(r || '').trim();
+    if (!s) return '';
+    return s.replace(/\s+-\s+/g, ' \u2192 ').replace(/\s+to\s+/i, ' \u2192 ');
+  }
+
+  /* ---------- a login suggestion, so one tap gives a person their ID ---------- */
+  function suggestId(name) {
+    var base = String(name || '').trim().split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (!base) base = 'STAFF';
+    base = base.slice(0, 12);
+    var taken = {};
+    Object.keys((db.auth && db.auth.creds) || {}).forEach(function (k) {
+      var other = findAny(k);
+      if (other) taken[String((db.auth.creds[k] || {}).id || '').toUpperCase()] = 1;
+    });
+    if (!taken[base]) return base;
+    for (var i = 2; i < 90; i++) { if (!taken[base + i]) return base + i; }
+    return base + Date.now().toString().slice(-3);
+  }
+  function suggPin() { return String(Math.floor(1000 + Math.random() * 9000)); }
+
+  /* ---------- the view ---------- */
+  var CREST = '<svg viewBox="0 0 44 48" fill="none" aria-hidden="true">'
+    + '<path d="M22 2.5l17 6.2v13.6c0 10.6-7.2 18.9-17 23.2C12.2 41.2 5 32.9 5 22.3V8.7L22 2.5z" fill="#01204F"/>'
+    + '<path d="M22 6.2l13.4 4.9v11.2c0 8.6-5.7 15.4-13.4 19-7.7-3.6-13.4-10.4-13.4-19V11.1L22 6.2z" fill="none" stroke="#F1A504" stroke-width="1.1" opacity=".85"/>'
+    + '<text x="22" y="26.5" text-anchor="middle" font-family="Georgia,serif" font-size="12.5" font-weight="bold" fill="#F1A504">HK</text></svg>';
+
+  function registerHead() {
+    return '<div class="sf-head"><span class="sf-crest">' + CREST + '</span>'
+      + '<div class="sf-head-t"><b>Staff register</b>'
+      + '<span>H.K. Hind Public School &middot; Session ' + esc(db.session || '2027-28') + '</span></div></div>';
+  }
+
+  function tabStrip(ts) {
+    var h = '<div class="sf-tabs" role="tablist" aria-label="Kind of staff">';
+    ts.forEach(function (t) {
+      var on = t.k === ST.tab;
+      h += '<button class="sf-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false')
+        + '" data-sf="tab" data-k="' + esc(t.k) + '">' + t.ic()
+        + '<span class="n">' + esc(t.n) + '</span>'
+        + '<span class="c">' + listOf(t.k).length + '</span></button>';
+    });
+    return h + '</div>';
+  }
+
+  function countLine(g, list) {
+    if (!list.length) return '';
+    var noLogin = list.filter(function (p) { return !(creds(p) && creds(p).id); }).length;
+    var msg;
+    if (!signsIn(g)) msg = 'Their details show here and on the attendance page.';
+    else if (noLogin === list.length && list.length === 1) msg = 'No login yet. Open Details and give them one.';
+    else if (noLogin) msg = noLogin + (noLogin === 1 ? ' of them has no login yet' : ' of them have no login yet') + '. Open Details to set it.';
+    else msg = 'Everyone here has an ID they can sign in with.';
+    return '<div class="sf-line">' + esc(msg) + '</div>';
+  }
+
+  function signsIn(g) { return g === 'teachers' || g === 'drivers'; }
+  function idLine(g, p) {
+    if (!signsIn(g)) return '';
+    var c = creds(p);
+    if (c && c.id) {
+      return '<div class="sf-id"><span>ID <b>' + esc(c.id) + '</b></span>'
+        + (c.pin ? '<span class="sf-pin">PIN ' + esc(c.pin) + '</span>' : '') + '</div>';
+    }
+    return '<div class="sf-id"><button class="sf-setid" data-sf="details" data-g="' + esc(g)
+      + '" data-id="' + esc(p.id) + '">No login yet &middot; set the ID</button></div>';
+  }
+
+  function telOf(p) {
+    var t = String(p.phone || '').trim();
+    if (!t) return '';
+    return '<a href="tel:' + esc(t.replace(/[^0-9+]/g, '')) + '" style="color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--gold-line)">' + esc(t) + '</a>';
+  }
+
+  function rowsFor(g, p) {
+    var out = [];
+    if (g === 'teachers') {
+      var what = [p.subject || '', p.classes ? 'Classes ' + p.classes : ''].filter(Boolean).join(' \u00b7 ');
+      if (what) out.push(['Teaches', esc(what)]);
+      if (p.qualification) out.push(['Qualified', esc(p.qualification)]);
+      if (p.phone) out.push(['Phone', telOf(p)]);
+    } else if (g === 'drivers') {
+      var bus = busOf(p), route = routeOf(p), kids = kidsOf(p);
+      out.push(['Bus', bus ? esc(bus) : '<span style="color:#A8AFBA">not set</span>']);
+      out.push(['Route', route ? esc(routeFmt(route)) : '<span style="color:#A8AFBA">not set</span>']);
+      out.push(['Children', '<i>' + kids + '</i> on this bus']);
+      if (p.phone) out.push(['Phone', telOf(p)]);
+    } else {
+      if (p.role) out.push(['Does', esc(p.role)]);
+      if (p.phone) out.push(['Phone', telOf(p)]);
+    }
+    if (!out.length) return '';
+    return '<div class="sf-rows">' + out.map(function (r) {
+      return '<div class="sf-r"><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  function card(g, p) {
+    var nm = p.name || 'No name';
+    return '<article class="sf-card">'
+      + '<div class="sf-h"><span class="sf-med">' + esc(initials(nm)) + '</span>'
+      + '<div class="sf-hx"><div class="sf-n">' + esc(nm) + '</div>' + idLine(g, p) + '</div>'
+      + '<button class="sf-del" data-sf="del" data-g="' + esc(g) + '" data-id="' + esc(p.id) + '"'
+      + ' aria-label="Delete ' + esc(nm) + '" title="Delete">' + I.trash + '</button></div>'
+      + rowsFor(g, p)
+      + '<div class="sf-f"><button class="sf-details" data-sf="details" data-g="' + esc(g) + '" data-id="' + esc(p.id) + '">'
+      + 'Details ' + I.chev + '</button></div>'
+      + '</article>';
+  }
+
+  function emptyFor(g) {
+    var t = types().filter(function (x) { return x.k === g; })[0];
+    return '<div class="sf-empty"><span class="sf-eic">' + (t ? t.ic() : I.staff) + '</span>'
+      + '<b>No ' + esc(String(typeName(g)).toLowerCase()) + ' yet</b>'
+      + '<span>Anyone added on Main comes up here by itself, '
+      + (signsIn(g) ? 'with their ID and their details.' : 'with their details.') + '</span></div>';
+  }
+
+  function view() {
+    var ts = types();
+    if (!ts.filter(function (x) { return x.k === ST.tab; }).length) ST.tab = 'teachers';
+    var list = listOf(ST.tab).slice().sort(byName);
+    var people = ts.reduce(function (a, t) { return a + listOf(t.k).length; }, 0);
+    var h = header({ title: 'Staff', sub: people + (people === 1 ? ' person' : ' people') });
+    h += '<div class="body sf-body"><div class="sf-page">';
+    h += registerHead();
+    h += tabStrip(ts);
+    h += countLine(ST.tab, list);
+    h += list.length
+      ? '<div class="sf-list">' + list.map(function (p) { return card(ST.tab, p); }).join('') + '</div>'
+      : emptyFor(ST.tab);
+    h += '<p class="sf-foot">The ID on a card is the one that person signs in with. '
+      + 'A name added here or on Main shows on Main, on the attendance page and in that person&rsquo;s own login.</p>';
+    h += '</div></div>';
+    return h;
+  }
+
+  /* ---------- the sheet: details, the login, and the two questions ---------- */
+  function fld(k, label, value, wide) {
+    return '<div class="sf-fld"' + (wide ? ' style="grid-column:1/-1"' : '') + '>'
+      + '<label for="sf_f_' + k + '">' + esc(label) + '</label>'
+      + '<input class="sf-in" id="sf_f_' + k + '" value="' + esc(value == null ? '' : value) + '"></div>';
+  }
+  function val(k) {
+    var e = document.getElementById('sf_f_' + k);
+    return e ? String(e.value || '').trim() : '';
+  }
+
+  function openDetails(g, id) {
+    var p = person(g, id); if (!p) return;
+    ST.g = g; ST.id = id;
+    var c = creds(p) || {};
+    var h = '<div class="sf-sh-h"><div><div class="sf-sh-t">' + esc(p.name || 'No name') + '</div>'
+      + '<div class="sf-sh-s">' + esc(typeOne(g)) + (c.id ? ' &middot; ID ' + esc(c.id) : '') + '</div></div>'
+      + '<button class="sf-sh-x" data-act="close" aria-label="Close">' + I.x + '</button></div>';
+
+    h += '<div class="sf-grid two">';
+    h += fld('name', 'Name', p.name, true);
+    if (g === 'teachers') {
+      h += fld('subject', 'Subject', p.subject);
+      h += fld('classes', 'Classes taught', p.classes);
+      h += fld('phone', 'Phone', p.phone);
+      h += fld('qualification', 'Qualification', p.qualification);
+      h += fld('salary', 'Monthly salary', N(p.salary) ? p.salary : '');
+    } else if (g === 'drivers') {
+      h += fld('bus', 'Bus number', busOf(p), true);
+      h += fld('route', 'Route, from where to where', routeOf(p), true);
+      h += fld('children', 'Children on this bus', kidsOf(p));
+      h += fld('phone', 'Phone', p.phone);
+    } else {
+      h += fld('role', 'What they do', p.role || typeName(g), true);
+      h += fld('phone', 'Phone', p.phone);
+    }
+    h += '</div>';
+
+    if (signsIn(g)) {
+      h += '<div class="sf-sec"><b>Login for this person</b>'
+        + '<div class="sf-grid pair">'
+        + fld('loginId', 'ID they sign in with', c.id || suggestId(p.name))
+        + fld('pin', 'PIN', c.pin || suggPin())
+        + '</div>'
+        + '<p class="sf-note">This is the same ID printed on their card. Give it with the PIN and they can open their own screens.</p></div>';
+    } else {
+      h += '<p class="sf-note" style="margin-top:14px">Their details show here and on the attendance page. '
+        + 'Signing in with an ID is only for teachers and drivers.</p>';
+    }
+
+    h += '<div class="sf-act"><button class="btn btn-primary" data-sf="save">Save</button>'
+      + '<button class="btn btn-ghost" data-act="close">Cancel</button></div>';
+
+    h += '<div class="sf-danger"><button class="sf-delbtn" data-sf="del" data-g="' + esc(g) + '" data-id="' + esc(p.id) + '">'
+      + 'Delete ' + esc(p.name || 'this person') + '</button></div>';
+
+    openSheet(h);
+  }
+
+  function saveDetails() {
+    var g = ST.g, id = ST.id, p = person(g, id);
+    if (!p) { closeSheet(); return; }
+    var name = val('name');
+    if (!name) { toast('Write the name first'); return; }
+    var loginId = signsIn(g) ? val('loginId').replace(/\s+/g, '') : '';
+    var pin = signsIn(g) ? val('pin').replace(/\s+/g, '') : '';
+
+    if (loginId) {
+      var clash = null;
+      Object.keys((db.auth && db.auth.creds) || {}).forEach(function (k) {
+        if (k === id || clash) return;
+        var other = db.auth.creds[k] || {};
+        if (String(other.id || '').toUpperCase() !== loginId.toUpperCase()) return;
+        var who = findAny(k);
+        if (who) clash = who;
+      });
+      if (clash) { toast('That ID is already used by ' + (clash.name || 'someone else')); return; }
+      if (pin.length < 4) { toast('The PIN needs at least 4 characters'); return; }
+    }
+
+    p.name = name;
+    if (g === 'teachers') {
+      p.subject = val('subject');
+      p.classes = val('classes');
+      p.phone = val('phone');
+      p.qualification = val('qualification');
+      p.salary = N(val('salary'));
+    } else if (g === 'drivers') {
+      p.phone = val('phone');
+      p.vehicle = val('bus');
+      p.route = val('route');
+      var kidsVal = val('children');
+      saveVehicle(p, kidsVal === '' ? null : N(kidsVal));
+    } else {
+      p.phone = val('phone');
+      p.role = val('role');
+    }
+
+    if (loginId) {
+      if (!db.auth) db.auth = {};
+      if (!db.auth.creds) db.auth.creds = {};
+      var old = db.auth.creds[id] || {};
+      var next = { id: loginId, pin: pin };
+      if (old.changed) next.changed = old.changed;
+      if (old.id !== next.id || old.pin !== next.pin) next.changed = today();
+      db.auth.creds[id] = next;
+    }
+
+    save(); closeSheet(); refresh(true); toast(name + ' saved');
+  }
+
+  function saveVehicle(p, children) {
+    if (!Array.isArray(db.vehicles)) db.vehicles = [];
+    var vs = vehiclesOf(p.id);
+    if (vs.length) {
+      var v = vs[0];
+      if (p.vehicle) v.bus = p.vehicle;
+      if (p.route) v.route = p.route;
+      if (children !== null && !isNaN(children)) v.children = children;
+      return;
+    }
+    if (p.vehicle || p.route || children) {
+      db.vehicles.push({ id: (typeof uid === 'function' ? uid('ve') : 've' + Date.now()), bus: p.vehicle || '', driverId: p.id, route: p.route || '', children: children || 0 });
+    }
+  }
+
+  /* ---------- delete asks twice ---------- */
+  function askFirst(g, id) {
+    var p = person(g, id); if (!p) return;
+    ST.g = g; ST.id = id;
+    openSheet('<div class="sf-sh-t">Delete ' + esc(p.name || 'this person') + '?</div>'
+      + '<div class="sf-sh-s">The name, the ID and the PIN come off the list.</div>'
+      + '<p class="sf-note">Their attendance marks, salary, advances and leave go with them. This is the first of two questions.</p>'
+      + '<div class="sf-act"><button class="btn btn-danger" data-sf="del2">Delete</button>'
+      + '<button class="btn btn-ghost" data-act="close">Keep</button></div>');
+  }
+  function askSecond(g, id) {
+    var p = person(g, id); if (!p) return;
+    openSheet('<div class="sf-sh-t">Are you sure?</div>'
+      + '<div class="sf-sh-s">' + esc(p.name || 'This person') + ' will be gone for good.</div>'
+      + '<p class="sf-note">Nothing brings them back, and their ID stops working at once.</p>'
+      + '<div class="sf-act"><button class="btn btn-danger" data-sf="del3">Yes, delete for good</button>'
+      + '<button class="btn btn-ghost" data-act="close">Keep ' + esc(p.name || 'them') + '</button></div>');
+  }
+  function purge(g, id) {
+    var p = person(g, id); if (!p) return '';
+    var nm = p.name || 'The person';
+    db[g] = listOf(g).filter(function (x) { return x.id !== id; });
+    if (db.auth && db.auth.creds) delete db.auth.creds[id];
+    if (Array.isArray(db.salary)) db.salary = db.salary.filter(function (r) { return r.teacherId !== id; });
+    if (Array.isArray(db.advances)) db.advances = db.advances.filter(function (a) { return a.teacherId !== id; });
+    if (Array.isArray(db.leaves)) db.leaves = db.leaves.filter(function (l) { return (l.teacherId || l.personId) !== id; });
+    if (Array.isArray(db.tsyl)) db.tsyl = db.tsyl.filter(function (c) { return c.teacherId !== id; });
+    if (Array.isArray(db.vehicles)) db.vehicles.forEach(function (v) { if (v && v.driverId === id) v.driverId = ''; });
+    Object.keys(db.att || {}).forEach(function (d) {
+      var day = db.att[d] || {};
+      Object.keys(day).forEach(function (k) { if (day[k] && day[k][id] != null) delete day[k][id]; });
+    });
+    Object.keys(db.stamps || {}).forEach(function (k) { if (String(k).split('|')[2] === id) delete db.stamps[k]; });
+    if (db.auth && db.auth.remember && db.auth.remember.id === id) db.auth.remember = null;
+    save();
+    return nm;
+  }
+
+  /* ---------- taps ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-sf]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-sf');
+    var g = el.getAttribute('data-g'), id = el.getAttribute('data-id');
+
+    if (a === 'tab') { ST.tab = el.getAttribute('data-k') || 'teachers'; refresh(true); return; }
+    if (a === 'details') { openDetails(g, id); return; }
+    if (a === 'save') { saveDetails(); return; }
+    if (a === 'del') { askFirst(g, id); return; }
+    if (a === 'del2') { askSecond(ST.g, ST.id); return; }
+    if (a === 'del3') {
+      var nm = purge(ST.g, ST.id);
+      closeSheet(); refresh(true);
+      toast((nm || 'The person') + ' deleted');
+      return;
+    }
+  }, false);
+
+  /* ---------- Firebase: the same record as every other page ---------- */
+  var pushT = null;
+  function fbSoon() { try { clearTimeout(pushT); pushT = setTimeout(fbPush, 900); } catch (e) {} }
+  function fbPush() {
+    try {
+      var copy = {};
+      Object.keys(db).forEach(function (k) { if (k !== 'auth') copy[k] = db[k]; });
+      db._fbts = Date.now();
+      copy._fbts = db._fbts;
+      fetch(FB + 'data.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(copy) })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function looksDemo(d) {
+    try {
+      if (!d || d.sample !== true) return false;
+      if (!Array.isArray(d.students) || d.students.length !== 16) return false;
+      var s0 = d.students[0] || {};
+      return s0.id === 'st01' && /^Aarav/.test(String(s0.name || ''));
+    } catch (e) { return false; }
+  }
+  function pullAll() {
+    try {
+      fetch(FB + 'data.json?ts=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (remote) {
+          if (!remote || typeof remote !== 'object' || !remote._fbts) return;
+          if (looksDemo(remote)) return;
+          if (!Array.isArray(remote.teachers) || !Array.isArray(remote.students)) return;
+          var rt = Number(remote._fbts) || 0, lt = Number(db._fbts) || 0;
+          if (rt <= lt) return;
+          Object.keys(db).forEach(function (k) { if (k !== 'auth') delete db[k]; });
+          Object.keys(remote).forEach(function (k) { db[k] = remote[k]; });
+          /* the raw save: a record we just read must not be pushed straight back */
+          try { (_saveRaw || save)(); } catch (e) {}
+          try { refresh(true); } catch (e) {}
+        }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* every write on this page travels, the way it does from Main */
+  try {
+    _saveRaw = save;
+    save = function () {
+      var r;
+      try { r = _saveRaw.apply(null, arguments); } catch (e) { r = e; }
+      fbSoon();
+      return r;
+    };
+  } catch (e) {}
+
+  /* ---------- paint, then keep the page in step ---------- */
+  window.VIEWS.staff = view;
+  try { refresh(true); } catch (e) {}
+  pullAll();
+  setInterval(function () { if (!document.hidden) pullAll(); }, 180000);
+  window.addEventListener('focus', pullAll);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pullAll(); });
+  window.addEventListener('storage', function (e) {
+    if (e && e.key && e.key !== 'hkHind.app.v2') return;
+    try { db = load(); } catch (err) {}
+    try { refresh(true); } catch (err) {}
+  });
+})();
+</script>
+
 </body>
 </html>
