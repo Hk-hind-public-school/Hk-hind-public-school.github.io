@@ -1543,6 +1543,174 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
   } catch (e) {}
 })();
 </script>
+<style id="hk-tt">
+/* ============================================================================
+   timetable.html - the week, kept like a school register
+   ----------------------------------------------------------------------------
+   The same language as the arched doors on the home page: navy plaques with a
+   gold keyline and a keystone, a double-ruled page, a ruler under the classes,
+   and a hand for the small notes. Nothing under 11px, nothing boxed in a box.
+   ============================================================================ */
+
+.tt-body{padding-bottom:36px}
+
+/* ---------- the lens: the week, or one teacher ---------- */
+.tt-lens{display:flex;gap:22px;align-items:flex-end;border-bottom:1px solid var(--gold-line);margin:0 0 2px}
+.tt-lens button{position:relative;padding:9px 1px 10px;font-size:0.875rem;font-weight:600;color:var(--muted);
+  letter-spacing:.01em;white-space:nowrap}
+.tt-lens button b{font-weight:700;color:var(--navy)}
+.tt-lens button[aria-pressed="true"]{color:var(--navy)}
+.tt-lens button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--gold);border-radius:2px}
+
+/* ---------- the classes, sitting on a ruler ---------- */
+.tt-classes{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding:9px 0 9px;margin:0 0 4px;
+  background-image:
+    repeating-linear-gradient(to right,rgba(228,214,180,.95) 0 1px,transparent 1px 12px),
+    repeating-linear-gradient(to right,rgba(228,214,180,.6) 0 1px,transparent 1px 60px);
+  background-size:100% 4px,100% 8px;background-position:left bottom,left bottom;background-repeat:no-repeat}
+.tt-classes::-webkit-scrollbar{display:none}
+.tt-c{flex:0 0 auto;position:relative;padding:7px 11px 9px;font-size:0.8125rem;font-weight:600;color:var(--muted);
+  white-space:nowrap;border-radius:8px 8px 0 0}
+.tt-c span{display:block;font-size:0.625rem;font-weight:700;letter-spacing:.1em;color:#9AA3B2;margin-top:1px}
+.tt-c[aria-pressed="true"]{color:var(--navy);background:#FFFDF8}
+.tt-c[aria-pressed="true"]::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:2px;
+  background:var(--gold);border-radius:2px}
+.tt-c[aria-pressed="true"] span{color:var(--gold-ink)}
+
+/* ---------- one quiet line under the strip ---------- */
+.tt-sum{margin:8px 0 2px;font-size:0.75rem;font-weight:500;color:var(--muted);letter-spacing:.015em}
+.tt-sum b{font-weight:700;color:var(--navy)}
+
+/* ---------- the ornament over the page ---------- */
+.tt-orn{display:flex;align-items:center;gap:12px;margin:12px 0 12px}
+.tt-orn::before,.tt-orn::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(228,214,180,0),rgba(228,214,180,1) 22%,rgba(228,214,180,1) 78%,rgba(228,214,180,0))}
+.tt-orn i{width:6px;height:6px;transform:rotate(45deg);background:var(--gold);flex:0 0 auto;
+  box-shadow:0 0 0 3px #FBF7EE,0 0 0 4px rgba(241,165,4,.4)}
+.tt-orn span{font-family:var(--hand);font-size:0.875rem;color:#8A8F7A;letter-spacing:.02em;white-space:nowrap}
+
+/* ---------- the page: ruled paper inside a double rule ---------- */
+.tt-frame{position:relative;padding:14px 12px 10px;border:1px solid rgba(228,214,180,.95);border-radius:3px;
+  background:
+    repeating-linear-gradient(to bottom,rgba(1,32,79,.04) 0 1px,transparent 1px 34px),
+    linear-gradient(180deg,#FFFDF8,#FDF9EF)}
+.tt-frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(228,214,180,.5);
+  border-radius:2px;pointer-events:none}
+
+.tt-week{position:relative;display:grid;grid-template-columns:1fr;gap:0}
+.tt-day{position:relative;padding:0 2px 10px;margin:0 0 14px}
+.tt-day:last-child{margin-bottom:2px}
+
+/* the day on an arched navy plaque, like the doors on the home page */
+.tt-dh{position:relative;margin:0 auto 7px;max-width:212px;padding:20px 8px 9px;text-align:center;
+  border-radius:44% 44% 4px 4px/34% 34% 4px 4px;
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 7px),
+    radial-gradient(120% 90% at 50% -20%,rgba(255,255,255,.10),rgba(255,255,255,0) 60%),
+    linear-gradient(158deg,#134381 0%,#0B2C60 46%,#051A38 100%);
+  box-shadow:inset 0 0 0 1px rgba(241,165,4,.5),inset 0 0 0 3px rgba(241,165,4,.10),
+    inset 0 1px 0 rgba(255,255,255,.16),0 3px 8px -5px rgba(1,32,79,.75)}
+.tt-dh::after{content:"";position:absolute;left:50%;top:7px;width:5px;height:5px;transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(160deg,#FFF6D4,#E8BE55 45%,#8E6A14);box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.tt-dn{display:block;font-family:var(--serif);font-size:0.8125rem;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:#F7E4AE;
+  text-shadow:0 1px 0 rgba(0,0,0,.55),0 -1px 0 rgba(255,255,255,.14),0 0 14px rgba(241,165,4,.28)}
+.tt-day.today .tt-dh{box-shadow:inset 0 0 0 1px rgba(241,165,4,.95),inset 0 0 0 3px rgba(241,165,4,.16),
+    inset 0 1px 0 rgba(255,255,255,.2),0 3px 10px -4px rgba(241,165,4,.55)}
+.tt-day.today .tt-dn{color:#FFEFC4}
+
+/* the quiet line under the plaque: how many, and the plus */
+.tt-dm{display:flex;align-items:center;gap:6px;margin:0 2px 2px}
+.tt-dc{font-size:0.6875rem;font-weight:600;letter-spacing:.04em;color:#9AA3B2}
+.tt-plus{margin-left:auto;width:22px;height:22px;display:grid;place-items:center;color:var(--gold-ink);
+  border-radius:50%;background:rgba(241,165,4,.10)}
+.tt-plus svg{width:12px;height:12px}
+.tt-plus:active{background:rgba(241,165,4,.24)}
+
+/* a period, written on the ruled line */
+.tt-p{display:grid;grid-template-columns:30px 1fr 22px;align-items:center;gap:9px;width:100%;
+  padding:8px 2px;text-align:left;border-top:1px solid rgba(228,214,180,.55)}
+.tt-p:first-of-type{border-top:0}
+.tt-p:active{background:rgba(241,165,4,.07)}
+.tt-pn{position:relative;font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy);
+  text-align:center;line-height:1}
+.tt-pn::after{content:"";position:absolute;left:50%;bottom:-6px;width:11px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-line),transparent);transform:translateX(-50%)}
+.tt-pm{min-width:0}
+.tt-ps{display:block;font-size:0.9375rem;font-weight:600;color:var(--navy);line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-pt{display:block;font-size:0.75rem;font-weight:500;color:var(--muted);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-x{width:22px;height:26px;display:grid;place-items:center;color:#C6CBD4;flex:0 0 auto}
+.tt-x svg{width:15px;height:15px}
+.tt-x:active{color:#B4443C}
+.tt-free{padding:4px 2px 2px;font-family:var(--hand);font-size:0.9375rem;color:#98A0AE}
+
+/* the notebook margin down the left of the page */
+.tt-frame::after{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:1px;
+  background:rgba(178,120,74,.28)}
+
+/* ---------- the teachers ---------- */
+.tt-tlist{margin:2px 0 0}
+.tt-tr{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:11px;width:100%;
+  padding:11px 2px;text-align:left;border-bottom:1px solid rgba(228,214,180,.7)}
+.tt-tr:active{background:rgba(241,165,4,.07)}
+.tt-av{position:relative;width:36px;height:36px;display:grid;place-items:center;
+  border-radius:50% 50% 4px 4px/62% 62% 4px 4px;
+  background:linear-gradient(158deg,#134381,#0B2C60 55%,#051A38);color:#F7E4AE;
+  font-family:var(--serif);font-size:0.75rem;font-weight:700;letter-spacing:.04em;
+  box-shadow:inset 0 0 0 1px rgba(241,165,4,.5),0 2px 5px -3px rgba(1,32,79,.7)}
+.tt-tn{display:block;font-size:0.9375rem;font-weight:600;color:var(--navy);line-height:1.2}
+.tt-ts{display:block;font-size:0.75rem;font-weight:500;color:var(--muted);margin-top:3px}
+.tt-tc{font-family:var(--serif);font-size:1.0625rem;font-weight:600;color:var(--navy)}
+.tt-tc span{display:block;font-family:var(--sans);font-size:0.625rem;font-weight:700;letter-spacing:.1em;
+  color:#9AA3B2;text-align:right;margin-top:1px}
+.tt-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;font-size:0.75rem;font-weight:600;
+  color:var(--gold-ink)}
+.tt-back svg{width:13px;height:13px}
+
+/* ---------- the hand at the foot ---------- */
+.tt-note{margin:14px 0 0;font-family:var(--hand);font-size:0.9375rem;color:#8A8F7A;letter-spacing:.01em;
+  text-align:center}
+
+/* ---------- empty ---------- */
+.tt-empty{padding:30px 8px 26px;text-align:center}
+.tt-empty .e1{font-family:var(--serif);font-size:1.125rem;font-weight:600;color:var(--navy)}
+.tt-empty .e2{font-size:0.8125rem;color:var(--muted);margin:6px auto 0;max-width:250px;line-height:1.5}
+.tt-empty .e3{margin-top:16px}
+
+/* ---------- wide: six days side by side, like the page of the register ---------- */
+@media(min-width:900px){
+  .tt-frame{padding:16px 16px 12px}
+  .tt-week{grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+  .tt-day{padding:0 10px 8px;margin:0}
+  .tt-day + .tt-day{border-left:1px solid rgba(228,214,180,.55)}
+  .tt-day.today{background:linear-gradient(180deg,rgba(241,165,4,.05),rgba(241,165,4,0) 70%)}
+  .tt-dh{padding:18px 6px 8px;max-width:none}
+  .tt-dn{font-size:0.75rem;letter-spacing:.12em}
+  .tt-p{grid-template-columns:24px 1fr 20px;gap:7px;padding:7px 1px}
+  .tt-pn{font-size:1rem}
+  .tt-ps{font-size:0.875rem}
+  .tt-pt{font-size:0.6875rem}
+  .tt-body{max-width:1120px}
+}
+
+/* ---------- paper ---------- */
+@media print{
+  .hdr,.topact,.tt-lens,.tt-classes,.tt-x,.tt-plus,.tt-back,.tt-sum,.tt-note,.tt-orn span,.side,.drawer,.toast{display:none!important}
+  .tt-frame{border:1px solid #999;background:#fff}
+  .tt-frame::after{display:none}
+  .tt-week{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .tt-day + .tt-day{border-left:1px solid #999}
+  .tt-dh{background:#fff!important;box-shadow:none!important;border-bottom:1px solid #999;border-radius:0;padding:2px 0 4px}
+  .tt-dh::after{display:none}
+  .tt-dn,.tt-dc,.tt-ps,.tt-pn{color:#000!important;text-shadow:none}
+  .tt-pt{color:#333}
+}
+
+</style>
 </head>
 <body>
 <div id="app"><div id="stage"></div></div>
@@ -9681,5 +9849,287 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
 </script>
 
+<script id="hk-tt-js">
+/* ============================================================================
+   timetable.html - the week, class by class and teacher by teacher
+   ----------------------------------------------------------------------------
+   Two lenses on the same week:
+     The week   - pick a class, and Monday to Saturday lie open beside each
+                  other on a laptop and one under the other on a phone.
+     Teachers   - every teacher, how many periods they take, and their own week
+                  across all the classes.
+
+   Adding, changing and deleting a period uses the school's own form and the
+   same two-step delete, so nothing new has to be learned.
+
+   The week travels: a period added here reaches the other phones through the
+   school record, and the page pulls it back three minutes at a time while it
+   is on screen, at once when it is picked up again, and at once after a save.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (!window.VIEWS) return;
+
+  var FB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+  var DOW_FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
+
+  var ST = { lens: 'week', teacher: null };
+
+  /* ---------- small helpers ---------- */
+  function ttRows(cls, day) {
+    return (db.tt || []).filter(function (r) {
+      return r && String(r.cls) === String(cls) && r.day === day;
+    }).sort(function (a, b) { return N(a.period) - N(b.period); });
+  }
+  function countFor(cls) {
+    return (db.tt || []).filter(function (r) { return r && String(r.cls) === String(cls); }).length;
+  }
+  function todayDay() {
+    var d = new Date().getDay();                 /* 0 Sunday */
+    return d === 0 ? 'Mon' : DAYS[Math.min(d - 1, DAYS.length - 1)];
+  }
+  function nameOf(t) { return String((t && t.name) || '').trim(); }
+  function key(s) { return String(s || '').trim().toLowerCase(); }
+  function initials(n) {
+    var p = String(n || '').trim().split(/\s+/);
+    return ((p[0] || '')[0] || '?').toUpperCase() + ((p[1] || '')[0] || '').toUpperCase();
+  }
+  function periodsByTeacher() {
+    var map = {}, order = [];
+    (db.teachers || []).forEach(function (t) {
+      var k = key(nameOf(t));
+      if (!k) return;
+      map[k] = { name: nameOf(t), id: t.id, rows: [] };
+      order.push(k);
+    });
+    (db.tt || []).forEach(function (r) {
+      var k = key(r.teacher);
+      if (!k) return;
+      if (!map[k]) { map[k] = { name: String(r.teacher).trim(), id: '', rows: [] }; order.push(k); }
+      map[k].rows.push(r);
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+  function classesOf(rows) {
+    var seen = {}, out = [];
+    rows.forEach(function (r) {
+      var c = String(r.cls);
+      if (!seen[c]) { seen[c] = 1; out.push(c); }
+    });
+    return out.sort(function (a, b) { return clsRank(a) - clsRank(b); });
+  }
+
+  /* ---------- the week of one class ---------- */
+  function dayBlock(cls, day) {
+    var rows = ttRows(cls, day), isToday = day === todayDay();
+    var head = '<div class="tt-dh"><span class="tt-dn">' + DOW_FULL[day] + '</span></div>' +
+      '<div class="tt-dm"><span class="tt-dc">' +
+      (rows.length ? rows.length + (rows.length === 1 ? ' period' : ' periods') : 'free day') +
+      '</span><button class="tt-plus" data-act="add-tt" data-id="' + day + '" aria-label="Add a period on ' +
+      DOW_FULL[day] + '">' + I.plus + '</button></div>';
+    var body = rows.map(function (r) {
+      return '<div class="tt-p" data-act="edit-tt" data-id="' + esc(r.id) + '" tabindex="0" role="button">' +
+        '<span class="tt-pn">' + esc(String(N(r.period))) + '</span>' +
+        '<span class="tt-pm"><span class="tt-ps">' + esc(r.subject || 'Period') + '</span>' +
+        (r.teacher ? '<span class="tt-pt">' + esc(r.teacher) + '</span>' : '') + '</span>' +
+        '<button class="tt-x" data-act="del-tt" data-id="' + esc(r.id) + '" aria-label="Delete this period">' + I.trash + '</button>' +
+        '</div>';
+    }).join('');
+    if (!rows.length) body = '<div class="tt-free">nothing written yet</div>';
+    return '<div class="tt-day' + (isToday ? ' today' : '') + '">' + head + body + '</div>';
+  }
+
+  function weekLens() {
+    var cls = (ui.tt && ui.tt.cls) || CLASSES[0];
+    var n = countFor(cls);
+    var teachers = {};
+    (db.tt || []).forEach(function (r) { if (r && String(r.cls) === String(cls) && r.teacher) teachers[key(r.teacher)] = 1; });
+    var tn = Object.keys(teachers).length;
+
+    var strip = '<div class="tt-classes">' + CLASSES.map(function (c) {
+      var k = countFor(c);
+      return '<button class="tt-c" data-act="tt-cls" data-id="' + esc(c) + '" aria-pressed="' + (String(c) === String(cls)) + '">' +
+        esc(clsLabel(c)) + '<span>' + (k ? k + (k === 1 ? ' period' : ' periods') : 'free') + '</span></button>';
+    }).join('') + '</div>';
+
+    var sum = '<p class="tt-sum">' + esc(clsLabel(cls)) + ' \u00B7 <b>' + n + (n === 1 ? ' period' : ' periods') +
+      '</b> a week' + (tn ? ' \u00B7 ' + tn + (tn === 1 ? ' teacher' : ' teachers') : '') + '</p>';
+
+    var week = '<div class="tt-frame"><div class="tt-week">' +
+      DAYS.map(function (d) { return dayBlock(cls, d); }).join('') + '</div></div>';
+
+    var empty = !n
+      ? '<div class="tt-empty"><div class="e1">No periods yet</div>' +
+        '<div class="e2">Add the first period for ' + esc(clsLabel(cls)) + ', and the week starts filling up here.</div>' +
+        '<div class="e3"><button class="tt-add" data-tt="add">' + I.plus + ' Add the first period</button></div></div>'
+      : '';
+
+    var orn = '<div class="tt-orn"><i></i><span>the week, period by period</span><i></i></div>';
+    var note = n ? '<p class="tt-note">Tap a period to change it. The plus on a day adds another.</p>' : '';
+
+    return strip + sum + orn + (n ? week : '') + empty + note;
+  }
+
+  /* ---------- one teacher's week ---------- */
+  function teacherWeek(t) {
+    var rows = t.rows.slice().sort(function (a, b) {
+      var da = DAYS.indexOf(a.day), db2 = DAYS.indexOf(b.day);
+      if (da !== db2) return da - db2;
+      return N(a.period) - N(b.period);
+    });
+    var days = DAYS.map(function (d) {
+      var list = rows.filter(function (r) { return r.day === d; });
+      if (!list.length) return '';
+      return '<div class="tt-day' + (d === todayDay() ? ' today' : '') + '">' +
+        '<div class="tt-dh"><span class="tt-dn">' + DOW_FULL[d] + '</span></div>' +
+        '<div class="tt-dm"><span class="tt-dc">' + list.length +
+        (list.length === 1 ? ' period' : ' periods') + '</span></div>' +
+        list.map(function (r) {
+          return '<div class="tt-p" data-act="edit-tt" data-id="' + esc(r.id) + '" tabindex="0" role="button">' +
+            '<span class="tt-pn">' + esc(String(N(r.period))) + '</span>' +
+            '<span class="tt-pm"><span class="tt-ps">' + esc(r.subject || 'Period') + '</span>' +
+            '<span class="tt-pt">' + esc(clsLabel(r.cls)) + '</span></span>' +
+            '<span></span></div>';
+        }).join('') + '</div>';
+    }).join('');
+    var cls = classesOf(rows);
+    return '<button class="tt-back" data-tt="back">' + I.back + ' All teachers</button>' +
+      '<p class="tt-sum"><b>' + esc(t.name) + '</b> \u00B7 ' + rows.length +
+      (rows.length === 1 ? ' period' : ' periods') + ' a week' +
+      (cls.length ? ' \u00B7 ' + cls.map(clsLabel).join(', ') : '') + '</p>' +
+      (rows.length ? '<div class="tt-frame"><div class="tt-week">' + days + '</div></div>' : '');
+  }
+
+  function teachersLens() {
+    if (ST.teacher) {
+      var one = periodsByTeacher().filter(function (t) { return key(t.name) === key(ST.teacher); })[0];
+      if (one) return teacherWeek(one);
+      ST.teacher = null;
+    }
+    var list = periodsByTeacher().filter(function (t) { return t.name; });
+    if (!list.length) {
+      return '<div class="tt-empty"><div class="e1">No teachers yet</div>' +
+        '<div class="e2">Anyone added on Main or Staff comes up here by itself.</div></div>';
+    }
+    list.sort(function (a, b) { return b.rows.length - a.rows.length || a.name.localeCompare(b.name); });
+    var rows = list.map(function (t) {
+      var cs = classesOf(t.rows);
+      return '<div class="tt-tr" data-tt="teacher" data-id="' + esc(t.name) + '" tabindex="0" role="button">' +
+        '<span class="tt-av">' + esc(initials(t.name)) + '</span>' +
+        '<span><span class="tt-tn">' + esc(t.name) + '</span>' +
+        '<span class="tt-ts">' + (cs.length ? cs.map(clsLabel).join(' \u00B7 ') : 'No periods yet') + '</span></span>' +
+        '<span class="tt-tc">' + t.rows.length + '<span>' + (t.rows.length === 1 ? 'PERIOD' : 'PERIODS') + '</span></span>' +
+        '</div>';
+    }).join('');
+    return '<p class="tt-sum">Every teacher, and the week each one carries.</p><div class="tt-tlist">' + rows + '</div>';
+  }
+
+  /* ---------- the page ---------- */
+  function view() {
+    var lens = ST.lens;
+    var sub = lens === 'week'
+      ? (clsLabel((ui.tt && ui.tt.cls) || CLASSES[0]) + ' \u00B7 Monday to Saturday')
+      : 'Who teaches when';
+    var head = header({ title: 'Time table', sub: sub, action: { act: 'tt-add', label: 'Add period' } });
+    var tabs = '<div class="tt-lens">' +
+      '<button data-tt="lens" data-v="week" aria-pressed="' + (lens === 'week') + '"><b>The week</b></button>' +
+      '<button data-tt="lens" data-v="teachers" aria-pressed="' + (lens === 'teachers') + '"><b>Teachers</b></button>' +
+      '</div>';
+    return head + '<div class="body tt-body">' + tabs +
+      (lens === 'week' ? weekLens() : teachersLens()) + '</div>';
+  }
+
+  /* ---------- taps ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-tt],[data-act="tt-add"]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'tt-add') {
+      e.preventDefault();
+      openForm('tt', null, { cls: (ui.tt && ui.tt.cls) || CLASSES[0], day: todayDay() });
+      return;
+    }
+    var what = el.getAttribute('data-tt');
+    if (what === 'lens') { ST.lens = el.getAttribute('data-v'); ST.teacher = null; refresh(true); return; }
+    if (what === 'teacher') { ST.teacher = el.getAttribute('data-id'); refresh(true); return; }
+    if (what === 'back') { ST.teacher = null; refresh(true); return; }
+    if (what === 'add') {
+      e.preventDefault();
+      openForm('tt', null, { cls: (ui.tt && ui.tt.cls) || CLASSES[0], day: todayDay() });
+      return;
+    }
+  }, false);
+
+  /* the rows answer the keyboard as well as the finger */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target && e.target.closest ? e.target.closest('.tt-p[data-act],.tt-tr[data-tt]') : null;
+    if (!el) return;
+    e.preventDefault();
+    el.click();
+  }, false);
+
+  window.VIEWS.timetable = view;
+  try { refresh(true); } catch (e) {}
+
+  /* ---------- the week travels ---------- */
+  var pushT = null;
+  function fbPush() {
+    try {
+      var copy = {};
+      Object.keys(db).forEach(function (k) { if (k !== 'auth') copy[k] = db[k]; });
+      db._fbts = Date.now();
+      copy._fbts = db._fbts;
+      return fetch(FB + 'data.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(copy) })
+        .then(function () { try { if (window.HK_PULL) window.HK_PULL(); } catch (e) {} })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function fbSoon() { try { clearTimeout(pushT); pushT = setTimeout(fbPush, 900); } catch (e) {} }
+
+  var _save = save;
+  save = function () {
+    var r;
+    try { r = _save.apply(null, arguments); } catch (e) { r = e; }
+    fbSoon();
+    return r;
+  };
+
+  window.HK_PULL = function () {
+    return fetch(FB + 'data.json?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        if (!remote || typeof remote !== 'object' || !remote._fbts) return false;
+        if (!Array.isArray(remote.teachers) || !Array.isArray(remote.students)) return false;
+        var rt = Number(remote._fbts) || 0, lt = Number(db._fbts) || 0;
+        if (rt <= lt) return false;
+        Object.keys(db).forEach(function (k) { if (k !== 'auth') delete db[k]; });
+        Object.keys(remote).forEach(function (k) { db[k] = remote[k]; });
+        try { _save(); } catch (e) {}
+        try { refresh(true); } catch (e) {}
+        return true;
+      }).catch(function () { return false; });
+  };
+
+  setTimeout(function () {
+    try {
+      window.HK_PULL().then(function (got) {
+        if (got) toast('The week came in from the cloud');
+      });
+    } catch (e) {}
+  }, 500);
+
+  setInterval(function () { if (!document.hidden) { try { window.HK_PULL(); } catch (e) {} } }, 180000);
+  window.addEventListener('focus', function () { if (!document.hidden) { try { window.HK_PULL(); } catch (e) {} } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { window.HK_PULL(); } catch (e) {} } });
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) { try { window.HK_PULL(); } catch (x) {} } });
+  window.addEventListener('storage', function (e) {
+    if (e && e.key && e.key !== 'hkHind.app.v2') return;
+    try { db = load(); } catch (x) {}
+    try { refresh(true); } catch (x) {}
+  });
+})();
+
+</script>
 </body>
 </html>
