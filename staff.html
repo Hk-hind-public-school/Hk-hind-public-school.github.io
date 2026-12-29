@@ -1614,6 +1614,20 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
   }
   function idOf(r) { return isObj(r) && r.id !== undefined && r.id !== null ? String(r.id) : ''; }
 
+  /* ---------- what is a real record, and what is the page's own seed ----------
+     Every page seeds a starter record on a fresh device. That seed is not data:
+     it must never travel. Seeded records carry the ids the school's starter
+     list has always used, so they are recognised here and kept on the device. */
+  var SEED_ID = /^(st\d{2}|te\d{2}|dr\d{2}|it\d{2}|xp\d{2}|ho\d{2}|ex\d{2}|su[a-z0-9]{5,}|ch[a-z0-9]{5,}|cd[a-z0-9]{5,})$/i;
+  var SEEN = 'hkCloudSeen';
+  var syncedBefore = false;
+  try { syncedBefore = localStorage.getItem(SEEN) === '1'; } catch (e) {}
+  function isSeedRecord(r) {
+    var id = idOf(r);
+    return !id || SEED_ID.test(id);
+  }
+  function seenOnce() { try { localStorage.setItem(SEEN, '1'); } catch (e) {} }
+
   /* ---------- tombstones ---------- */
   function gone() { if (!isObj(db._gone)) db._gone = {}; return db._gone; }
   function markGone(key, id) {
@@ -1648,7 +1662,15 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     var out = [], byId = {};
     function put(r, fromCloud) {
       var id = idOf(r);
-      if (!id) { out.push(r); return; }
+      if (!id) {
+        /* a list of plain values: the same value once, never twice */
+        var v = String(r);
+        for (var k = 0; k < out.length; k++) {
+          if (idOf(out[k]) === '' && String(out[k]) === v) return;
+        }
+        out.push(r);
+        return;
+      }
       if (isGone(key, id, recTime(r))) return;
       var have = byId[id];
       if (!have) { byId[id] = r; out.push(r); return; }
@@ -1695,9 +1717,9 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
       if (isObj(a) && isObj(b)) { out[k] = mergeMap(k, a, b); return; }
       if (b === undefined) { out[k] = a; return; }
       if (a === undefined) { out[k] = b; return; }
-      /* a plain value on both sides: this device's copy wins, the cloud is
-         the fallback for everything this device has never touched */
-      out[k] = touched(k) ? a : b;
+      /* a plain value on both sides: only a value this device actually changed
+         since its last sync wins; otherwise the cloud's stands */
+      out[k] = (snap && touched(k)) ? a : b;
     });
     out._gone = mergeGone(local && local._gone, cloud && cloud._gone);
     return out;
@@ -1759,6 +1781,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
           return false;
         }
         if (!Array.isArray(remote.teachers) || !Array.isArray(remote.students)) return false;
+        if (!syncedBefore) { seenOnce(); syncedBefore = true; }
         var before = JSON.stringify(db);
         var merged = mergeRecord(db, remote);
         var changed = JSON.stringify(merged) !== before;
@@ -1793,6 +1816,44 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     return false;
   }
 
+
+  /* ---------- what may travel ----------
+     Never the logins. Never the starter record a page seeds on a fresh device.
+     A device that has never read the cloud sends up only the records it holds
+     that the cloud does not, and only if they are not the seed's own rows. */
+  function payload(merged, cloud) {
+    cloud = isObj(cloud) ? cloud : {};
+    var out = {};
+    Object.keys(merged).forEach(function (k) {
+      if (k === 'auth') return;
+      var v = merged[k];
+      if (k === '_fbts' || k === 'updated') { out[k] = v; return; }
+      if (k === '_gone') {
+        if (syncedBefore && isObj(v) && Object.keys(v).length) out[k] = v;
+        return;
+      }
+
+      if (ARRAYS.indexOf(k) >= 0 && Array.isArray(v)) {
+        var cloudIds = {};
+        (Array.isArray(cloud[k]) ? cloud[k] : []).forEach(function (r) { cloudIds[idOf(r)] = 1; });
+        out[k] = v.filter(function (r) {
+          var id = idOf(r);
+          if (!id) return syncedBefore;
+          if (cloudIds[id]) return true;
+          if (!syncedBefore && isSeedRecord(r)) return false;
+          return true;
+        });
+        if (!out[k].length && !Array.isArray(cloud[k])) delete out[k];
+        return;
+      }
+
+      /* everything else travels only when this device actually changed it since
+         its last sync: a device that has just opened the page has changed nothing */
+      if (snap && touched(k)) out[k] = v;
+    });
+    return out;
+  }
+
   /* ---------- pushing ---------- */
   function pushMerged() {
     if (!_fetch || pushing) return Promise.resolve(false);
@@ -1800,16 +1861,20 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     return _fetch(BASE + 'data.json?ts=' + now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (remote) {
-        var merged = mergeRecord(db, isObj(remote) ? remote : {});
+        var cloud = isObj(remote) ? remote : {};
+        var merged = mergeRecord(db, cloud);
         merged._fbts = now();
         merged.updated = new Date().toISOString();
         db = merged;
         try { if (_saveRaw) _saveRaw(); } catch (e) {}
         takeSnapshot(db);
+        var send = payload(merged, cloud);
+        var real = Object.keys(send).filter(function (k) { return k !== '_fbts' && k !== 'updated'; });
+        if (!real.length) return null;
         return _fetch(BASE + 'data.json', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(merged)
+          body: JSON.stringify(send)
         });
       })
       .then(function () { pushing = false; return true; })
@@ -1822,7 +1887,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     window.fetch = function (url, opts) {
       var s = String(url || '');
       var m = String((opts && opts.method) || 'GET').toUpperCase();
-      if (s.indexOf('firebaseio.com') >= 0 && s.indexOf('data.json') >= 0) {
+      if (s.indexOf('/school/data.json') >= 0) {
         if (m === 'PUT' || m === 'PATCH') return pushMerged();
         /* a read: hand the page the cloud's copy merged with this device's, so
            a page that replaces its record with the cloud's cannot lose what
