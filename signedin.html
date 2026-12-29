@@ -48,7 +48,11 @@
     var _f = window.fetch.bind(window);
     window.fetch = function (url, opts) {
       var s2 = String(url || ''), m = String((opts && opts.method) || 'GET').toUpperCase();
-      if (m !== 'GET' && m !== 'HEAD' && s2.indexOf('/school/data.json') >= 0 && !wholeAllowed) {
+      /* a whole-record write is refused wherever the database lives, not only
+         at the production path: match the module's own BASE, and anything that
+         ends in /data.json */
+      var isWhole = (s2 === BASE) || (s2.indexOf(BASE.split('?')[0]) === 0) || /\/data\.json(\?|$)/.test(s2);
+      if (m !== 'GET' && m !== 'HEAD' && isWhole && !wholeAllowed) {
         try { sent.push('REFUSED whole-record ' + m); } catch (e) {}
         return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
       }
@@ -58,9 +62,14 @@
 
   function now() { return Date.now(); }
   function isObj(v) { return v && typeof v === 'object' && !(v instanceof Array); }
-  function idOf(r) { return isObj(r) && r.id !== undefined && r.id !== null ? String(r.id) : ''; }
+  function idOf(r) {
+    if (!isObj(r)) return '';
+    if (r.id !== undefined && r.id !== null && r.id !== '') return String(r.id);
+    if (r.k !== undefined && r.k !== null && r.k !== '') return String(r.k);   /* staff types: {k,n} */
+    return '';
+  }
   function enc(s) { return encodeURIComponent(String(s)); }
-  function cp(v) { return JSON.parse(JSON.stringify(v)); }
+  function cp(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
 
   ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown', 'change', 'submit', 'input']
     .forEach(function (ev) { try { document.addEventListener(ev, function () { lastGesture = now(); }, true); } catch (e) {} });
@@ -85,7 +94,11 @@
   var PAGE_OWNED = { diaryPhotos: 1, diaryThumbs: 1 };
   function isColl(v, k) {
     if (!ROWS[k]) return false;
-    if (v instanceof Array) return true;
+    if (v instanceof Array) {
+      /* a list of rows, not a list of plain values like the staff types */
+      if (!v.length) return true;
+      return v.every(function (r) { return isObj(r) && idOf(r); });
+    }
     if (!isObj(v)) return false;
     var ks = Object.keys(v);
     if (!ks.length) return false;
@@ -144,44 +157,74 @@
   var SEED_ID = /^(hkm[:\-_]?|st\d{2}|te\d{2}|dr\d{2}|it\d{2}|xp\d{2}|ho\d{2}|ex\d{2}|su[a-z0-9]{5,}|ch[a-z0-9]{5,}|cd[a-z0-9]{5,})/i;
   function isSeedId(id) { return !id || SEED_ID.test(String(id)); }
 
+  /* One change, one path - for every shape the pages actually use.
+       a row list            teachers/<id>
+       a nested map          att/<day>/<group>/<id>
+       a plain list          staffTypes/<index>
+       a plain value         settings/lock
+     Nothing is ever sent as a whole collection. A shape the module does not
+     recognise is named in the console and refused, never swallowed. */
   function diff(oldV, newV, path, out) {
     if (JSON.stringify(oldV) === JSON.stringify(newV)) return out;
-    if (isObj(newV) && isObj(oldV)) {
-      Object.keys(newV).forEach(function (k) { diff(oldV[k], newV[k], path.concat(k), out); });
-      Object.keys(oldV).forEach(function (k) {
-        if (!(k in newV)) out.push({ op: 'del', path: path.concat(k) });
+    var base = path.join('/');
+
+    if (isObj(newV) && (isObj(oldV) || oldV === undefined)) {
+      var oo = isObj(oldV) ? oldV : {};
+      Object.keys(newV).forEach(function (k) { diff(oo[k], newV[k], path.concat(k), out); });
+      Object.keys(oo).forEach(function (k) {
+        if (!(k in newV)) out.push({ op: 'del', path: path.concat(k), gone: path.concat(k) });
       });
       return out;
     }
-    if (newV instanceof Array && oldV instanceof Array) {
-      var base = path.join('/');
-      var km = kmap[base] || {};
-      var oi = {}, ni = {};
-      oldV.forEach(function (r) { var id = idOf(r); if (id) oi[id] = r; });
-      newV.forEach(function (r) { var id = idOf(r); if (id) ni[id] = r; });
-      newV.forEach(function (r) {
-        var id = idOf(r);
-        if (!id) { sent.push('REFUSED row without id on /' + base); return; }
-        if (!oi[id] || JSON.stringify(oi[id]) !== JSON.stringify(r)) {
-          var kk = km[id] || id;                       /* edit the row where it lives */
-          out.push({ op: 'set', path: path.concat(kk), value: r });
-        }
-      });
-      Object.keys(oi).forEach(function (id) {
-        if (ni[id]) return;
-        var kk = km[id] || id;
-        out.push({ op: 'del', path: path.concat(kk), alt: (kk !== id ? path.concat(id) : null),
-                   gone: path.concat(id) });
-      });
+
+    if (newV instanceof Array) {
+      var oldArr = oldV instanceof Array ? oldV : null;
+      var rows = newV.filter(function (r) { return isObj(r) && idOf(r); });
+      var oldRows = (oldArr || []).filter(function (r) { return isObj(r) && idOf(r); });
+      var rowShape = (newV.length === rows.length) &&
+                     (!oldArr || oldArr.length === oldRows.length) &&
+                     (newV.length + (oldArr ? oldArr.length : 0) > 0);
+      if (rowShape) {
+        /* a list of rows: write the row that changed, at its own key */
+        var km = kmap[base] || {};
+        var oi = {};
+        (oldArr || []).forEach(function (r) { var id = idOf(r); if (id) oi[id] = r; });
+        var seen = {};
+        newV.forEach(function (r) {
+          var id = idOf(r);
+          seen[id] = 1;
+          if (!oi[id] || JSON.stringify(oi[id]) !== JSON.stringify(r)) {
+            out.push({ op: 'set', path: path.concat(km[id] || id), value: cp(r) });
+          }
+        });
+        Object.keys(oi).forEach(function (id) {
+          if (seen[id]) return;
+          var kk = km[id] || id;
+          out.push({ op: 'del', path: path.concat(kk), alt: (kk !== id ? path.concat(id) : null),
+                     gone: path.concat(id) });
+        });
+        return out;
+      }
+      /* a plain list of values (staff types, the dashboard order): one path,
+         written as the union of what the cloud holds and what the device has.
+         Index writes used to collide and overwrite the first entry; a union
+         cannot, because the cloud's values are always carried forward. */
+      var union = (oldArr || []).slice();
+      newV.forEach(function (v) { if (union.indexOf(v) < 0) union.push(v); });
+      if (JSON.stringify(union) !== JSON.stringify(oldArr)) {
+        out.push({ op: 'set', path: path, value: union });
+      }
       return out;
     }
-    if (newV instanceof Array || oldV instanceof Array) {
-      /* a list that is not a list of rows: never send it */
-      sent.push('REFUSED list on /' + path.join('/'));
+
+    if (isObj(newV) || newV instanceof Array) {
+      if (!path.length) { console.warn('[hk-sync] refused: whole record at the root'); return out; }
+      console.warn('[hk-sync] unknown shape at /' + base + ' - not sent');
       return out;
     }
-    out.push({ op: 'set', path: path.concat ? path : [], value: newV });
-    if (!path.length) out.pop();                 /* never write the root */
+
+    if (!path.length) { console.warn('[hk-sync] refused: a value at the root'); return out; }
+    out.push({ op: 'set', path: path, value: newV });
     return out;
   }
 
@@ -210,18 +253,27 @@
     var p = Promise.resolve();
     ops.forEach(function (op) {
       p = p.then(function () {
-        if (op.path[0] === 'auth') return null;
-        if (op.path.length < 2) return null;                   /* never a collection or the root */
-        if (op.op === 'set' && isSeedId(op.path[1]) && !fromUser(op)) return null;
+        if (op.path[0] === 'auth') { console.warn('[hk-sync] not sent: auth'); return null; }
+        if (!op.path.length) return null;
+        if (op.op === 'set' && op.path.length === 2 && isSeedId(op.path[1]) && !fromUser(op)) {
+          console.warn('[hk-sync] not sent: demo row /' + op.path.join('/'));
+          return null;
+        }
         if (op.op === 'del' && isSeedId(op.path[1])) return null;
         if (op.op === 'del' && gone[op.path[0]] && gone[op.path[0]][op.path[1]]) return null;
         sent.push(op.op + ' /' + op.path.join('/'));
-        return write(op).catch(function () {});
+        return write(op).catch(function () {
+          /* a write that fails is kept, not dropped: it goes back on the queue
+             and is tried again, so an add made with a weak signal is not lost */
+          op.tries = (op.tries || 0) + 1;
+          if (op.tries <= 12) queue.push(op);
+          else sent.push('GAVE UP ' + op.op + ' /' + op.path.join('/'));
+        });
       });
     });
     return p.then(function () {
       busy = false;
-      if (queue.length) return runQueue();
+      if (queue.length) { setTimeout(function () { runQueue(); }, 12000); return true; }
       return true;
     }).catch(function () { busy = false; return false; });
   }
@@ -231,8 +283,11 @@
   function push() {
     if (!afterGesture()) return Promise.resolve(false);
     var ops = diff(snap || {}, norm(db), [], []).filter(function (o) {
-      if (PAGE_OWNED[o.path[0]]) return false;             /* the page writes those itself */
-      if (o.path[0] === '_fbts') return false;             /* its own timestamp, not her data */
+      if (PAGE_OWNED[o.path[0]]) {
+        console.warn('[hk-sync] not sent: /' + o.path[0] + ' belongs to the page');
+        return false;
+      }
+      if (o.path[0] === '_fbts' || o.path[0] === 'updated') return false;  /* page stamps, not her data */
       return true;
     });
     if (!ops.length) return Promise.resolve(false);
@@ -381,7 +436,7 @@
       .then(function (r2) {
         if (!r2 || !r2.ok) throw new Error('flag not set');
         IMP.done = true; IMP.busy = false;
-        snap = norm(db);
+        snap = cp(norm(db));
         sent.push('IMPORT ' + done + ' rows, then hkImported');
         closeAsk(); hideBar();
         say('Bhej diya. Ab cloud me sab kuch hai.');
@@ -493,7 +548,18 @@
       if (ROWS[k]) {
         var crows = cv instanceof Array ? cv : [];
         if (!crows.length) return;                       /* empty in the cloud: ignore */
-        if (!(lv instanceof Array)) return;              /* device does not read it as rows: leave it */
+        if (!(lv instanceof Array)) {
+          if (lv === undefined || lv === null) next[k] = cp(cv);   /* the device has no such list yet */
+          return;
+        }
+        var plain = crows.every(function (r) { return !isObj(r); });
+        if (plain) {
+          /* a list of plain values: add the cloud's values the device lacks */
+          crows.forEach(function (v) {
+            if (lv.indexOf(v) < 0) lv.push(v);
+          });
+          return;
+        }
         var have = {};
         lv.forEach(function (r) { var id = idOf(r); if (id) have[id] = 1; });
         crows.forEach(function (r) {
@@ -516,11 +582,13 @@
       next[k] = next[k].filter(function (r) { return !(gone[k] && gone[k][idOf(r)]); });
     });
 
+    var changed = JSON.stringify(next) !== before;
     db = next;
-    snap = norm(db);
+    snap = cp(norm(db));            /* its own copy: never shares objects with db */
+    if (!changed) return false;     /* same record: no save, no repaint, no DOM */
     try { if (window.__hkSaveRaw) window.__hkSaveRaw(); } catch (e) {}
     try { repaint(); } catch (e) {}
-    return JSON.stringify(db) !== before;
+    return true;
   }
 
   function repaint() {
@@ -529,7 +597,9 @@
     try { if (typeof refreshMain === 'function') return refreshMain(); } catch (e) {}
   }
 
+  var lastPull = Date.now();   /* a pull is due 30s after load, not before */
   function pull() {
+    lastPull = now();
     return fetch(BASE + '?ts=' + now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (remote) {
@@ -557,19 +627,24 @@
 
   function start() {
     if (!hookSave()) { setTimeout(start, 120); return; }
-    snap = norm(db);
+    snap = cp(norm(db));
     pull();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 80); });
-  else setTimeout(start, 80);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1200); });
+  else setTimeout(start, 1200);
 
   setInterval(function () { if (!document.hidden) pull(); }, POLL);
   setInterval(keepNote, 1200);
-  window.addEventListener('focus', function () { if (!document.hidden) pull(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
-  window.addEventListener('pageshow', function (e) { if (e && e.persisted) pull(); });
+  function maybePull() {
+    if (document.hidden) return;
+    if (now() - lastPull < 30000) return;      /* no storm: one pull, then a real gap */
+    pull();
+  }
+  window.addEventListener('focus', maybePull);
+  document.addEventListener('visibilitychange', maybePull);
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) maybePull(); });
 
-  window.HK_PULL = pull;
+  window.HK_PULL = function () { if (now() - lastPull < 30000) return Promise.resolve(false); return pull(); };
   window.HK_PUSH = push;
   window.HK_SENT = function () { return sent.slice(0); };
   window.HK_NORM = norm;
@@ -1683,7 +1758,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     if (!isDemo) return;
 
     /* the people and everything that hung off them */
-    d.students = []; d.teachers = []; d.drivers = []; d.staffTypes = [];
+    d.students = []; d.teachers = []; d.drivers = [];  /* staffTypes purge: removed */
     d.att = {}; d.attTs = {}; d.stamps = {};
     d.marks = []; d.salary = []; d.advances = []; d.leaves = [];
     d.fees = []; d.notices = []; d.expenses = []; d.items = []; d.issues = [];
