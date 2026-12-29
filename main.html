@@ -39,6 +39,7 @@
   var GESTURE_MS = 8000;
   var sent = [];           /* what this device did, for the report */
   var gone = {};           /* _gone as the cloud last showed it */
+  var kmap = {};           /* where each row actually lives: kmap['teachers']['TE-1'] = '0' */
 
   /* ---------- the old whole-record push is refused here ---------- */
   if (window.fetch) {
@@ -77,6 +78,29 @@
     for (var i = 0; i < ks.length; i++) { if (!isObj(v[ks[i]])) return false; }
     return true;
   }
+  /* every row of every collection, with the key it actually sits under.
+     A list in the cloud is keyed "0", "1", ...; a migrated record is keyed by
+     the row's own id; a mixed record has both. A delete or an edit has to go
+     to the key the row really lives at, or it does nothing. */
+  function walkKeys(v, p, out) {
+    if (!v || typeof v !== 'object') return;
+    var ks = Object.keys(v);
+    var isArr = v instanceof Array;
+    var allObj = ks.length > 0 && ks.every(function (k) { return isObj(v[k]); });
+    if (isArr || allObj) {
+      var m = out[p] || (out[p] = {});
+      ks.forEach(function (k) {
+        var row = v[k];
+        if (!isObj(row)) return;
+        var id = idOf(row) || String(k);
+        m[id] = String(k);
+        walkKeys(row, p ? p + '/' + k : String(k), out);
+      });
+      return;
+    }
+    ks.forEach(function (k) { walkKeys(v[k], p ? p + '/' + k : String(k), out); });
+  }
+
   function norm(rec) {
     var out = {};
     Object.keys(rec || {}).forEach(function (k) {
@@ -114,15 +138,25 @@
       return out;
     }
     if (newV instanceof Array && oldV instanceof Array) {
+      var base = path.join('/');
+      var km = kmap[base] || {};
       var oi = {}, ni = {};
       oldV.forEach(function (r) { var id = idOf(r); if (id) oi[id] = r; });
       newV.forEach(function (r) { var id = idOf(r); if (id) ni[id] = r; });
       newV.forEach(function (r) {
         var id = idOf(r);
-        if (!id) { sent.push('REFUSED row without id on /' + path.join('/')); return; }
-        if (!oi[id] || JSON.stringify(oi[id]) !== JSON.stringify(r)) out.push({ op: 'set', path: path.concat(id), value: r });
+        if (!id) { sent.push('REFUSED row without id on /' + base); return; }
+        if (!oi[id] || JSON.stringify(oi[id]) !== JSON.stringify(r)) {
+          var kk = km[id] || id;                       /* edit the row where it lives */
+          out.push({ op: 'set', path: path.concat(kk), value: r });
+        }
       });
-      Object.keys(oi).forEach(function (id) { if (!ni[id]) out.push({ op: 'del', path: path.concat(id) }); });
+      Object.keys(oi).forEach(function (id) {
+        if (ni[id]) return;
+        var kk = km[id] || id;
+        out.push({ op: 'del', path: path.concat(kk), alt: (kk !== id ? path.concat(id) : null),
+                   gone: path.concat(id) });
+      });
       return out;
     }
     if (newV instanceof Array || oldV instanceof Array) {
@@ -139,12 +173,13 @@
 
   function write(op) {
     if (op.op === 'del') {
-      return fetch(urlOf(op.path), { method: 'DELETE' })
-        .then(function () {
-          return fetch(ROOT + '/_gone/' + enc(op.path[0]) + '/' + enc(op.path[1]) + '.json', {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now())
-          });
+      var d = fetch(urlOf(op.path), { method: 'DELETE' });
+      if (op.alt) d = d.then(function () { return fetch(urlOf(op.alt), { method: 'DELETE' }); });
+      return d.then(function () {
+        return fetch(ROOT + '/_gone/' + (op.gone || op.path).map(enc).join('/') + '.json', {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(now())
         });
+      });
     }
     return fetch(urlOf(op.path), {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(op.value)
@@ -191,6 +226,9 @@
     if (!isObj(remote)) return false;
     var before = JSON.stringify(db);
     gone = isObj(remote._gone) ? remote._gone : {};
+    var km = {};
+    walkKeys(remote, '', km);
+    kmap = km;
     var next = norm(remote);
     /* rows this device made that the cloud has never seen go up, not away */
     var extra = diff(next, norm(db), [], []).filter(function (o) {
