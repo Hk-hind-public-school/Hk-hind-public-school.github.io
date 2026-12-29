@@ -2575,6 +2575,20 @@ function load(){
   return seed();
 }
 var db=load();
+(function ensureShape(){
+  function rows(v){
+    if(Array.isArray(v))return v.filter(function(x){return x&&typeof x==='object'});
+    if(v&&typeof v==='object'){var o=[];Object.keys(v).forEach(function(k){var x=v[k];if(x&&typeof x==='object')o.push(x)});return o}
+    return [];
+  }
+  ['students','teachers','drivers','salary','tt','holidays','marks','plan','vehicles','leaves','items','issues','fees','expenses','notices','tsyl','advances','cal','diary'].forEach(function(k){ db[k]=rows(db[k]); });
+  db.dash=Array.isArray(db.dash)?db.dash.filter(function(x){return typeof x==='string'}):[];
+  ['att','rpub','auth','stamps','settings','v16sent','v17sent'].forEach(function(k){ if(!db[k]||typeof db[k]!=='object'||Array.isArray(db[k]))db[k]={}; });
+  if(!db.exams||typeof db.exams!=='object'||Array.isArray(db.exams))db.exams={};
+  ['fa1','fa2','fa3','fa4','half','yearly'].forEach(function(k){ db.exams[k]=rows(db.exams[k]); });
+  if(!db.syl||typeof db.syl!=='object'||Array.isArray(db.syl))db.syl={};
+  Object.keys(db.syl).forEach(function(c){ db.syl[c]=rows(db.syl[c]); });
+})();
 if(!db.auth||typeof db.auth!=='object')db.auth={};
 if(!db.auth.creds||typeof db.auth.creds!=='object')db.auth.creds={};
 if(!Array.isArray(db.marks))db.marks=[];
