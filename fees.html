@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script id="hk-sync">
+<head><script id="hkAuthShim">/* the admin and user sessions survive the tab: stored in
+   localStorage with a timestamp, good for 30 days, cleared on logout */
+(function(){var DAY=86400000,TTL=30*DAY,P="hkAuth.",KEYS={hkAdminSession:1,"hk-session":1};
+ function rd(k){try{var raw=localStorage.getItem(P+k);if(!raw)return null;var o=JSON.parse(raw);
+  if(!o||!o.t||(Date.now()-o.t)>TTL){localStorage.removeItem(P+k);return null;}return String(Date.now());}catch(e){return null;}}
+ function wr(k,v){try{localStorage.setItem(P+k,JSON.stringify({v:String(v),t:Date.now()}));}catch(e){}}
+ function rm(k){try{localStorage.removeItem(P+k);}catch(e){}}
+ try{var real=window.sessionStorage;var shim={getItem:function(k){return KEYS[k]?rd(k):real.getItem(k);},
+  setItem:function(k,v){if(KEYS[k]){wr(k,v);return;}real.setItem(k,v);},
+  removeItem:function(k){if(KEYS[k]){rm(k);return;}real.removeItem(k);},
+  clear:function(){real.clear();}};
+  Object.defineProperty(window,"sessionStorage",{get:function(){return shim;},configurable:true});}catch(e){}
+})();</script>
+<script id="hk-sync">
 /* ============================================================================
    hk-sync.js - one change, one path
    ----------------------------------------------------------------------------
