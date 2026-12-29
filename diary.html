@@ -1319,10 +1319,16 @@ a.snav:hover{background:#F3EFE4;color:var(--ink)}
 .dg-vcap b{display:block;font-family:var(--serif);font-size:1rem;color:#FFFDF8}
 .dg-vcap span{display:block;margin-top:2px;font-size:.65625rem;letter-spacing:.14em;text-transform:uppercase;
   font-weight:800;color:rgba(241,165,4,.9)}
-.dg-vimg{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:6px 10px;
-  padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-.dg-vimg img{display:block;max-width:100%;max-height:100%;border-radius:6px;
+.dg-vimg{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:6px 10px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.dg-vimg img{display:block;max-width:100%;max-height:100%;min-height:0;flex:0 1 auto;border-radius:6px;
   box-shadow:0 24px 60px -20px rgba(0,0,0,.9);animation:dgZoom .28s cubic-bezier(.2,.8,.25,1) both}
+.dg-vnote{flex:0 0 auto;max-width:34ch;text-align:center;font-size:.6875rem;line-height:1.5;
+  font-weight:700;letter-spacing:.02em;color:rgba(255,253,248,.66)}
+.dg-vnote:empty{display:none}
+.dg-cleared{margin:10px 2px 0;padding:11px 13px;border-radius:12px;background:rgba(1,32,79,.05);
+  border:1px dashed rgba(1,32,79,.22);font-size:.75rem;line-height:1.5;color:var(--muted);font-weight:600}
+.dg-cleared b{color:var(--navy);font-weight:800}
 @keyframes dgFade{from{opacity:0}to{opacity:1}}
 @keyframes dgZoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 
@@ -10024,8 +10030,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
 </script>
 
-<script>
-/* ================= diary.html: the school diary, day by day ================= */
+<script>/* ================= diary.html: the school diary, day by day ================= */
 (function(){
 'use strict';
 
@@ -10043,11 +10048,12 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
    --------------------------------------------------------------------------- */
 
 var RTDB='https://hk-hind-school-default-rtdb.firebaseio.com/school/';
-var LOCAL_MAX=1600, LOCAL_Q=0.84;   /* kept on the device */
-var SYNC_MAX=900, SYNC_Q=0.72;      /* travels, so another device can see it */
-var THUMB_MAX=240;
+var LOCAL_MAX=1600, LOCAL_Q=0.84;   /* kept on the device, and on that phone only */
+var SYNC_MAX=900, SYNC_Q=0.72;      /* the travelling copy, so another device sees it */
+var THUMB_W=96, THUMB_Q=0.6;        /* the small copy that always stays */
+var KEEP_DAYS=30;                   /* the travelling copy goes after this many days */
 /* one switch for the whole question of where the photo lives:
-   true  - a small copy goes to Firebase so the office sees it on any device
+   true  - a copy goes to Firebase so the office sees it on any device
    false - the photo never leaves the phone that took it                */
 var PHOTO_TRAVELS=true;
 
@@ -10105,6 +10111,7 @@ function pullDay(d){
         if(!loc||rat>lat){
           all[k]={d:d,c:rem.c,p:rem.p?1:undefined,note:rem.note||undefined,
                   at:rem.at||undefined,by:rem.by||undefined,sentAt:rem.sentAt||undefined};
+          if(loc&&loc.clr) all[k].clr=loc.clr;   /* a cleared photo stays cleared */
           changed=true;
         }
       });
@@ -10226,7 +10233,7 @@ function delPhoto(k){
 }
 
 /* ---------- making a photo smaller ---------- */
-function shrink(file,max,q){
+function shrink(file,max,q,byWidth){
   return new Promise(function(res,rej){
     if(!file) return rej(new Error('no file'));
     var url=URL.createObjectURL(file), img=new Image();
@@ -10234,7 +10241,7 @@ function shrink(file,max,q){
       try{
         var w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
         if(!w||!h) throw new Error('empty');
-        var s=Math.min(1,max/Math.max(w,h));
+        var s=byWidth?Math.min(1,max/w):Math.min(1,max/Math.max(w,h));
         var cw=Math.max(1,Math.round(w*s)), ch=Math.max(1,Math.round(h*s));
         var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
         var cx=cv.getContext('2d');
@@ -10272,41 +10279,73 @@ function dataToBlob(du){
   }catch(e){ return null; }
 }
 
-/* ---------- the small copy that travels ---------- */
-function pushPhoto(d,c,small){
-  var body={w:small.w,h:small.h,at:new Date().toISOString(),by:who()};
-  var ready=(small.blob?toDataURL(small.blob):Promise.resolve(small.data||''));
-  return ready.then(function(du){
-    body.img=du;
+/* ---------- what travels: the working copy and the tiny copy that stays ---------- */
+function pushPhoto(d,c,small,thumb){
+  var at=new Date().toISOString(), out=[];
+  var ready=(small&&small.blob?toDataURL(small.blob):Promise.resolve(small&&small.data||''));
+  out.push(ready.then(function(du){
     return fetch(RTDB+'diaryPhotos/'+d+'/'+encodeURIComponent(c)+'.json',
-      {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  }).catch(function(){ return null; });
+      {method:'PUT',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({img:du,w:small.w,h:small.h,at:at,by:who()})});
+  }).catch(function(){ return null; }));
+  if(thumb){
+    var tready=(thumb.blob?toDataURL(thumb.blob):Promise.resolve(thumb.data||''));
+    out.push(tready.then(function(du){
+      return fetch(RTDB+'diaryThumbs/'+d+'/'+encodeURIComponent(c)+'.json',
+        {method:'PUT',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({t:du,w:thumb.w,h:thumb.h,at:at,by:who()})});
+    }).catch(function(){ return null; }));
+  }
+  return Promise.all(out);
 }
 function dropRemotePhoto(d,c){
-  return fetch(RTDB+'diaryPhotos/'+d+'/'+encodeURIComponent(c)+'.json',
-    {method:'DELETE'}).catch(function(){});
+  var a=fetch(RTDB+'diaryPhotos/'+d+'/'+encodeURIComponent(c)+'.json',{method:'DELETE'}).catch(function(){});
+  var b=fetch(RTDB+'diaryThumbs/'+d+'/'+encodeURIComponent(c)+'.json',{method:'DELETE'}).catch(function(){});
+  return Promise.all([a,b]);
 }
-function pullPhoto(d,c){
-  return fetch(RTDB+'diaryPhotos/'+d+'/'+encodeURIComponent(c)+'.json?ts='+Date.now(),
-    {cache:'no-store'})
+function getJSON(path){
+  return fetch(RTDB+path+'.json?ts='+Date.now(),{cache:'no-store'})
     .then(function(r){ return r.ok?r.json():null; })
     .catch(function(){ return null; });
 }
-
-/* ---------- a url to show ---------- */
-function photoURL(d,c){
-  var k=pk(d,c), r=recOf(d,c);
-  if(!r||!r.p) return Promise.resolve('');
-  if(MEM['u|'+k]) return Promise.resolve(MEM['u|'+k]);
-  return getPhoto('f|'+k).then(function(b){
-    if(b){ var u=URL.createObjectURL(b); MEM['u|'+k]=u; return u; }
-    if(!PHOTO_TRAVELS) return '';
-    return pullPhoto(d,c).then(function(o){
-      if(o&&o.img){ MEM['u|'+k]=o.img; return o.img; }
-      return '';
-    });
-  }).catch(function(){ return ''; });
+function pullPhoto(d,c){ return getJSON('diaryPhotos/'+d+'/'+encodeURIComponent(c)); }
+function pullThumb(d,c){ return getJSON('diaryThumbs/'+d+'/'+encodeURIComponent(c)); }
+var DAYTHUMBS={};
+function pullDayThumbs(d){
+  if(DAYTHUMBS[d]) return Promise.resolve(DAYTHUMBS[d]);
+  return getJSON('diaryThumbs/'+d).then(function(o){
+    DAYTHUMBS[d]=(o&&typeof o==='object')?o:{};
+    return DAYTHUMBS[d];
+  });
 }
+
+/* ---------- a url to show, and whether it is only the small copy ---------- */
+function photoFor(d,c){
+  var k=pk(d,c), r=recOf(d,c);
+  if(!r||!r.p) return Promise.resolve({url:'',small:false});
+  if(MEM['u|'+k]) return Promise.resolve({url:MEM['u|'+k],small:!!MEM['s|'+k]});
+  return getPhoto('f|'+k).then(function(b){
+    if(b){ var u=URL.createObjectURL(b); MEM['u|'+k]=u; MEM['s|'+k]=0; return {url:u,small:false}; }
+    if(!PHOTO_TRAVELS) return smallOnly(d,c);
+    return pullPhoto(d,c).then(function(o){
+      if(o&&o.img){ MEM['u|'+k]=o.img; MEM['s|'+k]=0; return {url:o.img,small:false}; }
+      return smallOnly(d,c);
+    });
+  }).catch(function(){ return smallOnly(d,c); });
+}
+/* the travelling copy is gone after 30 days: the tiny copy is what is left */
+function smallOnly(d,c){
+  var k=pk(d,c);
+  return thumbURL(d,c).then(function(u){
+    if(u){ MEM['u|'+k]=u; MEM['s|'+k]=1; return {url:u,small:true}; }
+    if(!PHOTO_TRAVELS) return {url:'',small:false};
+    return pullThumb(d,c).then(function(o){
+      if(o&&o.t){ MEM['u|'+k]=o.t; MEM['s|'+k]=1; return {url:o.t,small:true}; }
+      return {url:'',small:false};
+    });
+  }).catch(function(){ return {url:'',small:false}; });
+}
+function photoURL(d,c){ return photoFor(d,c).then(function(x){ return x.url; }); }
 function thumbURL(d,c){
   var k=pk(d,c);
   if(MEM['t|'+k]) return Promise.resolve(MEM['t|'+k]);
@@ -10320,7 +10359,10 @@ function photoBlob(d,c){
   return getPhoto('f|'+k).then(function(b){
     if(b) return b;
     if(!PHOTO_TRAVELS) return null;
-    return pullPhoto(d,c).then(function(o){ return o&&o.img?dataToBlob(o.img):null; });
+    return pullPhoto(d,c).then(function(o){
+      if(o&&o.img) return dataToBlob(o.img);
+      return pullThumb(d,c).then(function(t){ return t&&t.t?dataToBlob(t.t):null; });
+    });
   }).catch(function(){ return null; });
 }
 
@@ -10329,20 +10371,21 @@ function addPhoto(d,c,file){
   if(!file||ST.busy) return;
   ST.busy=true;
   toast('Adding the photo\u2026');
-  Promise.all([shrink(file,LOCAL_MAX,LOCAL_Q), shrink(file,SYNC_MAX,SYNC_Q), shrink(file,THUMB_MAX,0.72)])
+  Promise.all([shrink(file,LOCAL_MAX,LOCAL_Q), shrink(file,SYNC_MAX,SYNC_Q), shrink(file,THUMB_W,THUMB_Q,true)])
     .then(function(out){
       var full=out[0], small=out[1], th=out[2], k=pk(d,c);
       var job=full.blob?putPhoto('f|'+k,full.blob):Promise.resolve(false);
       if(th.blob) job=job.then(function(){ return putPhoto('t|'+k,th.blob); });
       if(MEM['u|'+k]&&String(MEM['u|'+k]).slice(0,5)==='blob:'){ try{ URL.revokeObjectURL(MEM['u|'+k]); }catch(e){} }
-      delete MEM['u|'+k];
+      delete MEM['u|'+k]; delete MEM['s|'+k];
       if(MEM['t|'+k]){ try{ URL.revokeObjectURL(MEM['t|'+k]); }catch(e){} }
       delete MEM['t|'+k];
       return job.then(function(){
-        writeRec(d,c,{p:1,w:full.w,h:full.h,at:new Date().toISOString(),by:who(),bytes:full.blob?full.blob.size:0});
-        if(PHOTO_TRAVELS) pushPhoto(d,c,small);
+        writeRec(d,c,{p:1,w:full.w,h:full.h,at:new Date().toISOString(),by:who(),bytes:full.blob?full.blob.size:0,clr:undefined});
+        if(PHOTO_TRAVELS) pushPhoto(d,c,small,th);
         if(!full.blob&&full.data) MEM['u|'+k]=full.data;
         else if(full.blob) MEM['u|'+k]=URL.createObjectURL(full.blob);
+        MEM['s|'+k]=0;
         if(th.blob) MEM['t|'+k]=URL.createObjectURL(th.blob);
       });
     })
@@ -10496,23 +10539,38 @@ window.VIEWS.dgphoto=function(p){
       +'<button class="dg-vclose" data-act="back" aria-label="Back to the class">'+SV.x+'</button>'
       +'<div class="dg-vcap"><b>'+esc(clsLabel(c))+'</b><span>'+esc(prettyDate(d))+'</span></div>'
     +'</div>'
-    +'<div class="dg-vimg"><img id="dgFull" alt="'+esc(clsLabel(c))+' diary, '+esc(prettyDate(d))+'"'+(u?' src="'+u+'"':'')+'></div>'
+    +'<div class="dg-vimg"><img id="dgFull" alt="'+esc(clsLabel(c))+' diary, '+esc(prettyDate(d))+'"'+(u?' src="'+u+'"':'')+'>'
+      +'<div class="dg-vnote" id="dgVNote">'+(MEM['s|'+pk(d,c)]?'Only the small copy is kept after 30 days.':'')+'</div></div>'
   +'</div>';
 };
 
 /* ---------- after the html is in: photos, counts, bars ---------- */
 function hydrate(d,recs){
-  /* the thumbnails we already hold on this device */
+  /* a thumbnail on every class that has a diary: this device's own, or the tiny
+     copy that stays in the cloud after the full one has been cleared */
   var nodes=[].slice.call(document.querySelectorAll('.dg-th[data-th]'));
-  nodes.forEach(function(n){
-    var c=n.getAttribute('data-th'), r=recs[c];
-    if(!r||!r.p) return;
-    thumbURL(d,c).then(function(u){
-      if(!u||!n.parentNode) return;
-      n.innerHTML='<img alt="" src="'+u+'">';
+  var need=nodes.filter(function(n){ var r=recs[n.getAttribute('data-th')]; return r&&r.p; });
+  if(!need.length){ tally(); return; }
+  pullDayThumbs(d).then(function(day){
+    need.forEach(function(n){
+      var c=n.getAttribute('data-th');
+      thumbURL(d,c).then(function(local){
+        if(local){ paint(n,local); return; }
+        var o=day&&day[c];
+        if(o&&o.t) paint(n,o.t);
+      });
     });
-  });
-  /* the numbers and the bar */
+  }).catch(function(){});
+  tally();
+}
+function paint(n,u){
+  if(!u||!n.parentNode) return;
+  var img=new Image();
+  img.alt='';
+  img.onload=function(){ if(n.parentNode) n.innerHTML=''; if(n.parentNode) n.appendChild(img); };
+  img.src=u;
+}
+function tally(){
   var b=document.querySelector('.dg-tally b[data-dgcount]');
   if(b) countTo(b,Number(b.getAttribute('data-dgcount'))||0);
   var bar=document.querySelector('.dg-tbar i[data-dgbar]');
@@ -10524,22 +10582,45 @@ function hydrate(d,recs){
 function hydrateOne(d,c){
   var img=document.getElementById('dgBig');
   if(img){
-    photoURL(d,c).then(function(u){
-      if(u){ img.src=u; img.classList.add('ready'); }
-      else{
+    photoFor(d,c).then(function(x){
+      if(x.url){
+        img.src=x.url;
+        img.classList.add('ready');
+        if(x.small) clearedNote(d,c);
+      }else{
         var f=img.parentNode;
         if(f){
           f.classList.add('empty');
-          f.innerHTML='<div class="dg-empty">'+SV.cam+'<b>The photo is on another device</b>'
-            +'<span>It went up from a phone and could not be fetched here. Open this page on that phone to share it.</span></div>';
+          f.innerHTML='<div class="dg-empty">'+SV.cam+'<b>The photo is not here</b>'
+            +'<span>It went up from another phone and could not be fetched here. Open this page on that phone to share it.</span></div>';
         }
       }
     });
   }
   var full=document.getElementById('dgFull');
   if(full&&!full.getAttribute('src')){
-    photoURL(d,c).then(function(u){ if(u) full.setAttribute('src',u); });
+    photoFor(d,c).then(function(x){
+      if(x.url){
+        full.setAttribute('src',x.url);
+        if(x.small){
+          var n=document.getElementById('dgVNote');
+          if(n) n.textContent='Only the small copy is kept after 30 days.';
+        }
+      }
+    });
   }
+}
+/* the full copy was cleared after 30 days: say so, plainly, where the photo is */
+function clearedNote(d,c){
+  if(document.getElementById('dgCleared')) return;
+  var frame=document.querySelector('.dg-frame');
+  if(!frame||!frame.parentNode) return;
+  var p=document.createElement('p');
+  p.id='dgCleared';
+  p.className='dg-cleared';
+  p.innerHTML='<b>Only the small copy is kept after 30 days.</b> The full photo of this day was cleared from the cloud on purpose. '
+    +'The phone that took it still has the full size if its storage held it.';
+  frame.parentNode.insertBefore(p,frame.nextSibling);
 }
 function countTo(el,to){
   try{
@@ -10726,8 +10807,7 @@ function fbPush(){
     var copy={};
     Object.keys(db).forEach(function(k){ if(k!=='auth') copy[k]=db[k]; });
     db._fbts=Date.now(); copy._fbts=db._fbts;
-    return fetch(RTDB+'data.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)})
-      .then(function(){ try{ if(window.HK_PULL) window.HK_PULL(); }catch(e){} })
+    fetch(RTDB+'data.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(copy)})
       .catch(function(){});
   }catch(e){}
 }
@@ -10736,6 +10816,33 @@ try{
   var _save=save;
   save=function(){ var r; try{ r=_save.apply(null,arguments); }catch(e){ r=e; } fbSoon(); return r; };
 }catch(e){}
+
+/* ---------- the thirty-day sweep ----------
+   The travelling copy is a working copy. After 30 days it is deleted so the
+   free space never runs out; the record, the note and the tiny copy stay, so
+   a past date still shows that a diary was there. Safe to run twice: a record
+   that has been cleared is marked, and nothing younger than 30 days is ever
+   touched, whatever the clock says. */
+function cleanupOld(){
+  if(!PHOTO_TRAVELS) return;
+  var all=D(), now=Date.now(), due=[];
+  Object.keys(all).forEach(function(k){
+    var r=all[k];
+    if(!r||!r.p||r.clr) return;
+    var at=Date.parse(r.at||0)||0;
+    if(!at) return;                              /* no date on it: leave it alone */
+    if(now-at < KEEP_DAYS*86400000) return;      /* too young: never */
+    due.push(r);
+  });
+  if(!due.length) return;
+  due.slice(0,20).forEach(function(r){
+    fetch(RTDB+'diaryPhotos/'+r.d+'/'+encodeURIComponent(r.c)+'.json',{method:'DELETE'})
+      .then(function(res){
+        if(res&&res.ok){ r.clr=1; save(); }
+      }).catch(function(){});
+  });
+}
+setTimeout(cleanupOld,3000);
 
 /* ---------- start ---------- */
 function readHash(){
@@ -10784,6 +10891,10 @@ setTimeout(function(){
   try{ window.HK_PULL().then(function(got){ if(got) toast('Records brought in from the cloud'); }); }catch(e){}
 },600);
 
+/* the sweep runs on open, and again when a pull brings older records in */
+var _hkPull=window.HK_PULL;
+window.HK_PULL=function(){ return _hkPull.apply(null,arguments).then(function(got){ if(got) setTimeout(cleanupOld,800); return got; }); };
+
   /* ---------- keeping in step, cheaply: three minutes, and only on screen ---------- */
   (function () {
     var MS = 180000;
@@ -10799,8 +10910,44 @@ setTimeout(function(){
     });
   })();
 
-})();
+/* the diary is the page: if the shell was rebuilt under the first paint, paint again */
+function ensureView(){
+  try{
+    if(document.querySelector('.dg-body')) return;
+    stack=[{name:'diary',params:{},scroll:0}];
+    if(ST.open) stack.push({name:'diaryclass',params:{cls:ST.open,date:ST.date},scroll:0});
+    paint(null);
+  }catch(e){}
+}
+setTimeout(ensureView,0);
+window.addEventListener('load',function(){ setTimeout(ensureView,0); });
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(ensureView,0); });
+/* the splash comes off the page a moment after load; if the shell is rebuilt then,
+   the diary has to go back in. Twenty tries over three seconds, then it stops. */
+var _evTries=0;
+var _evTimer=setInterval(function(){
+  _evTries++;
+  ensureView();
+  if(document.querySelector('.dg-body')||_evTries>20) clearInterval(_evTimer);
+},150);
 
+})();
+</script>
+<script>
+/* the app finishes building its shell after this layer runs; if the diary is not the
+   screen that ended up on the page, put it there. Harmless when it already is. */
+(function(){
+  function go(){
+    try{
+      if(document.querySelector('.dg-body')) return;
+      if(typeof paint!=='function') return;
+      window.stack=[{name:'diary',params:{},scroll:0}];
+      paint(null);
+    }catch(e){}
+  }
+  setTimeout(go,30); setTimeout(go,250); setTimeout(go,700);
+  setTimeout(go,1400); setTimeout(go,2400);
+})();
 </script>
 </body>
 </html>
