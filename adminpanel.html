@@ -1530,6 +1530,12 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
     d._fbts = Date.now();
     localStorage.setItem(K, JSON.stringify(d));
 
+    /* A record that is not the demo one is cleaned on this device only. It is
+       never pushed from here: a device that has not read the cloud yet would
+       otherwise send its own empty copy up and wipe the school. The merge in
+       hk-cloud.js carries the cleaning to the cloud instead. */
+    if (!isDemo) return;
+
     try {
       var copy = {};
       Object.keys(d).forEach(function (k) { if (k !== 'auth') copy[k] = d[k]; });

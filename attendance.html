@@ -1745,6 +1745,361 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:600;letter-spacing:0}
   } catch (e) {}
 })();
 </script>
+<script id="hk-cloud">
+/* ============================================================================
+   hk-cloud.js - one school record, many devices
+   ----------------------------------------------------------------------------
+   Every page in the panel loads this. It does five things and changes nothing
+   about how a page looks:
+
+   1. A write that a page sends as PUT is turned into a merge: the page's copy
+      is merged with the latest cloud copy first, then sent as PATCH. Two
+      phones can no longer wipe each other's work.
+   2. A delete is remembered as a tombstone (db._gone), so a record removed on
+      one device does not come back from another device's copy.
+   3. Pulling merges the cloud into the page's record by id, newest wins, and
+      repaints. It runs on load, every three minutes while the page is on
+      screen, at once when the page is picked up again, and on a change from
+      another tab on the same phone.
+   4. Anything this device holds that the cloud does not is pushed up, so a
+      phone that was working offline is never lost.
+   5. The page's own save() is wrapped, so every save ends with a merge push.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (window.__hkCloud) return;
+  window.__hkCloud = 1;
+
+  var BASE = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+  var KEY = 'hkHind.app.v2';
+  var POLL = 180000;
+  var DAY = 86400000;
+
+  /* the record keys that are lists of records with an id */
+  var ARRAYS = ['students', 'teachers', 'drivers', 'staffTypes', 'fees', 'expenses', 'items',
+    'stock', 'salary', 'advances', 'leaves', 'notices', 'marks', 'plan', 'issues', 'vehicles',
+    'tt', 'holidays', 'cal', 'diary', 'dash', 'tsyl', 'salaryPaid'];
+  /* keys that are maps keyed by something, merged deep */
+  var MAPS = ['att', 'attTs', 'stamps', 'syl', 'exams', 'diaryPhotos', 'rpub', 'v16sent', 'v17sent'];
+
+  var _fetch = window.fetch ? window.fetch.bind(window) : null;
+  var snap = null;          /* the record as it was at the last sync */
+  /* what this device held before any page touched it: a page that replaces its
+     record with the cloud's copy on load must not lose what was here */
+  var stash = null;
+  try { stash = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { stash = null; }
+  var pushing = false;
+  var pullT = null, pushT = null;
+  var lastPull = 0;
+
+  function now() { return Date.now(); }
+  function isObj(v) { return v && typeof v === 'object' && !(v instanceof Array); }
+  function clone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
+  function recTime(r) {
+    if (!isObj(r)) return 0;
+    var f = ['updated', '_ts', 'at', 'ts', 'stamp'];
+    for (var i = 0; i < f.length; i++) {
+      var v = r[f[i]];
+      if (typeof v === 'number' && v > 1e11) return v;
+      if (typeof v === 'string') {
+        var t = Date.parse(v);
+        if (!isNaN(t)) return t;
+      }
+    }
+    return 0;
+  }
+  function idOf(r) { return isObj(r) && r.id !== undefined && r.id !== null ? String(r.id) : ''; }
+
+  /* ---------- tombstones ---------- */
+  function gone() { if (!isObj(db._gone)) db._gone = {}; return db._gone; }
+  function markGone(key, id) {
+    var g = gone();
+    if (!isObj(g[key])) g[key] = {};
+    g[key][String(id)] = now();
+  }
+  function isGone(key, id, t) {
+    var g = gone()[key];
+    if (!isObj(g)) return false;
+    var ts = Number(g[String(id)]) || 0;
+    if (!ts) return false;
+    if (t && ts < t) return false;          /* the record was written after the delete */
+    return true;
+  }
+  function pruneGone() {
+    var g = gone(), cut = now() - 30 * DAY, changed = false;
+    Object.keys(g).forEach(function (k) {
+      if (!isObj(g[k])) { delete g[k]; changed = true; return; }
+      Object.keys(g[k]).forEach(function (id) {
+        if ((Number(g[k][id]) || 0) < cut) { delete g[k][id]; changed = true; }
+      });
+      if (!Object.keys(g[k]).length) { delete g[k]; changed = true; }
+    });
+    return changed;
+  }
+
+  /* ---------- merging one list of records ---------- */
+  function mergeArray(key, mine, theirs) {
+    mine = Array.isArray(mine) ? mine : [];
+    theirs = Array.isArray(theirs) ? theirs : [];
+    var out = [], byId = {};
+    function put(r, fromCloud) {
+      var id = idOf(r);
+      if (!id) { out.push(r); return; }
+      if (isGone(key, id, recTime(r))) return;
+      var have = byId[id];
+      if (!have) { byId[id] = r; out.push(r); return; }
+      /* the same record on both sides: the newer one wins, local on a tie */
+      var a = recTime(have), b = recTime(r);
+      if (fromCloud ? b > a : b >= a) {
+        var i = out.indexOf(have);
+        if (i >= 0) out[i] = r;
+        byId[id] = r;
+      }
+    }
+    mine.forEach(function (r) { put(r, false); });
+    theirs.forEach(function (r) { put(r, true); });
+    return out;
+  }
+
+  /* ---------- merging maps ---------- */
+  function mergeMap(key, mine, theirs) {
+    mine = isObj(mine) ? mine : {};
+    theirs = isObj(theirs) ? theirs : {};
+    var out = {};
+    Object.keys(mine).forEach(function (k) { out[k] = mine[k]; });
+    Object.keys(theirs).forEach(function (k) {
+      var a = out[k], b = theirs[k];
+      if (a === undefined) { out[k] = b; return; }
+      if (isObj(a) && isObj(b)) { out[k] = mergeMap(key, a, b); return; }
+      /* a leaf on both sides: the newer timestamp wins where there is one */
+      var ta = Number(a && a.t) || 0, tb = Number(b && b.t) || 0;
+      if (tb > ta) out[k] = b;
+    });
+    return out;
+  }
+
+  /* ---------- the whole record ---------- */
+  function mergeRecord(local, cloud) {
+    var out = {}, keys = {};
+    Object.keys(local || {}).forEach(function (k) { keys[k] = 1; });
+    Object.keys(cloud || {}).forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      if (k === '_gone') return;
+      var a = local ? local[k] : undefined, b = cloud ? cloud[k] : undefined;
+      if (ARRAYS.indexOf(k) >= 0) { out[k] = mergeArray(k, a, b); return; }
+      if (MAPS.indexOf(k) >= 0) { out[k] = mergeMap(k, a, b); return; }
+      if (isObj(a) && isObj(b)) { out[k] = mergeMap(k, a, b); return; }
+      if (b === undefined) { out[k] = a; return; }
+      if (a === undefined) { out[k] = b; return; }
+      /* a plain value on both sides: this device's copy wins, the cloud is
+         the fallback for everything this device has never touched */
+      out[k] = touched(k) ? a : b;
+    });
+    out._gone = mergeGone(local && local._gone, cloud && cloud._gone);
+    return out;
+  }
+  function mergeGone(a, b) {
+    var out = {};
+    [a, b].forEach(function (g) {
+      if (!isObj(g)) return;
+      Object.keys(g).forEach(function (k) {
+        if (!isObj(g[k])) return;
+        out[k] = out[k] || {};
+        Object.keys(g[k]).forEach(function (id) {
+          out[k][id] = Math.max(Number(out[k][id]) || 0, Number(g[k][id]) || 0);
+        });
+      });
+    });
+    return out;
+  }
+
+  /* ---------- what has this device changed since the last sync? ---------- */
+  function touched(key) {
+    if (!snap) return true;
+    try { return JSON.stringify(db[key]) !== JSON.stringify(snap[key]); } catch (e) { return true; }
+  }
+  function takeSnapshot(rec) {
+    try { snap = JSON.parse(JSON.stringify(rec || db)); } catch (e) { snap = null; }
+  }
+
+  /* ---------- saving without waking the push ---------- */
+  function saveLocal() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      var keep = raw ? JSON.parse(raw) : null;
+      /* the page's own save() is wrapped by us, so go round it */
+      if (typeof _saveRaw === 'function') _saveRaw();
+      else localStorage.setItem(KEY, JSON.stringify(db));
+    } catch (e) {}
+  }
+  var _saveRaw = null;
+
+  function repaint() {
+    try { if (typeof window.HK_REPAINT === 'function') return window.HK_REPAINT(); } catch (e) {}
+    try { if (typeof refresh === 'function') return refresh(true); } catch (e) {}
+    try { if (typeof refreshMain === 'function') return refreshMain(); } catch (e) {}
+  }
+
+  /* ---------- pulling ---------- */
+  function pull() {
+    if (!_fetch) return Promise.resolve(false);
+    return _fetch(BASE + 'data.json?ts=' + now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        lastPull = now();
+        if (!isObj(remote) || !remote._fbts) {
+          /* nothing in the cloud yet: a device that already holds the school's
+             records is the first copy, so it goes up rather than being lost */
+          if (hasMore(db, {})) pushMerged();
+          takeSnapshot(db);
+          return false;
+        }
+        if (!Array.isArray(remote.teachers) || !Array.isArray(remote.students)) return false;
+        var before = JSON.stringify(db);
+        var merged = mergeRecord(db, remote);
+        var changed = JSON.stringify(merged) !== before;
+        if (changed) {
+          db = merged;
+          try { if (_saveRaw) _saveRaw(); } catch (e) {}
+          repaint();
+        }
+        takeSnapshot(db);
+        /* does this device hold anything the cloud does not? then send it up */
+        if (hasMore(db, remote)) pushMerged();
+        return changed;
+      })
+      .catch(function () { return false; });
+  }
+  function hasMore(local, cloud) {
+    try {
+      var keys = Object.keys(local);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        if (k === '_gone' || k === '_fbts' || k === 'updated' || k === 'auth') continue;
+        if (ARRAYS.indexOf(k) >= 0 && Array.isArray(local[k])) {
+          var cloudIds = {};
+          (Array.isArray(cloud[k]) ? cloud[k] : []).forEach(function (r) { cloudIds[idOf(r)] = 1; });
+          for (var j = 0; j < local[k].length; j++) {
+            var id = idOf(local[k][j]);
+            if (id && !cloudIds[id] && !isGone(k, id, recTime(local[k][j]))) return true;
+          }
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------- pushing ---------- */
+  function pushMerged() {
+    if (!_fetch || pushing) return Promise.resolve(false);
+    pushing = true;
+    return _fetch(BASE + 'data.json?ts=' + now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        var merged = mergeRecord(db, isObj(remote) ? remote : {});
+        merged._fbts = now();
+        merged.updated = new Date().toISOString();
+        db = merged;
+        try { if (_saveRaw) _saveRaw(); } catch (e) {}
+        takeSnapshot(db);
+        return _fetch(BASE + 'data.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(merged)
+        });
+      })
+      .then(function () { pushing = false; return true; })
+      .catch(function () { pushing = false; return false; });
+  }
+  function pushSoon() { clearTimeout(pushT); pushT = setTimeout(pushMerged, 700); }
+
+  /* ---------- a page's PUT becomes a merge ---------- */
+  if (_fetch) {
+    window.fetch = function (url, opts) {
+      var s = String(url || '');
+      var m = String((opts && opts.method) || 'GET').toUpperCase();
+      if (s.indexOf('firebaseio.com') >= 0 && s.indexOf('data.json') >= 0) {
+        if (m === 'PUT' || m === 'PATCH') return pushMerged();
+        /* a read: hand the page the cloud's copy merged with this device's, so
+           a page that replaces its record with the cloud's cannot lose what
+           this device holds */
+        return _fetch.apply(null, arguments).then(function (r) {
+          return r.ok ? r.json() : null;
+        }).then(function (remote) {
+          if (!isObj(remote) || !remote._fbts) return new Response('null', { status: 200 });
+          var merged = mergeRecord(db, remote);
+          takeSnapshot(merged);
+          return new Response(JSON.stringify(merged), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }).catch(function () { return new Response('null', { status: 200 }); });
+      }
+      return _fetch.apply(null, arguments);
+    };
+  }
+
+  /* ---------- hooking the page ---------- */
+  function hookSave() {
+    if (typeof save !== 'function' || save.__hkWrapped) return false;
+    _saveRaw = save;
+    var wrapped = function () {
+      var r;
+      try { r = _saveRaw.apply(null, arguments); } catch (e) { r = e; }
+      trackDeletes();
+      pushSoon();
+      return r;
+    };
+    wrapped.__hkWrapped = 1;
+    save = wrapped;
+    return true;
+  }
+  /* a record that was here at the last sync and is gone now was deleted here */
+  function trackDeletes() {
+    if (!snap) return;
+    ARRAYS.forEach(function (k) {
+      var was = snap[k];
+      if (!Array.isArray(was) || !was.length) return;
+      var cur = Array.isArray(db[k]) ? db[k] : [];
+      var ids = {};
+      cur.forEach(function (r) { var id = idOf(r); if (id) ids[id] = 1; });
+      was.forEach(function (r) {
+        var id = idOf(r);
+        if (id && !ids[id] && !isGone(k, id)) markGone(k, id);
+      });
+    });
+  }
+
+  function tick() {
+    if (!hookSave()) return;
+    if (isObj(stash)) {
+      try {
+        var m = mergeRecord(db, stash);
+        if (JSON.stringify(m) !== JSON.stringify(db)) { db = m; if (_saveRaw) _saveRaw(); }
+      } catch (e) {}
+      stash = null;
+    }
+    if (pruneGone()) { try { if (_saveRaw) _saveRaw(); } catch (e) {} }
+    takeSnapshot(db);
+    pull();
+  }
+
+  window.HK_PULL = pull;
+  window.HK_PUSH = pushMerged;
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 60); });
+  else setTimeout(tick, 60);
+
+  setInterval(function () { if (!document.hidden) pull(); }, POLL);
+  window.addEventListener('focus', function () { if (!document.hidden) pull(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) pull(); });
+  window.addEventListener('storage', function (e) {
+    if (e && e.key && e.key !== KEY) return;
+    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
+    takeSnapshot(db);
+    repaint();
+  });
+})();
+
+</script>
 </head>
 <body>
 <div id="app"><div id="stage"></div></div>
@@ -10443,350 +10798,6 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   });
   window.addEventListener('pageshow', function (e) {
     if (e && e.persisted) { pullAll(); pullAndPaint(ST.date); }
-  });
-})();
-
-</script>
-<script id="hk-cloud">
-/* ============================================================================
-   hk-cloud.js - one school record, many devices
-   ----------------------------------------------------------------------------
-   Every page in the panel loads this. It does five things and changes nothing
-   about how a page looks:
-
-   1. A write that a page sends as PUT is turned into a merge: the page's copy
-      is merged with the latest cloud copy first, then sent as PATCH. Two
-      phones can no longer wipe each other's work.
-   2. A delete is remembered as a tombstone (db._gone), so a record removed on
-      one device does not come back from another device's copy.
-   3. Pulling merges the cloud into the page's record by id, newest wins, and
-      repaints. It runs on load, every three minutes while the page is on
-      screen, at once when the page is picked up again, and on a change from
-      another tab on the same phone.
-   4. Anything this device holds that the cloud does not is pushed up, so a
-      phone that was working offline is never lost.
-   5. The page's own save() is wrapped, so every save ends with a merge push.
-   ============================================================================ */
-(function () {
-  'use strict';
-  if (window.__hkCloud) return;
-  window.__hkCloud = 1;
-
-  var BASE = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
-  var KEY = 'hkHind.app.v2';
-  var POLL = 180000;
-  var DAY = 86400000;
-
-  /* the record keys that are lists of records with an id */
-  var ARRAYS = ['students', 'teachers', 'drivers', 'staffTypes', 'fees', 'expenses', 'items',
-    'stock', 'salary', 'advances', 'leaves', 'notices', 'marks', 'plan', 'issues', 'vehicles',
-    'tt', 'holidays', 'cal', 'diary', 'dash', 'tsyl', 'salaryPaid'];
-  /* keys that are maps keyed by something, merged deep */
-  var MAPS = ['att', 'attTs', 'stamps', 'syl', 'exams', 'diaryPhotos', 'rpub', 'v16sent', 'v17sent'];
-
-  var _fetch = window.fetch ? window.fetch.bind(window) : null;
-  var snap = null;          /* the record as it was at the last sync */
-  var pushing = false;
-  var pullT = null, pushT = null;
-  var lastPull = 0;
-
-  function now() { return Date.now(); }
-  function isObj(v) { return v && typeof v === 'object' && !(v instanceof Array); }
-  function clone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
-  function recTime(r) {
-    if (!isObj(r)) return 0;
-    var f = ['updated', '_ts', 'at', 'ts', 'stamp'];
-    for (var i = 0; i < f.length; i++) {
-      var v = r[f[i]];
-      if (typeof v === 'number' && v > 1e11) return v;
-      if (typeof v === 'string') {
-        var t = Date.parse(v);
-        if (!isNaN(t)) return t;
-      }
-    }
-    return 0;
-  }
-  function idOf(r) { return isObj(r) && r.id !== undefined && r.id !== null ? String(r.id) : ''; }
-
-  /* ---------- tombstones ---------- */
-  function gone() { if (!isObj(db._gone)) db._gone = {}; return db._gone; }
-  function markGone(key, id) {
-    var g = gone();
-    if (!isObj(g[key])) g[key] = {};
-    g[key][String(id)] = now();
-  }
-  function isGone(key, id, t) {
-    var g = gone()[key];
-    if (!isObj(g)) return false;
-    var ts = Number(g[String(id)]) || 0;
-    if (!ts) return false;
-    if (t && ts < t) return false;          /* the record was written after the delete */
-    return true;
-  }
-  function pruneGone() {
-    var g = gone(), cut = now() - 30 * DAY, changed = false;
-    Object.keys(g).forEach(function (k) {
-      if (!isObj(g[k])) { delete g[k]; changed = true; return; }
-      Object.keys(g[k]).forEach(function (id) {
-        if ((Number(g[k][id]) || 0) < cut) { delete g[k][id]; changed = true; }
-      });
-      if (!Object.keys(g[k]).length) { delete g[k]; changed = true; }
-    });
-    return changed;
-  }
-
-  /* ---------- merging one list of records ---------- */
-  function mergeArray(key, mine, theirs) {
-    mine = Array.isArray(mine) ? mine : [];
-    theirs = Array.isArray(theirs) ? theirs : [];
-    var out = [], byId = {};
-    function put(r, fromCloud) {
-      var id = idOf(r);
-      if (!id) { out.push(r); return; }
-      if (isGone(key, id, recTime(r))) return;
-      var have = byId[id];
-      if (!have) { byId[id] = r; out.push(r); return; }
-      /* the same record on both sides: the newer one wins, local on a tie */
-      var a = recTime(have), b = recTime(r);
-      if (fromCloud ? b > a : b >= a) {
-        var i = out.indexOf(have);
-        if (i >= 0) out[i] = r;
-        byId[id] = r;
-      }
-    }
-    mine.forEach(function (r) { put(r, false); });
-    theirs.forEach(function (r) { put(r, true); });
-    return out;
-  }
-
-  /* ---------- merging maps ---------- */
-  function mergeMap(key, mine, theirs) {
-    mine = isObj(mine) ? mine : {};
-    theirs = isObj(theirs) ? theirs : {};
-    var out = {};
-    Object.keys(mine).forEach(function (k) { out[k] = mine[k]; });
-    Object.keys(theirs).forEach(function (k) {
-      var a = out[k], b = theirs[k];
-      if (a === undefined) { out[k] = b; return; }
-      if (isObj(a) && isObj(b)) { out[k] = mergeMap(key, a, b); return; }
-      /* a leaf on both sides: the newer timestamp wins where there is one */
-      var ta = Number(a && a.t) || 0, tb = Number(b && b.t) || 0;
-      if (tb > ta) out[k] = b;
-    });
-    return out;
-  }
-
-  /* ---------- the whole record ---------- */
-  function mergeRecord(local, cloud) {
-    var out = {}, keys = {};
-    Object.keys(local || {}).forEach(function (k) { keys[k] = 1; });
-    Object.keys(cloud || {}).forEach(function (k) { keys[k] = 1; });
-    Object.keys(keys).forEach(function (k) {
-      if (k === '_gone') return;
-      var a = local ? local[k] : undefined, b = cloud ? cloud[k] : undefined;
-      if (ARRAYS.indexOf(k) >= 0) { out[k] = mergeArray(k, a, b); return; }
-      if (MAPS.indexOf(k) >= 0) { out[k] = mergeMap(k, a, b); return; }
-      if (isObj(a) && isObj(b)) { out[k] = mergeMap(k, a, b); return; }
-      if (b === undefined) { out[k] = a; return; }
-      if (a === undefined) { out[k] = b; return; }
-      /* a plain value on both sides: this device's copy wins, the cloud is
-         the fallback for everything this device has never touched */
-      out[k] = touched(k) ? a : b;
-    });
-    out._gone = mergeGone(local && local._gone, cloud && cloud._gone);
-    return out;
-  }
-  function mergeGone(a, b) {
-    var out = {};
-    [a, b].forEach(function (g) {
-      if (!isObj(g)) return;
-      Object.keys(g).forEach(function (k) {
-        if (!isObj(g[k])) return;
-        out[k] = out[k] || {};
-        Object.keys(g[k]).forEach(function (id) {
-          out[k][id] = Math.max(Number(out[k][id]) || 0, Number(g[k][id]) || 0);
-        });
-      });
-    });
-    return out;
-  }
-
-  /* ---------- what has this device changed since the last sync? ---------- */
-  function touched(key) {
-    if (!snap) return true;
-    try { return JSON.stringify(db[key]) !== JSON.stringify(snap[key]); } catch (e) { return true; }
-  }
-  function takeSnapshot(rec) {
-    try { snap = JSON.parse(JSON.stringify(rec || db)); } catch (e) { snap = null; }
-  }
-
-  /* ---------- saving without waking the push ---------- */
-  function saveLocal() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      var keep = raw ? JSON.parse(raw) : null;
-      /* the page's own save() is wrapped by us, so go round it */
-      if (typeof _saveRaw === 'function') _saveRaw();
-      else localStorage.setItem(KEY, JSON.stringify(db));
-    } catch (e) {}
-  }
-  var _saveRaw = null;
-
-  function repaint() {
-    try { if (typeof window.HK_REPAINT === 'function') return window.HK_REPAINT(); } catch (e) {}
-    try { if (typeof refresh === 'function') return refresh(true); } catch (e) {}
-    try { if (typeof refreshMain === 'function') return refreshMain(); } catch (e) {}
-  }
-
-  /* ---------- pulling ---------- */
-  function pull() {
-    if (!_fetch) return Promise.resolve(false);
-    return _fetch(BASE + 'data.json?ts=' + now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (remote) {
-        lastPull = now();
-        if (!isObj(remote) || !remote._fbts) {
-          /* nothing in the cloud yet: a device that already holds the school's
-             records is the first copy, so it goes up rather than being lost */
-          if (hasMore(db, {})) pushMerged();
-          takeSnapshot(db);
-          return false;
-        }
-        if (!Array.isArray(remote.teachers) || !Array.isArray(remote.students)) return false;
-        var before = JSON.stringify(db);
-        var merged = mergeRecord(db, remote);
-        var changed = JSON.stringify(merged) !== before;
-        if (changed) {
-          db = merged;
-          try { if (_saveRaw) _saveRaw(); } catch (e) {}
-          repaint();
-        }
-        takeSnapshot(db);
-        /* does this device hold anything the cloud does not? then send it up */
-        if (hasMore(db, remote)) pushMerged();
-        return changed;
-      })
-      .catch(function () { return false; });
-  }
-  function hasMore(local, cloud) {
-    try {
-      var keys = Object.keys(local);
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        if (k === '_gone' || k === '_fbts' || k === 'updated' || k === 'auth') continue;
-        if (ARRAYS.indexOf(k) >= 0 && Array.isArray(local[k])) {
-          var cloudIds = {};
-          (Array.isArray(cloud[k]) ? cloud[k] : []).forEach(function (r) { cloudIds[idOf(r)] = 1; });
-          for (var j = 0; j < local[k].length; j++) {
-            var id = idOf(local[k][j]);
-            if (id && !cloudIds[id] && !isGone(k, id, recTime(local[k][j]))) return true;
-          }
-        }
-      }
-    } catch (e) {}
-    return false;
-  }
-
-  /* ---------- pushing ---------- */
-  function pushMerged() {
-    if (!_fetch || pushing) return Promise.resolve(false);
-    pushing = true;
-    return _fetch(BASE + 'data.json?ts=' + now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (remote) {
-        var merged = mergeRecord(db, isObj(remote) ? remote : {});
-        merged._fbts = now();
-        merged.updated = new Date().toISOString();
-        db = merged;
-        try { if (_saveRaw) _saveRaw(); } catch (e) {}
-        takeSnapshot(db);
-        return _fetch(BASE + 'data.json', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(merged)
-        });
-      })
-      .then(function () { pushing = false; return true; })
-      .catch(function () { pushing = false; return false; });
-  }
-  function pushSoon() { clearTimeout(pushT); pushT = setTimeout(pushMerged, 700); }
-
-  /* ---------- a page's PUT becomes a merge ---------- */
-  if (_fetch) {
-    window.fetch = function (url, opts) {
-      var s = String(url || '');
-      var m = String((opts && opts.method) || 'GET').toUpperCase();
-      if (s.indexOf('firebaseio.com') >= 0 && s.indexOf('data.json') >= 0) {
-        if (m === 'PUT' || m === 'PATCH') return pushMerged();
-        /* a read: hand the page the cloud's copy merged with this device's, so
-           a page that replaces its record with the cloud's cannot lose what
-           this device holds */
-        return _fetch.apply(null, arguments).then(function (r) {
-          return r.ok ? r.json() : null;
-        }).then(function (remote) {
-          if (!isObj(remote) || !remote._fbts) return new Response('null', { status: 200 });
-          var merged = mergeRecord(db, remote);
-          takeSnapshot(merged);
-          return new Response(JSON.stringify(merged), { status: 200, headers: { 'Content-Type': 'application/json' } });
-        }).catch(function () { return new Response('null', { status: 200 }); });
-      }
-      return _fetch.apply(null, arguments);
-    };
-  }
-
-  /* ---------- hooking the page ---------- */
-  function hookSave() {
-    if (typeof save !== 'function' || save.__hkWrapped) return false;
-    _saveRaw = save;
-    var wrapped = function () {
-      var r;
-      try { r = _saveRaw.apply(null, arguments); } catch (e) { r = e; }
-      trackDeletes();
-      pushSoon();
-      return r;
-    };
-    wrapped.__hkWrapped = 1;
-    save = wrapped;
-    return true;
-  }
-  /* a record that was here at the last sync and is gone now was deleted here */
-  function trackDeletes() {
-    if (!snap) return;
-    ARRAYS.forEach(function (k) {
-      var was = snap[k];
-      if (!Array.isArray(was) || !was.length) return;
-      var cur = Array.isArray(db[k]) ? db[k] : [];
-      var ids = {};
-      cur.forEach(function (r) { var id = idOf(r); if (id) ids[id] = 1; });
-      was.forEach(function (r) {
-        var id = idOf(r);
-        if (id && !ids[id] && !isGone(k, id)) markGone(k, id);
-      });
-    });
-  }
-
-  function tick() {
-    if (!hookSave()) return;
-    if (pruneGone()) { try { if (_saveRaw) _saveRaw(); } catch (e) {} }
-    takeSnapshot(db);
-    pull();
-  }
-
-  window.HK_PULL = pull;
-  window.HK_PUSH = pushMerged;
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(tick, 60); });
-  else setTimeout(tick, 60);
-
-  setInterval(function () { if (!document.hidden) pull(); }, POLL);
-  window.addEventListener('focus', function () { if (!document.hidden) pull(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
-  window.addEventListener('pageshow', function (e) { if (e && e.persisted) pull(); });
-  window.addEventListener('storage', function (e) {
-    if (e && e.key && e.key !== KEY) return;
-    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
-    takeSnapshot(db);
-    repaint();
   });
 })();
 
