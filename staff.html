@@ -526,6 +526,87 @@
   }
 
   /* ---------- reading ---------- */
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function byId(list) {
+    var m = {};
+    (list || []).forEach(function (r) { var id = idOf(r); if (id) m[id] = r; });
+    return m;
+  }
+
+  /* ---------- what one device has, what the cloud has, and where they last agreed ----------
+     prev is the record as the cloud had it when this device last agreed with it. A value that
+     still equals prev was not changed here, so the cloud's newer value wins. A value that
+     differs from prev is this device's own change that has not gone up yet, so it stays and
+     goes up. A row or a key the cloud does not have is never dropped, and a delete only
+     happens where the cloud left a tombstone - so no device can blank a screen. */
+  function merge3(prev, local, cloud, key) {
+    if (cloud === undefined) return local;              /* nothing in the cloud: keep ours */
+    if (local === undefined) return cp(cloud);          /* nothing here yet: take the cloud's */
+    if (cloud instanceof Array && local instanceof Array &&
+        (ROWS[key] || cloud.every(function (r) { return isObj(r) && idOf(r); }))) {
+      return mergeRows(prev, local, cloud);
+    }
+    if (isObj(local) && isObj(cloud)) {
+      var pv = isObj(prev) ? prev : {};
+      var o = {};
+      Object.keys(cloud).forEach(function (k) { o[k] = merge3(pv[k], local[k], cloud[k], null); });
+      Object.keys(local).forEach(function (k) { if (!(k in o)) o[k] = local[k]; });
+      return o;
+    }
+    if (local instanceof Array && cloud instanceof Array) {
+      var u = local.slice();
+      cloud.forEach(function (v) {
+        var has = u.some(function (x) { return same(x, v); });
+        if (!has) u.push(cp(v));
+      });
+      return u;
+    }
+    if (same(local, cloud)) return local;
+    if (prev === undefined || same(local, prev)) return cp(cloud);   /* untouched here */
+    return local;                                                    /* changed here */
+  }
+
+  function mergeRows(prev, local, cloud) {
+    var cById = byId(cloud), pById = byId(prev), out = [], seen = {};
+    local.forEach(function (r) {
+      var id = idOf(r);
+      if (!id) { out.push(r); return; }
+      seen[id] = 1;
+      var c = cById[id];
+      if (c === undefined) { out.push(r); return; }          /* the cloud does not have it: keep it */
+      if (same(r, c)) { out.push(r); return; }               /* already the same */
+      var p = pById[id];
+      if (p === undefined || same(r, p)) out.push(cp(c));    /* untouched here: take the cloud's */
+      else out.push(r);                                      /* changed here: ours goes up */
+    });
+    cloud.forEach(function (r) { var id = idOf(r); if (id && !seen[id]) out.push(cp(r)); });
+    return out;
+  }
+
+  /* a tombstone is an explicit delete, so it does apply - one path at a time */
+  function dropGone(obj, g) {
+    Object.keys(g || {}).forEach(function (k) {
+      if (!(k in obj)) return;
+      var v = g[k];
+      if (isObj(v)) {
+        if (isObj(obj[k])) { dropGone(obj[k], v); if (!Object.keys(obj[k]).length) delete obj[k]; }
+        return;
+      }
+      if (v instanceof Array) return;
+      delete obj[k];
+    });
+  }
+  function applyGone(next, g) {
+    Object.keys(g || {}).forEach(function (k) {
+      if (next[k] instanceof Array) {
+        next[k] = next[k].filter(function (r) { return !(g[k] && g[k][idOf(r)]); });
+        return;
+      }
+      if (isObj(next[k]) && isObj(g[k])) dropGone(next[k], g[k]);
+    });
+  }
+
+  /* ---------- reading ---------- */
   function adopt(remote) {
     if (!isObj(remote)) return false;
     var before = JSON.stringify(db);
@@ -534,53 +615,20 @@
     walkKeys(remote, '', km);
     kmap = km;
     var cloud = norm(remote);
+    var prev = snap || {};                 /* where this device and the cloud last agreed */
     cloudBase = cp(cloud);
 
-    /* ---- a union, never a replacement ----
-       What this device already has is what she sees. The cloud only ever adds
-       rows this device does not have. A collection the cloud has empty, or in
-       a shape the page does not read as rows, is ignored outright: it can
-       never blank a screen. */
+    /* one merge per key, so one device's marks, rows and edits meet another device's
+       instead of replacing them */
     var next = cp(norm(db));
+    if (isObj(db.auth)) next.auth = cp(db.auth);   /* the logins stay on this device; they never travel */
     Object.keys(cloud).forEach(function (k) {
       if (k === 'auth' || k === '_gone') return;
-      var cv = cloud[k], lv = next[k];
-      if (ROWS[k]) {
-        var crows = cv instanceof Array ? cv : [];
-        if (!crows.length) return;                       /* empty in the cloud: ignore */
-        if (!(lv instanceof Array)) {
-          if (lv === undefined || lv === null) next[k] = cp(cv);   /* the device has no such list yet */
-          return;
-        }
-        var plain = crows.every(function (r) { return !isObj(r); });
-        if (plain) {
-          /* a list of plain values: add the cloud's values the device lacks */
-          crows.forEach(function (v) {
-            if (lv.indexOf(v) < 0) lv.push(v);
-          });
-          return;
-        }
-        var have = {};
-        lv.forEach(function (r) { var id = idOf(r); if (id) have[id] = 1; });
-        crows.forEach(function (r) {
-          var id = idOf(r);
-          if (!id || have[id]) return;
-          lv.push(cp(r));                                /* one more row, nothing dropped */
-        });
-        return;
-      }
-      if (lv === undefined) { next[k] = cp(cv); return; }  /* a key this device has never had */
-      var emptyLocal = (lv instanceof Array && !lv.length) ||
-                       (isObj(lv) && !Object.keys(lv).length) || lv === '' || lv === null;
-      var hasCloud = !(cv instanceof Array && !cv.length) && !(isObj(cv) && !Object.keys(cv).length);
-      if (emptyLocal && hasCloud) next[k] = cp(cv);        /* fill a gap, never overwrite */
+      next[k] = merge3(prev[k], next[k], cloud[k], k);
     });
 
     /* a tombstone is an explicit delete, so it does apply */
-    Object.keys(gone).forEach(function (k) {
-      if (!Array.isArray(next[k])) return;
-      next[k] = next[k].filter(function (r) { return !(gone[k] && gone[k][idOf(r)]); });
-    });
+    applyGone(next, gone);
 
     var changed = JSON.stringify(next) !== before;
     db = next;
@@ -591,7 +639,7 @@
     return true;
   }
 
-  function repaint() {
+function repaint() {
     try { if (typeof window.HK_REPAINT === 'function') return window.HK_REPAINT(); } catch (e) {}
     try { if (typeof refresh === 'function') return refresh(true); } catch (e) {}
     try { if (typeof refreshMain === 'function') return refreshMain(); } catch (e) {}
@@ -2467,6 +2515,8 @@ function load(){
   return seed();
 }
 var db=load();
+if(!db.auth||typeof db.auth!=='object')db.auth={};
+if(!db.auth.creds||typeof db.auth.creds!=='object')db.auth.creds={};
 if(!Array.isArray(db.marks))db.marks=[];
 if(!Array.isArray(db.plan))db.plan=[];
 if(!db.rpub||typeof db.rpub!=='object')db.rpub={};
