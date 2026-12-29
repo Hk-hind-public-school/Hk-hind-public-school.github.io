@@ -1,6 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script id="hk-write-lock">
+/* ---------------------------------------------------------------------------
+   WRITE LOCK - 29 Dec, evening.
+   No page in this panel may change the school's record in the cloud while the
+   sync is being rebuilt. Every write to the database is refused here, in the
+   browser, before any request leaves the device: PUT, PATCH, POST and DELETE
+   are all answered locally and never sent. Reads still work, so the pages show
+   what the cloud holds; a read cannot change it.
+
+   This sits first in the head, so the page's own older push code, the load-time
+   cleanup, the reset link and the diary photo upload all go through it.
+   Remove this block to allow writing again.
+   --------------------------------------------------------------------------- */
+(function () {
+  'use strict';
+  if (window.__hkWriteLock) return;
+  window.__hkWriteLock = 1;
+  window.__hkWritesBlocked = [];
+  function isDb(url) {
+    var s = String(url || '');
+    return s.indexOf('firebaseio.com') >= 0 || s.indexOf('/school/') >= 0;
+  }
+  function refuse(url, method) {
+    try { window.__hkWritesBlocked.push(String(method) + ' ' + String(url).slice(0, 120)); } catch (e) {}
+    return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  }
+  if (window.fetch) {
+    var _f = window.fetch.bind(window);
+    window.fetch = function (url, opts) {
+      var m = String((opts && opts.method) || 'GET').toUpperCase();
+      if (m !== 'GET' && m !== 'HEAD' && isDb(url)) return refuse(url, m);
+      return _f.apply(null, arguments);
+    };
+  }
+  if (window.XMLHttpRequest) {
+    var _open = XMLHttpRequest.prototype.open, _send = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      this.__hkM = String(m || 'GET').toUpperCase();
+      this.__hkU = u;
+      return _open.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.send = function () {
+      if (this.__hkM !== 'GET' && this.__hkM !== 'HEAD' && isDb(this.__hkU)) {
+        try { window.__hkWritesBlocked.push(this.__hkM + ' ' + String(this.__hkU).slice(0, 120)); } catch (e) {}
+        try { this.abort(); } catch (e) {}
+        return;
+      }
+      return _send.apply(this, arguments);
+    };
+  }
+  if (navigator.sendBeacon) {
+    var _b = navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon = function (u, d) {
+      if (isDb(u)) { try { window.__hkWritesBlocked.push('BEACON ' + String(u).slice(0, 120)); } catch (e) {} return true; }
+      return _b(u, d);
+    };
+  }
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAF7F0">
