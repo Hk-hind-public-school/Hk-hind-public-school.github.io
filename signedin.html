@@ -3328,5 +3328,210 @@ else boot();
 })();
 
 </script>
+<!-- /hk notice board (user side) v21 -->
+<style id="nb-user-css">
+/* ---------- the notice board, as the user side shows it ---------- */
+.pt-nb{background:#FFFDF8;border:1px solid #EADFC6;border-radius:18px;padding:14px 16px 16px;margin:0 0 14px;
+  box-shadow:0 18px 40px -36px rgba(1,32,79,.8)}
+.pt-nb .pn-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.pt-nb .pn-h b{font-family:var(--serif);font-size:1rem;color:#01204F}
+.pt-nb .pn-h span{font-size:.625rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#A9750F}
+.pn-stage{display:grid;gap:12px}
+.pn-note{position:relative;padding:18px 14px 11px;border-radius:3px;
+  background:linear-gradient(178deg,#FFFDF4,#FFF8E6 70%,#FBF1DC);
+  border:1px solid #EADFC6;box-shadow:0 12px 20px -18px rgba(1,32,79,.85);
+  transform:rotate(var(--r,0deg));
+  animation:pnDrop .5s cubic-bezier(.18,.86,.28,1.04) both;animation-delay:calc(var(--i,0) * 80ms)}
+.pn-pin{position:absolute;top:-8px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#FFF0C0,#F1A504 46%,#8A5A12);
+  box-shadow:0 3px 6px -1px rgba(1,20,45,.55),0 0 0 1px rgba(120,80,10,.3)}
+.pn-k{display:inline-block;font-size:.5rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 7px;border-radius:5px;vertical-align:middle}
+.pn-flag{display:inline-block;margin-left:5px;font-size:.5rem;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:#8A6516;background:rgba(241,165,4,.18);border-radius:5px;padding:3px 6px;
+  vertical-align:middle}
+.pn-t{display:block;margin-top:9px;font-family:var(--serif);font-size:1rem;line-height:1.25;font-weight:700;color:#01204F;
+  letter-spacing:-.01em}
+.pn-b{margin-top:5px;font-size:.8125rem;line-height:1.55;color:#3A4A63;white-space:pre-wrap;word-break:break-word}
+.pn-f{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(169,138,75,.3);
+  font-size:.625rem;font-weight:800;letter-spacing:.06em;color:#6E7A8A}
+.pn-g{margin-left:auto;flex:0 0 auto;background:rgba(1,32,79,.06);border-radius:999px;padding:3px 8px;color:#0A2450}
+.pn-g.soon{background:#FBEBE9;color:#A32B22}
+.pn-g.today{background:#1C6B4B;color:#fff}
+@keyframes pnDrop{
+  0%{opacity:0;transform:translate3d(0,-14px,0) rotate(calc(var(--r,0deg) - 6deg)) scale(.95)}
+  60%{opacity:1}
+  100%{opacity:1;transform:translate3d(0,0,0) rotate(var(--r,0deg)) scale(1)}}
+@media(prefers-reduced-motion:reduce){
+  .pn-note{animation:none;transform:rotate(var(--r,0deg))}
+}
+</style>
+<script>
+/* ============================================================================
+   the notice board on the user side
+   ----------------------------------------------------------------------------
+   Reads the notices the office writes, straight from the school record, and
+   pins the top three of them above the diary. Read only: nothing here writes.
+   Pinned notices come first, then what is coming up, soonest first.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var URL = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/data/notices.json';
+  var MAX = 3;
+  var KINDS = {
+    general: { n: 'Notice', c: '#123A34', bg: '#EDF3F1' },
+    holiday: { n: 'Holiday', c: '#A32B22', bg: '#FBEBE9' },
+    exam: { n: 'Exam', c: '#553C8B', bg: '#F0EBF8' },
+    event: { n: 'Sports / science', c: '#A8305C', bg: '#FCE8EF' },
+    function: { n: 'Function', c: '#8A5A12', bg: '#FBF2E2' }
+  };
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var list = null, stamp = 0, busy = false;
+
+  function e(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function kindOf(k) { return KINDS[k] || KINDS.general; }
+  function parts(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function pretty(iso) {
+    var d = parts(iso);
+    return d ? DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : '';
+  }
+  function gapWords(iso) {
+    var d = parts(iso);
+    if (!d) return { t: '', c: '' };
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var g = Math.round((d.getTime() - t.getTime()) / 86400000);
+    if (g === 0) return { t: 'today', c: 'today' };
+    if (g === 1) return { t: 'tomorrow', c: 'soon' };
+    if (g > 0) return { t: 'in ' + g + ' days', c: g <= 7 ? 'soon' : '' };
+    if (g === -1) return { t: 'yesterday', c: '' };
+    return { t: (-g) + ' days ago', c: '' };
+  }
+  function todayISO() {
+    var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function ordered(rows) {
+    var t = todayISO(), pin = [], up = [], past = [];
+    rows.forEach(function (n) {
+      if (!n || !n.title) return;
+      if (n.pinned) pin.push(n);
+      else if (!n.date || String(n.date) >= t) up.push(n);
+      else past.push(n);
+    });
+    var soon = function (a, b) { return String(a.date || '9999-99-99').localeCompare(String(b.date || '9999-99-99')); };
+    var late = function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); };
+    pin.sort(soon); up.sort(soon); past.sort(late);
+    return pin.concat(up, past);
+  }
+
+  function noteHTML(n, idx) {
+    var k = kindOf(n.kind), g = gapWords(n.date);
+    var tilt = [-0.9, 0.8, -0.5][idx % 3];
+    return '<article class="pn-note" style="--i:' + idx + ';--r:' + tilt + 'deg">'
+      + '<span class="pn-pin" aria-hidden="true"></span>'
+      + '<span class="pn-k" style="background:' + k.bg + ';color:' + k.c + '">' + e(k.n) + '</span>'
+      + (n.pinned ? '<span class="pn-flag">Pinned</span>' : '')
+      + '<b class="pn-t">' + e(n.title) + '</b>'
+      + '<p class="pn-b">' + e(n.body || '') + '</p>'
+      + '<div class="pn-f"><span>' + e(pretty(n.date)) + '</span>'
+      + (g.t ? '<span class="pn-g ' + g.c + '">' + e(g.t) + '</span>' : '')
+      + '</div></article>';
+  }
+
+  function sectionHTML(rows) {
+    var top = ordered(rows).slice(0, MAX);
+    if (!top.length) return '';
+    return '<section class="pt-nb" id="nbUser">'
+      + '<div class="pn-h"><b>Notice board</b><span>' + top.length
+      + (top.length === 1 ? ' notice' : ' notices') + ' for you</span></div>'
+      + '<div class="pn-stage">' + top.map(noteHTML).join('') + '</div></section>';
+  }
+
+  function mount() {
+    var host = document.getElementById('ptRest');
+    if (!host) return;
+    var anchor = host.querySelector('.pt-hol');
+    var have = document.getElementById('nbUser');
+    if (!anchor) {                       /* not signed in yet: the board waits */
+      if (have && have.parentNode) have.parentNode.removeChild(have);
+      return;
+    }
+    if (!list) return;
+    var html = sectionHTML(list);
+    if (!html) { if (have && have.parentNode) have.parentNode.removeChild(have); return; }
+    var sig = String(list.length) + '|' + topSig(list);
+    if (have) {
+      if (have.getAttribute('data-sig') === sig) return;
+      var box = document.createElement('div');
+      box.innerHTML = html;
+      var node = box.firstElementChild;
+      node.setAttribute('data-sig', sig);
+      have.parentNode.replaceChild(node, have);
+      return;
+    }
+    var box2 = document.createElement('div');
+    box2.innerHTML = html;
+    var node2 = box2.firstElementChild;
+    node2.setAttribute('data-sig', sig);
+    host.insertBefore(node2, anchor);
+  }
+  function topSig(rows) {
+    return ordered(rows).slice(0, MAX).map(function (n) {
+      return [n.id, n.title, n.pinned ? 1 : 0, n.date].join('~');
+    }).join('|');
+  }
+
+  function load() {
+    if (busy) return;
+    busy = true;
+    fetch(URL + '?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (o) {
+        var rows = [];
+        if (o && typeof o === 'object') {
+          Object.keys(o).forEach(function (k) {
+            var n = o[k];
+            if (n && typeof n === 'object') { n.id = n.id || k; rows.push(n); }
+          });
+        }
+        list = rows;
+        stamp = Date.now();
+        mount();
+      })
+      .catch(function () { })
+      .then(function () { busy = false; });
+  }
+
+  var host = document.getElementById('ptRest');
+  if (host) {
+    try {
+      new MutationObserver(function () {
+        if (!document.getElementById('nbUser')) mount();
+      }).observe(host, { childList: true });
+    } catch (err) { }
+  }
+  load();
+  setInterval(function () {
+    if (document.hidden) return;
+    if (Date.now() - stamp < 60000) return;
+    load();
+  }, 30000);
+  window.addEventListener('focus', function () {
+    if (Date.now() - stamp > 60000) load();
+  });
+})();
+</script>
+<!-- /hk notice board (user side) v21 -->
+
 </body>
 </html>
