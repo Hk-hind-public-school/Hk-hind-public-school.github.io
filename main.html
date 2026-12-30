@@ -1,6 +1,65 @@
 <!DOCTYPE html>
 <html lang="en">
 <head><script>window.HK_IMPORT=1;</script>
+<script id="hk-reset">
+/* ============================================================================
+   hk-reset - one wipe, every phone
+   ----------------------------------------------------------------------------
+   Settings > Start again deletes the school record and leaves one marker in
+   the cloud at school/data/resetAt. This block is on every page. On load it
+   reads that marker and compares it with the one this phone has already acted
+   on. A newer marker means this phone starts again too: it clears its own copy
+   of the school - the record, the dashboard wall, every hkHind key - and
+   reloads, so it opens exactly as a brand new phone would.
+
+   An ordinary load writes nothing and clears nothing: with no marker, or one
+   this phone has already seen, the block stops at the read. A phone that cannot
+   reach the cloud keeps working as it did.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var MARK = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/data/resetAt.json';
+  var SEEN = 'hkHind.reset.v1';      /* the marker this phone has already acted on */
+  var busy = false, last = 0;
+
+  function seenAt() { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } }
+
+  function startAgain(at) {
+    try {
+      var ks = [], i;
+      for (i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === SEEN) continue;
+        if (k.indexOf('hkHind.') === 0 || k === 'hk-users-v1') ks.push(k);
+      }
+      ks.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      try { localStorage.setItem(SEEN, String(at)); } catch (e) {}
+    } catch (e) {}
+    try { sessionStorage.clear(); } catch (e) {}
+    location.reload();
+  }
+
+  function check() {
+    if (busy) return Promise.resolve(false);
+    if (Date.now() - last < 20000) return Promise.resolve(false);
+    busy = true; last = Date.now();
+    return fetch(MARK + '?ts=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (at) {
+        busy = false;
+        at = +at || 0;
+        if (at && at > seenAt()) { startAgain(at); return true; }
+        return false;
+      })
+      .catch(function () { busy = false; return false; });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  window.HK_RESET_CHECK = check;
+})();
+</script>
 <script id="hk-sync">
 /* ============================================================================
    hk-sync.js - one change, one path
