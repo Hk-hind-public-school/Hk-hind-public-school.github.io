@@ -5981,7 +5981,9 @@ function v3recent(n){
     var p=list.filter(function(x){return x.id===r.id})[0];
     if(p&&p.active!==false&&db.auth.creds[r.id]&&db.auth.creds[r.id].id)ok=true;
   }
+  var _askSignin=location.search.indexOf('signin')>=0;
   if(ok)startSession(r.role,r.id,true);
+  else if(!_askSignin&&!db.auth.adminId){ startSession('admin','',true); }
   else{if(db.auth.remember){db.auth.remember=null;save()}openAuth();}
 })();
 /* ============================================================
@@ -10456,14 +10458,717 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
 </script>
 
-<script>
-/* gate-free: open straight into the page */
-(function(){
-  function kill(){var a=document.getElementById('auth');if(a){a.hidden=true;a.style.display='none';}}
-  try{ openAuth=function(){ kill(); }; }catch(e){}
-  setTimeout(kill,60); setTimeout(kill,300); setTimeout(kill,900); setTimeout(kill,1800); setTimeout(kill,3000);
+
+
+
+
+<style id="st-css">
+/* ============================================================================
+   the settings page
+   ----------------------------------------------------------------------------
+   Navy board and gold frame for the school's day, warm paper cards for the
+   controls under it. Same paper, same navy, same serif as the notice board
+   and the staff room.
+   ============================================================================ */
+.st-wrap{max-width:820px;margin:0 auto}
+
+/* ---------- the board: what the school says right now ---------- */
+.st-hero{position:relative;margin:0 0 18px;padding:9px 9px 12px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(158deg,#14406F 0%,#0A2450 52%,#051A38 100%);
+  box-shadow:0 20px 38px -26px rgba(1,32,79,.95),0 1px 0 rgba(255,255,255,.14) inset}
+.st-hero::before{content:"";position:absolute;inset:4px;border-radius:16px;border:1px solid rgba(241,165,4,.34);pointer-events:none}
+.st-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 90% at 50% -30%,rgba(255,255,255,.13),transparent 62%)}
+.st-hh{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+.st-hic{width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(241,165,4,.16);border:1px solid rgba(241,165,4,.42);color:#FFD777}
+.st-hic svg{width:16px;height:16px}
+.st-ht{flex:1 1 auto;min-width:0}
+.st-ht b{display:block;font-family:var(--serif);font-size:.9375rem;font-weight:700;color:#FFF6E2;letter-spacing:.01em}
+.st-ht span{display:block;margin-top:3px;font-size:.59375rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,241,214,.62)}
+.st-now{flex:0 0 auto;font-size:.6875rem;font-weight:800;letter-spacing:.08em;color:#FFE6B0;
+  background:rgba(255,255,255,.09);border:1px solid rgba(241,165,4,.3);border-radius:999px;padding:4px 9px}
+.st-state{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:2px 10px 0}
+.st-dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 30%,#8FE3B6,#1C6B4B 70%);
+  box-shadow:0 0 0 4px rgba(28,107,75,.22);animation:stPulse 2.6s ease-in-out infinite}
+.st-hero.shut .st-dot{background:radial-gradient(circle at 35% 30%,#FFB59E,#C2562B 70%);box-shadow:0 0 0 4px rgba(194,86,43,.2)}
+.st-state b{font-family:var(--serif);font-size:1.375rem;line-height:1.15;font-weight:700;color:#FFF6E2;letter-spacing:-.01em}
+.st-hero.shut .st-state b{color:#FFD9CC}
+.st-line{position:relative;z-index:1;padding:6px 10px 0;font-size:.8125rem;line-height:1.5;
+  color:rgba(255,241,214,.82);font-weight:600}
+.st-line em{font-style:normal;font-family:var(--hand);font-size:.9375rem;color:#FFD777}
+.st-rail{position:relative;z-index:1;padding:14px 10px 0}
+.st-railbar{position:relative;height:9px;border-radius:999px;background:rgba(255,255,255,.11);
+  box-shadow:0 1px 0 rgba(0,0,0,.25) inset}
+.st-win{position:absolute;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,#F1A504,#FFC63F);box-shadow:0 0 12px rgba(241,165,4,.45)}
+.st-mark{position:absolute;top:-5px;width:2px;height:19px;border-radius:2px;background:#FFF6E2;
+  box-shadow:0 0 0 2px rgba(1,32,79,.55);transition:left .9s linear}
+.st-ticks{display:flex;justify-content:space-between;margin-top:7px;font-size:.5625rem;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;color:rgba(255,241,214,.45)}
+.st-foot{position:relative;z-index:1;margin:12px 10px 2px;padding-top:10px;
+  border-top:1px solid rgba(241,165,4,.22);font-size:.6875rem;font-weight:700;color:rgba(255,241,214,.66)}
+.st-foot b{color:#FFE6B0;font-weight:800}
+@keyframes stPulse{0%,100%{box-shadow:0 0 0 4px rgba(28,107,75,.22)}50%{box-shadow:0 0 0 7px rgba(28,107,75,.06)}}
+
+/* ---------- a card ---------- */
+.st-card{background:var(--surface,#FFFDF8);border:1px solid var(--line);border-radius:16px;
+  padding:14px 15px;margin:0 0 16px;box-shadow:0 1px 2px rgba(1,32,79,.04)}
+.st-ch{display:flex;align-items:flex-start;gap:10px;margin-bottom:4px}
+.st-ci{width:30px;height:30px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--gold-soft,#FBF3E0);border:1px solid var(--gold-line,#EBD9B4);color:var(--gold-d,#A9750F)}
+.st-ci svg{width:16px;height:16px}
+.st-ct{flex:1 1 auto;min-width:0}
+.st-ct b{display:block;font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.st-ct span{display:block;margin-top:3px;font-size:.75rem;line-height:1.45;color:var(--muted)}
+
+/* ---------- a labelled value ---------- */
+.st-kv{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px dashed var(--line)}
+.st-kv:last-of-type{border-bottom:0}
+.st-kv>span:first-child{flex:1 1 auto;font-size:.8125rem;font-weight:700;color:var(--ink-2)}
+.st-kv b{font-family:var(--serif);font-size:.9375rem;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.st-kv .st-dim{font-family:var(--sans);font-size:.6875rem;font-weight:700;color:var(--muted)}
+.st-pwv{font-family:var(--serif);font-size:1rem;letter-spacing:.16em;color:var(--ink)}
+.st-eye{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);
+  background:#fff;color:var(--ink-2);border-radius:999px;padding:5px 10px;font-size:.6875rem;font-weight:800;
+  letter-spacing:.04em;cursor:pointer;min-height:0}
+.st-eye svg{width:14px;height:14px}
+.st-eye[aria-pressed="true"]{background:var(--gold-soft,#FBF3E0);border-color:var(--gold-line,#EBD9B4);color:var(--gold-d,#A9750F)}
+
+/* ---------- the three times ---------- */
+.st-time{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.st-time:last-of-type{border-bottom:0}
+.st-time .st-tl{flex:1 1 auto;min-width:0}
+.st-time .st-tl b{display:block;font-size:.8438rem;font-weight:700;color:var(--ink)}
+.st-time .st-tl span{display:block;margin-top:2px;font-size:.6875rem;line-height:1.4;color:var(--muted)}
+.st-time input[type="time"]{flex:0 0 auto;width:112px;min-height:42px;border:1px solid var(--line-strong);
+  border-radius:10px;background:#fff;color:var(--ink);font-family:var(--sans);font-size:.875rem;font-weight:700;
+  padding:0 8px;text-align:center}
+.st-prev{margin:12px 0 0;padding:10px 12px;border-radius:11px;font-size:.78125rem;line-height:1.5;
+  font-weight:650;background:var(--gold-soft,#FBF3E0);border:1px solid var(--gold-line,#EBD9B4);color:#6B4E0C}
+.st-prev.open{background:var(--ok-soft,#EAF4EF);border-color:#CFE3D8;color:#14503A}
+.st-prev.bad{background:var(--danger-soft,#FBEBE9);border-color:#F0CFCB;color:#8A2B22}
+.st-prev b{font-weight:800}
+
+/* ---------- every login ---------- */
+.st-lbl{display:flex;align-items:baseline;gap:9px;margin:22px 0 10px}
+.st-lh{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin:22px 0 10px}
+.st-lh b{font-family:var(--serif);font-size:1.0625rem;font-weight:700;color:var(--navy,#01204F);white-space:nowrap}
+.st-lh .st-eye{margin-left:auto}
+.st-lh>span{flex:1 1 100%;order:3;font-size:.5625rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted)}
+.st-lbl b{font-family:var(--serif);font-size:.9375rem;font-weight:700;color:var(--navy,#01204F)}
+.st-lbl i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--gold-line,#E4D6B4),transparent)}
+.st-lbl span{font-size:.5625rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.st-search{position:relative;margin:0 0 12px}
+.st-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.st-search input{width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:12px;
+  background:#fff;padding:0 12px 0 36px;font-size:.875rem;color:var(--ink)}
+.st-grp{margin:0 0 14px}
+.st-gh{display:flex;align-items:baseline;gap:8px;margin:0 0 7px}
+.st-gh b{font-size:.625rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.st-gh span{font-size:.625rem;font-weight:800;color:var(--muted);opacity:.7}
+.st-p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 11px;
+  padding:11px 12px;border-radius:14px;background:var(--paper,#FFFDF8);border:1px solid var(--line);
+  border-left:3px solid var(--gold);margin-bottom:8px}
+.st-p.nolog{border-left-color:#D9D2C2;background:#FCFAF4}
+.st-av{width:38px;height:38px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--gold-soft,#FBF3E0);border:1px solid var(--gold-line,#EBD9B4);color:var(--gold-d,#A9750F);
+  font-family:var(--serif);font-size:.8125rem;font-weight:700;grid-row:1/3}
+.st-p.nolog .st-av{background:#F1EEE6;border-color:#E2DCCE;color:var(--muted)}
+.st-pm{min-width:0;grid-column:2}
+.st-pn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--serif);
+  font-size:.9375rem;font-weight:700;color:var(--ink);line-height:1.3}
+.st-ps{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:4px;font-size:.75rem;color:var(--muted);font-weight:650}
+.st-ps b{font-family:var(--serif);color:var(--ink);font-weight:700;letter-spacing:.02em}
+.st-ps .st-pwv{font-size:.9375rem;letter-spacing:.14em}
+.st-ps .none{color:#8A5A12;font-weight:800}
+.st-ps .st-dim{font-size:.6875rem;font-weight:700}
+.st-pa{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:6px;align-items:flex-end;align-self:center}
+.st-mini{border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);border-radius:9px;
+  padding:7px 10px;font-size:.71875rem;font-weight:800;letter-spacing:.02em;cursor:pointer;min-height:0;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.st-mini svg{width:13px;height:13px}
+.st-mini.gold{background:var(--gold-soft,#FBF3E0);border-color:var(--gold-line,#EBD9B4);color:var(--gold-d,#A9750F)}
+.st-chip{display:inline-block;font-size:.5625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 7px;border-radius:5px;background:#EEF2F9;color:#1F4E79}
+.st-chip.none{background:#FBF2E2;color:#8A5A12}
+.st-chip.off{background:#FBEBE9;color:#A32B22}
+.st-also{margin:4px 0 0;padding:11px 13px;border-radius:12px;background:#F7F4EC;border:1px dashed var(--line-strong);
+  font-size:.75rem;line-height:1.55;color:var(--ink-2)}
+.st-also b{color:var(--ink)}
+.st-quiet{padding:16px 2px;font-size:.8125rem;line-height:1.5;color:var(--muted)}
+.st-note{margin:12px 0 0;font-size:.71875rem;line-height:1.55;color:var(--muted)}
+.st-card .btn{width:100%!important;min-height:46px;font-size:.875rem;border-radius:10px}
+.st-card .st-mini{width:auto!important;min-height:0}
+.st-row2{display:flex;gap:9px;margin-top:12px}
+.st-row2 .btn{flex:1 1 0;min-width:0}
+.st-row2 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.st-sw{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.st-sw .st-tl{flex:1 1 auto}
+.st-sw .st-tl b{display:block;font-size:.8438rem;font-weight:700;color:var(--ink)}
+.st-sw .st-tl span{display:block;margin-top:2px;font-size:.6875rem;line-height:1.4;color:var(--muted)}
+.st-sw input{width:46px;height:27px;flex:0 0 auto;appearance:none;-webkit-appearance:none;border-radius:999px;
+  background:#DAD5C8;position:relative;transition:background .18s;cursor:pointer;border:0}
+.st-sw input::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.st-sw input:checked{background:var(--navy,#01204F)}
+.st-sw input:checked::after{transform:translateX(19px)}
+.st-sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:2px}
+.st-sh .st-tl b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:700;color:var(--ink)}
+.st-sh .st-tl span{display:block;margin-top:3px;font-size:.75rem;color:var(--muted)}
+.st-err{margin:10px 0 0;font-size:.75rem;font-weight:700;color:#8A2B22}
+.st-hint{margin:10px 0 0;font-size:.71875rem;line-height:1.5;color:var(--muted)}
+</style>
+<script id="st-js">
+/* ============================================================================
+   the settings page
+   ----------------------------------------------------------------------------
+   One page that holds the whole school's settings: the hours the school runs
+   on, the admin login, and every staff login.
+
+   Two kinds of data meet here, and they travel differently.
+
+     The hours are the record's own. They go up one value at a time through
+     hk-sync (settings/startTime, settings/lock), so every page and every phone
+     follows them, and the gold band at the top of every page turns to
+     "School is closed" the moment the clock passes them.
+
+     A login never travels: the sync layer keeps auth on the device it was set
+     on. A change here is written into the record this phone holds (db.auth and
+     save), so the sign-in screen and every other page on this phone accept it
+     at once, and it is still there after a reload.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (!window.VIEWS) return;
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var ST = { q: '', showAll: false, shown: {} };
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function mins(t) { var p = String(t || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function clock12(t) {
+    var m = mins(t), h = Math.floor(m / 60), mi = m % 60, ap = h < 12 ? 'am' : 'pm';
+    h = h % 12; if (!h) h = 12;
+    return h + ':' + pad2(mi) + ' ' + ap;
+  }
+  function durTxt(m) {
+    m = Math.max(0, Math.round(m));
+    var h = Math.floor(m / 60), mi = m % 60;
+    if (h && mi) return h + ' h ' + mi + ' m';
+    if (h) return h + ' h';
+    return mi + ' min';
+  }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
+  function nowClock() {
+    var d = new Date(), h = d.getHours(), ap = h < 12 ? 'am' : 'pm';
+    h = h % 12; if (!h) h = 12;
+    return h + ':' + pad2(d.getMinutes()) + ' ' + ap;
+  }
+  function dayTxt() {
+    var d = new Date();
+    return DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()];
+  }
+  function longDate(iso) {
+    var p = String(iso || '').split('-');
+    if (p.length !== 3) return '';
+    return (+p[2]) + ' ' + MON[(+p[1]) - 1] + ' ' + p[0];
+  }
+
+  /* ---------- the hours the school runs on ---------- */
+  function times() {
+    var s = db.settings || {};
+    return { open: s.startTime || '09:00', cut: s.cutoff || '09:15', close: s.lock || '15:00' };
+  }
+  function badHours(t) { return mins(t.close) <= mins(t.open) || mins(t.cut) < mins(t.open); }
+  function openAt(n, t) {
+    var s = mins(t.open), e = mins(t.close);
+    if (e <= s) return false;
+    return n >= s && n < e;
+  }
+  function stateLine(n, t) {
+    if (badHours(t)) return 'Check the hours: they do not make a school day.';
+    if (openAt(n, t)) return clock12(t.open) + ' to ' + clock12(t.close) + ' \u00B7 closes in <em>' + durTxt(mins(t.close) - n) + '</em>';
+    if (n < mins(t.open)) return clock12(t.open) + ' to ' + clock12(t.close) + ' \u00B7 opens in <em>' + durTxt(mins(t.open) - n) + '</em>';
+    return clock12(t.open) + ' to ' + clock12(t.close) + ' \u00B7 closed for the day, opens tomorrow at <em>' + clock12(t.open) + '</em>';
+  }
+
+  /* ---------- the people ---------- */
+  function rowsOf(key) {
+    var raw = db[key], out = [];
+    if (raw instanceof Array) out = raw.slice();
+    else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) {
+        var r = raw[k];
+        if (r && typeof r === 'object') { if (!r.id) r.id = k; out.push(r); }
+      });
+    }
+    return out;
+  }
+  /* teachers and drivers sign in; every other staff type is on the staff list
+     for attendance and leave but has no door of its own yet */
+  function people() {
+    var out = [], seen = {};
+    function add(key, label, canLogin) {
+      rowsOf(key).forEach(function (p) {
+        if (!p || !p.name || !p.id || seen[p.id]) return;
+        seen[p.id] = 1;
+        out.push({
+          id: String(p.id), name: String(p.name), group: key, groupName: label,
+          canLogin: canLogin, active: p.active !== false,
+          sub: key === 'teachers' ? (p.subject || 'Teacher')
+             : key === 'drivers' ? ('Driver' + (p.vehicle ? ' \u00B7 Bus ' + p.vehicle : ''))
+             : label.replace(/s$/, '')
+        });
+      });
+    }
+    add('teachers', 'Teachers', true);
+    add('drivers', 'Drivers', true);
+    rowsOf('staffTypes').forEach(function (t) {
+      if (!t || !t.k || !t.n) return;
+      if (t.k === 'teachers' || t.k === 'drivers' || t.k === 'students') return;
+      add(t.k, String(t.n), false);
+    });
+    return out;
+  }
+  function credOf(id) { return (db.auth && db.auth.creds && db.auth.creds[id]) || null; }
+  function withLogin() { return people().filter(function (p) { return p.canLogin; }); }
+
+  /* ---------- reveal ---------- */
+  function shownFor(id) { return ST.showAll || !!ST.shown[id]; }
+  function pwText(id) {
+    var c = credOf(id);
+    if (!c || !c.pin) return '';
+    return shownFor(id) ? String(c.pin) : '\u2022\u2022\u2022\u2022';
+  }
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.6 12S5.2 5.4 12 5.4 22.4 12 22.4 12 18.8 18.6 12 18.6 1.6 12 1.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.6 10-6.6c1.7 0 3.2.4 4.5 1.1M22 12s-3.6 6.6-10 6.6c-1.7 0-3.2-.4-4.5-1.1"/><path d="M3.2 3.4l17.6 17.2"/></svg>';
+
+  /* ---------- the board ---------- */
+  function railHTML(t, n) {
+    var s = mins(t.open), e = mins(t.close);
+    var a = Math.max(0, Math.min(100, s / 1440 * 100));
+    var b = Math.max(0, Math.min(100, e / 1440 * 100));
+    var w = badHours(t) ? 0 : Math.max(0, b - a);
+    var mk = Math.max(0, Math.min(100, n / 1440 * 100));
+    return '<div class="st-railbar"><span class="st-win" style="left:' + a + '%;width:' + w + '%"></span>' +
+      '<span class="st-mark" id="stMark" style="left:' + mk + '%"></span></div>' +
+      '<div class="st-ticks"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>';
+  }
+  function footHTML(t) {
+    return 'Late after <b>' + esc(clock12(t.cut)) + '</b> \u00B7 marking closes at <b>' + esc(clock12(t.close)) + '</b>' +
+      ' \u00B7 the gold band on every page follows these hours';
+  }
+  function heroHTML() {
+    var t = times(), n = nowMin(), open = openAt(n, t);
+    return '<section class="st-hero' + (open ? ' open' : ' shut') + '" id="stHero">' +
+      '<div class="st-hh"><span class="st-hic">' + I.clock + '</span>' +
+        '<span class="st-ht"><b>The school\u2019s day</b><span>what every page says, right now</span></span>' +
+        '<span class="st-now" id="stNow">' + esc(dayTxt()) + ' \u00B7 ' + esc(nowClock()) + '</span></div>' +
+      '<div class="st-state"><span class="st-dot"></span><b id="stState">' + (open ? 'School is open' : 'School is closed') + '</b></div>' +
+      '<div class="st-line" id="stLine">' + stateLine(n, t) + '</div>' +
+      '<div class="st-rail" id="stRail">' + railHTML(t, n) + '</div>' +
+      '<div class="st-foot" id="stFoot">' + footHTML(t) + '</div>' +
+      '</section>';
+  }
+
+  /* ---------- the hours form ---------- */
+  function timeRow(id, label, sub, val) {
+    return '<div class="st-time"><span class="st-tl"><b>' + esc(label) + '</b><span>' + esc(sub) + '</span></span>' +
+      '<input type="time" id="' + id + '" value="' + esc(val) + '" aria-label="' + esc(label) + '"></div>';
+  }
+  function timingsHTML() {
+    var t = times();
+    return '<section class="st-card" id="stTimeCard">' +
+      '<div class="st-ch"><span class="st-ci">' + I.clock + '</span><span class="st-ct"><b>School timings</b>' +
+        '<span>The hours the whole site runs on. Change one and every page follows.</span></span></div>' +
+      timeRow('stOpen', 'School starts', 'The day opens at this time', t.open) +
+      timeRow('stCut', 'Late after', 'Marking present after this counts as a half day', t.cut) +
+      timeRow('stClose', 'Marking closes', 'After this nobody can mark; only leave can be applied for', t.close) +
+      '<div class="st-prev" id="stPrev"></div>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="st-save-time">Save the timings</button>' +
+      '<p class="st-note">Outside these hours the band on every page reads <b>School is closed</b>, and the marking buttons on attendance close with it.</p>' +
+      '</section>';
+  }
+  function prevHTML() {
+    var o = val('stOpen'), c = val('stCut'), l = val('stClose');
+    if (!o || !c || !l) return { cls: 'bad', html: 'Pick all three times.' };
+    var t = { open: o, cut: c, close: l };
+    if (mins(l) <= mins(o)) return { cls: 'bad', html: 'The closing time is before the opening time. That would show <b>School is closed</b> all day.' };
+    if (mins(c) < mins(o)) return { cls: 'bad', html: 'The late time is before the school opens.' };
+    var n = nowMin();
+    var head = 'With these times the school is <b>' + (openAt(n, t) ? 'open' : 'closed') + ' now</b>';
+    var tail = openAt(n, t) ? ', and closes at ' + clock12(l) + '.'
+      : (n < mins(o) ? ', and opens at ' + clock12(o) + '.' : ', and opens tomorrow at ' + clock12(o) + '.');
+    return { cls: openAt(n, t) ? 'open' : '', html: head + tail };
+  }
+  function val(id) { var el = document.getElementById(id); return el ? String(el.value || '') : ''; }
+
+  /* ---------- the admin login ---------- */
+  function adminHTML() {
+    var a = db.auth || {};
+    var shown = shownFor('admin');
+    return '<section class="st-card" id="stAdminCard">' +
+      '<div class="st-ch"><span class="st-ci">' + I.users + '</span><span class="st-ct"><b>Admin login</b>' +
+        '<span>The ID and password you sign in to the office with.</span></span></div>' +
+      '<div class="st-kv"><span>Admin ID</span><b>' + esc(a.adminId || '\u2014') + '</b></div>' +
+      '<div class="st-kv"><span>Password</span><b class="st-pwv" id="stAdmPw">' + (shown ? esc(a.adminPass || '') : '\u2022\u2022\u2022\u2022\u2022\u2022') + '</b>' +
+        '<button class="st-eye" data-act="st-eye" data-k="admin" aria-pressed="' + (shown ? 'true' : 'false') + '">' +
+        (shown ? EYE_OFF : EYE) + '<span>' + (shown ? 'Hide' : 'Show') + '</span></button></div>' +
+      '<div class="st-kv"><span class="st-dim">' + (a.adminChanged ? 'Changed on ' + esc(longDate(a.adminChanged)) : 'Set on this phone') + '</span></div>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:10px" data-act="st-edit-admin">' + I.edit + ' Change the ID or password</button>' +
+      '</section>';
+  }
+
+  /* ---------- every login ---------- */
+  function rowHTML(p) {
+    var c = credOf(p.id);
+    var has = !!(c && c.id);
+    var shown = shownFor(p.id);
+    var pin = has ? pwText(p.id) : '';
+    return '<div class="st-p' + (has ? '' : ' nolog') + '">' +
+      '<span class="st-av">' + esc(initials(p.name)) + '</span>' +
+      '<span class="st-pm"><span class="st-pn">' + esc(p.name) +
+        ' <span class="st-chip">' + esc(p.sub) + '</span>' +
+        (p.active ? '' : ' <span class="st-chip off">Turned off</span>') + '</span>' +
+      '<span class="st-ps">' + (has
+        ? 'ID <b>' + esc(c.id) + '</b> \u00B7 PIN <b class="st-pwv">' + esc(pin) + '</b>' +
+          '<button class="st-eye" data-act="st-eye" data-k="' + esc(p.id) + '" aria-pressed="' + (shown ? 'true' : 'false') + '">' +
+          (shown ? EYE_OFF : EYE) + '<span>' + (shown ? 'Hide' : 'Show') + '</span></button>' +
+          (c.changed ? '<span class="st-dim">changed ' + esc(longDate(c.changed)) + '</span>' : '')
+        : '<span class="none">No login yet</span>') +
+      '</span></span>' +
+      '<span class="st-pa"><button class="st-mini' + (has ? '' : ' gold') + '" data-act="st-edit" data-id="' + esc(p.id) + '">' +
+        (has ? I.edit + ' Edit' : I.plus + ' Give a login') + '</button></span>' +
+      '</div>';
+  }
+  function listHTML() {
+    var q = String(ST.q || '').trim().toLowerCase();
+    var all = withLogin();
+    var hit = all.filter(function (p) {
+      if (!q) return true;
+      var c = credOf(p.id);
+      return (p.name + ' ' + p.sub + ' ' + (c && c.id ? c.id : '')).toLowerCase().indexOf(q) >= 0;
+    });
+    var order = ['teachers', 'drivers'], groups = {};
+    hit.forEach(function (p) { (groups[p.group] = groups[p.group] || []).push(p); });
+    var html = order.filter(function (g) { return groups[g]; }).map(function (g) {
+      var rows = groups[g].slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      return '<div class="st-grp"><div class="st-gh"><b>' + esc(rows[0].groupName) + '</b><span>' + rows.length + '</span></div>' +
+        rows.map(rowHTML).join('') + '</div>';
+    }).join('');
+    if (!hit.length) {
+      html = '<div class="st-quiet">' + (q ? 'No one by that name or ID on the staff.' : 'No teachers or drivers on the staff yet. Add them on the Staff page and they arrive here by themselves.') + '</div>';
+    }
+    var extra = people().filter(function (p) { return !p.canLogin; });
+    if (extra.length && !q) {
+      html += '<div class="st-also">Also on the staff, without a sign-in of their own: <b>' +
+        esc(extra.map(function (p) { return p.name + ' (' + p.sub + ')'; }).join(', ')) +
+        '</b>. Their attendance and leave are kept here; the app\u2019s sign-in is for teachers and drivers.</div>';
+    }
+    return html;
+  }
+  function loginsHTML() {
+    var all = withLogin();
+    var have = all.filter(function (p) { return !!(credOf(p.id) && credOf(p.id).id); }).length;
+    var miss = all.length - have;
+    return '<div class="st-lh"><b>Every login</b>' +
+      '<button class="st-eye" data-act="st-eyeall" aria-pressed="' + (ST.showAll ? 'true' : 'false') + '">' +
+      (ST.showAll ? EYE_OFF + '<span>Hide all</span>' : EYE + '<span>Show all</span>') + '</button>' +
+      '<span>' + have + ' with a login' + (miss ? ' \u00B7 ' + miss + ' without' : '') + '</span></div>' +
+      '<div class="st-search">' + I.search +
+        '<input id="stQ" data-live="st-q" type="search" placeholder="Search a name or an ID" value="' + esc(ST.q) + '" autocomplete="off"></div>' +
+      '<div id="stList">' + listHTML() + '</div>';
+  }
+
+  /* ---------- this phone ---------- */
+  function phoneHTML() {
+    var role = (typeof session !== 'undefined' && session && session.role) || 'admin';
+    var who = role === 'admin' ? ('Admin \u00B7 ' + ((db.auth && db.auth.adminId) || '\u2014'))
+      : (function () {
+          var p = people().filter(function (x) { return x.id === session.id; })[0];
+          return (p ? p.name : 'Staff') + ' \u00B7 ' + (role === 'teacher' ? 'Teacher' : 'Driver');
+        })();
+    var rm = !!(db.auth && db.auth.remember);
+    return '<section class="st-card" id="stPhoneCard">' +
+      '<div class="st-ch"><span class="st-ci">' + I.staff + '</span><span class="st-ct"><b>This phone</b>' +
+        '<span>The login this phone opens with.</span></span></div>' +
+      '<div class="st-kv"><span>Signed in as</span><b>' + esc(who) + '</b></div>' +
+      '<label class="st-sw"><span class="st-tl"><b>Open straight in on this phone</b>' +
+        '<span>Off: the sign-in screen comes back every time</span></span>' +
+        '<input type="checkbox" id="stRm"' + (rm ? ' checked' : '') + '></label>' +
+      '<div class="st-row2"><button class="btn btn-ghost" data-act="logout">' + I.logout + ' Log out</button>' +
+        '<a class="btn btn-ghost" href="backup.html">' + I.backup + ' Backup</a></div>' +
+      '</section>';
+  }
+
+  /* ---------- the page ---------- */
+  function vSettings() {
+    var t = times(), open = openAt(nowMin(), t);
+    var sub = (open ? 'open now' : 'closed now') + ' \u00B7 ' + clock12(t.open) + ' to ' + clock12(t.close);
+    return header({ title: 'Settings', sub: sub }) +
+      '<div class="body"><div class="st-wrap">' +
+      heroHTML() +
+      timingsHTML() +
+      '<div class="st-lbl"><b>The two logins</b><i></i><span>kept on this phone</span></div>' +
+      adminHTML() +
+      loginsHTML() +
+      phoneHTML() +
+      '<p class="st-note">The hours live in the school record, so every phone follows them. A login is kept on the phone it was set on: the sign-in screen reads it from there.</p>' +
+      '</div></div>';
+  }
+
+  /* ---------- the two sheets ---------- */
+  function openAdminSheet() {
+    var a = db.auth || {};
+    openSheet('<div class="st-sh"><span class="st-tl"><b>Admin login</b><span>The ID and password you sign in to the office with</span></span>' +
+      '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">' + I.x + '</button></div>' +
+      '<form data-st-form="admin" novalidate>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="stAdmId">Admin ID</label>' +
+            '<input class="inp" id="stAdmId" name="id" value="' + esc(a.adminId || '') + '" autocapitalize="characters" spellcheck="false" required></div>' +
+          '<div class="field"><label for="stAdmPw1">New password</label>' +
+            '<input class="inp" id="stAdmPw1" name="pw" type="password" autocomplete="new-password" placeholder="Leave empty to keep the same"></div>' +
+          '<div class="field"><label for="stAdmPw2">New password again</label>' +
+            '<input class="inp" id="stAdmPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Type it once more"></div>' +
+        '</div>' +
+        '<p class="st-hint">At least 4 characters. You sign in with the new one from the next time.</p>' +
+        '<div class="form-foot"><button class="btn btn-primary" type="submit">Save the admin login</button>' +
+        '<button class="btn btn-ghost" type="button" data-act="close">Cancel</button></div>' +
+      '</form>');
+  }
+  function openCredSheet(id) {
+    var p = people().filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var c = credOf(id) || {};
+    var has = !!(c && c.id);
+    openSheet('<div class="st-sh"><span class="st-tl"><b>' + esc(p.name) + '</b>' +
+      '<span>' + esc(p.sub) + ' \u00B7 the login this person signs in with</span></span>' +
+      '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">' + I.x + '</button></div>' +
+      '<form data-st-form="cred" data-id="' + esc(id) + '" novalidate>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="stLid">Login ID</label>' +
+            '<input class="inp" id="stLid" name="loginId" value="' + esc(c.id || '') + '" placeholder="For example SUNITA" autocapitalize="characters" spellcheck="false" required></div>' +
+          '<div class="field"><label for="stPin">Password or PIN</label>' +
+            '<input class="inp" id="stPin" name="pin" inputmode="numeric" maxlength="4" pattern="[0-9]*" value="' + esc(c.pin || String(Math.floor(1000 + Math.random() * 9000))) + '" required></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="st-mini" type="button" data-act="st-suggest">' + I.plus + ' Another number</button></div>' +
+        '<p class="st-hint">The ID is typed by the office, in capitals. The PIN is four digits: it is only a suggestion, type any four. It takes effect the moment you save.</p>' +
+        '<div class="form-foot"><button class="btn btn-primary" type="submit">Save the login</button>' +
+        (has ? '<button class="btn btn-danger" type="button" data-act="st-drop" data-id="' + esc(id) + '">Remove the login</button>' : '') +
+        '<button class="btn btn-ghost" type="button" data-act="close">Cancel</button></div>' +
+      '</form>');
+  }
+
+  /* ---------- writing ---------- */
+  function saveTimes() {
+    var o = val('stOpen'), c = val('stCut'), l = val('stClose');
+    if (!o || !c || !l) { toast('Pick all three times'); return; }
+    if (mins(l) <= mins(o)) { toast('The closing time must be after the school starts'); return; }
+    if (mins(c) < mins(o)) { toast('The late time must be after the school starts'); return; }
+    var t = times();
+    if (o === t.open && c === t.cut && l === t.close) { toast('The timings are already these'); return; }
+    if (!db.settings) db.settings = {};
+    db.settings.startTime = o;
+    db.settings.cutoff = c;
+    db.settings.lock = l;
+    save();
+    toast('Timings saved. Every page now runs on these hours.');
+    refresh();
+  }
+  function saveAdmin(form) {
+    var d = {};
+    new FormData(form).forEach(function (v, k) { d[k] = String(v).trim(); });
+    var id = String(d.id || '').trim(), pw = String(d.pw || ''), pw2 = String(d.pw2 || '');
+    if (id.length < 3) { toast('The admin ID needs at least 3 characters'); return false; }
+    if (pw || pw2) {
+      if (pw.length < 4) { toast('The password needs at least 4 characters'); return false; }
+      if (pw !== pw2) { toast('The two passwords are not the same'); return false; }
+      db.auth.adminPass = pw;
+    }
+    db.auth.adminId = id;
+    db.auth.adminChanged = today();
+    /* the sign-in screen fills in the last admin it saw: keep it on the new one,
+       so the next sign-in is not prefilled with a password that no longer works */
+    db.auth.lastAdmin = { id: id, pw: db.auth.rememberOn === false ? '' : String(db.auth.adminPass || '') };
+    save();
+    closeSheet();
+    refresh();
+    toast('Admin login saved. Sign in with it next time.');
+    return true;
+  }
+  function saveCred(form) {
+    var id = form.getAttribute('data-id');
+    var d = {};
+    new FormData(form).forEach(function (v, k) { d[k] = String(v).trim(); });
+    var lid = String(d.loginId || '').trim(), pin = String(d.pin || '').trim();
+    if (!lid) { toast('Type the login ID'); return false; }
+    if (!/^\d{4}$/.test(pin)) { toast('The PIN is four digits, like 4821'); return false; }
+    var clash = Object.keys(db.auth.creds || {}).filter(function (k) {
+      return k !== id && String((db.auth.creds[k] || {}).id || '').toUpperCase() === lid.toUpperCase();
+    })[0];
+    if (clash) {
+      var cp = people().filter(function (x) { return x.id === clash; })[0];
+      toast('That ID is already used by ' + (cp ? cp.name : 'someone else'));
+      return false;
+    }
+    db.auth.creds[id] = { id: lid, pin: pin, changed: today() };
+    save();
+    closeSheet();
+    refresh();
+    toast('Login saved for ' + (people().filter(function (x) { return x.id === id; })[0] || {}).name);
+    return true;
+  }
+  function dropCred(id) {
+    var p = people().filter(function (x) { return x.id === id; })[0];
+    var nm = p ? p.name : 'this person';
+    askDelete('Remove the login?', nm + ' will not be able to sign in until you give one again.', function () {
+      delete db.auth.creds[id];
+      if (db.auth.remember && db.auth.remember.id === id) db.auth.remember = null;
+      if (db.auth.lastUser && db.auth.lastUser.id === id) db.auth.lastUser = null;
+      save();
+      closeSheet();
+      refresh();
+      toast('Login removed for ' + nm);
+    }, 'Remove it');
+  }
+  function setRemember(on) {
+    if (!db.auth) db.auth = {};
+    db.auth.rememberOn = !!on;
+    if (on) {
+      var role = (typeof session !== 'undefined' && session && session.role) || 'admin';
+      db.auth.remember = { role: role, id: (session && session.id) || '' };
+    } else {
+      db.auth.remember = null;
+      if (db.auth.lastAdmin) db.auth.lastAdmin.pw = '';
+      if (db.auth.lastUser) db.auth.lastUser.pw = '';
+    }
+    save();
+    toast(on ? 'This phone opens straight in' : 'This phone will ask for the login next time');
+  }
+
+  /* ---------- the clock on the board ---------- */
+  function tick() {
+    var hero = document.getElementById('stHero');
+    if (!hero) return;
+    var t = times(), n = nowMin(), open = openAt(n, t);
+    hero.classList.toggle('open', open);
+    hero.classList.toggle('shut', !open);
+    var st = document.getElementById('stState');
+    if (st) st.textContent = open ? 'School is open' : 'School is closed';
+    var ln = document.getElementById('stLine');
+    if (ln) ln.innerHTML = stateLine(n, t);
+    var nw = document.getElementById('stNow');
+    if (nw) nw.textContent = dayTxt() + ' \u00B7 ' + nowClock();
+    var mk = document.getElementById('stMark');
+    if (mk) mk.style.left = (Math.max(0, Math.min(100, n / 1440 * 100))) + '%';
+    var ft = document.getElementById('stFoot');
+    if (ft) ft.innerHTML = footHTML(t);
+  }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), k = el.getAttribute('data-k');
+    if (act === 'st-save-time') { e.preventDefault(); saveTimes(); return; }
+    if (act === 'st-edit-admin') { openAdminSheet(); return; }
+    if (act === 'st-edit') { openCredSheet(el.getAttribute('data-id')); return; }
+    if (act === 'st-suggest') {
+      var pin = document.getElementById('stPin');
+      if (pin) pin.value = String(Math.floor(1000 + Math.random() * 9000));
+      return;
+    }
+    if (act === 'st-drop') { dropCred(el.getAttribute('data-id')); return; }
+    if (act === 'st-eyeall') {
+      ST.showAll = !ST.showAll;
+      el.setAttribute('aria-pressed', ST.showAll ? 'true' : 'false');
+      el.innerHTML = ST.showAll ? (EYE_OFF + '<span>Hide all</span>') : (EYE + '<span>Show all</span>');
+      refreshList(); refreshAdminPw();
+      return;
+    }
+    if (act === 'st-eye') {
+      if (k === 'admin') {
+        ST.shown.admin = !ST.shown.admin;
+        var b = el;
+        b.setAttribute('aria-pressed', ST.shown.admin ? 'true' : 'false');
+        b.innerHTML = (ST.shown.admin ? EYE_OFF + '<span>Hide</span>' : EYE + '<span>Show</span>');
+        refreshAdminPw();
+      } else {
+        ST.shown[k] = !ST.shown[k];
+        refreshList();
+      }
+      return;
+    }
+  }, false);
+
+  function refreshAdminPw() {
+    var b = document.getElementById('stAdmPw');
+    if (!b) return;
+    var a = db.auth || {};
+    b.textContent = shownFor('admin') ? String(a.adminPass || '') : '\u2022\u2022\u2022\u2022\u2022\u2022';
+  }
+  function refreshList() {
+    var box = document.getElementById('stList');
+    if (box) box.innerHTML = listHTML();
+  }
+
+  /* ---------- typing ---------- */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'stQ') { ST.q = t.value; refreshList(); return; }
+    if (t.id === 'stOpen' || t.id === 'stCut' || t.id === 'stClose') {
+      var p = document.getElementById('stPrev');
+      if (p) { var r = prevHTML(); p.className = 'st-prev' + (r.cls ? ' ' + r.cls : ''); p.innerHTML = r.html; }
+    }
+  }, false);
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.id === 'stRm') setRemember(!!t.checked);
+  }, false);
+
+  /* ---------- forms ---------- */
+  document.addEventListener('submit', function (e) {
+    var f = e.target && e.target.closest ? e.target.closest('form[data-st-form]') : null;
+    if (!f) return;
+    e.preventDefault();
+    var kind = f.getAttribute('data-st-form');
+    if (kind === 'admin') saveAdmin(f);
+    else if (kind === 'cred') saveCred(f);
+  }, false);
+
+  /* ---------- take the view over ---------- */
+  VIEWS.settings = vSettings;
+
+  function afterPaint() {
+    var p = document.getElementById('stPrev');
+    if (p) { var r = prevHTML(); p.className = 'st-prev' + (r.cls ? ' ' + r.cls : ''); p.innerHTML = r.html; }
+  }
+  function repaintNow() {
+    try {
+      if (typeof peek !== 'function' || typeof refresh !== 'function') return;
+      var p = peek();
+      if (p && p.name === 'settings') { refresh(false); afterPaint(); }
+    } catch (e) {}
+  }
+  /* a pull that changed the record repaints the page, unless a sheet is open
+     over it: nothing should be pulled out from under a half-typed login */
+  window.HK_REPAINT = function () {
+    var w = document.getElementById('sheetwrap');
+    if (w && w.classList.contains('on')) return;
+    try { refresh(true); afterPaint(); } catch (e) {}
+  };
+  repaintNow();
+  setTimeout(repaintNow, 400);
+  setInterval(tick, 1000);
 })();
 </script>
+<!-- /end hk settings v1 -->
 
 </body>
 </html>
