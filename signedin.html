@@ -1518,6 +1518,25 @@ body.hk-settled .arrive,body.hk-settled .portal{display:none!important}
 .pt-rel.past{background:rgba(18,35,61,.07);color:#4A5871}
 .pt-rel.future{background:rgba(194,86,43,.11);color:#8C3B2E}
 
+/* ---------- the holidays the school has marked ---------- */
+.pt-hol{background:#FFFDF8;border:1px solid #EADFC6;border-radius:18px;padding:14px 16px;margin:14px 0 0;
+  box-shadow:0 18px 40px -36px rgba(1,32,79,.8)}
+.pt-hol .ph-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pt-hol .ph-h b{font-family:var(--serif);font-size:1rem;color:#01204F}
+.pt-hol .ph-h span{font-size:.625rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#A9750F}
+.pt-hol .ph-now{display:flex;align-items:center;gap:10px;background:#FBEBE9;border:1px solid #F0CFCB;
+  border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.pt-hol .ph-now b{font-family:var(--serif);font-size:.9375rem;color:#A32B22;line-height:1.2}
+.pt-hol .ph-now em{font-style:normal;font-size:.6875rem;color:#7A4B45;display:block;margin-top:2px}
+.pt-hol .ph-row{display:flex;align-items:center;gap:11px;padding:8px 0;border-top:1px dotted #E7DFCD}
+.pt-hol .ph-row:first-child{border-top:0}
+.pt-hol .ph-d{flex:0 0 auto;width:40px;text-align:center;background:#F6F1E4;border-radius:9px;padding:4px 0}
+.pt-hol .ph-d b{display:block;font-family:var(--serif);font-size:.9375rem;line-height:1;color:#01204F}
+.pt-hol .ph-d i{display:block;font-style:normal;font-size:.5rem;letter-spacing:.09em;font-weight:800;color:#6E7A8A;margin-top:2px}
+.pt-hol .ph-n{flex:1 1 auto;min-width:0;font-size:.8125rem;font-weight:650;color:#12233D;line-height:1.3}
+.pt-hol .ph-s{display:block;font-size:.625rem;color:#6E7A8A;font-weight:600;margin-top:2px}
+.pt-hol .ph-w{flex:0 0 auto;font-size:.5625rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#A32B22}
+
 /* the two columns */
 .pt-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media(min-width:900px){.pt-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px;align-items:start}}
@@ -2890,6 +2909,75 @@ function recentHTML(){
   });
   return h+'</div>';
 }
+/* ---------- the school's holidays, on the family's side ---------- */
+var HKGOV=[['2027-04-15','Ram Navami'],['2027-04-19','Mahavir Jayanti'],['2027-05-17','Id-ul-Zuha (Bakrid)'],
+ ['2027-05-20','Buddha Purnima'],['2027-06-16','Muharram'],['2027-08-15','Independence Day'],
+ ['2027-08-15','Id-e-Milad'],['2027-08-25','Janmashtami'],['2027-10-02','Gandhi Jayanti'],
+ ['2027-10-09','Dussehra'],['2027-10-29','Diwali'],['2027-11-14','Guru Nanak Jayanti'],
+ ['2027-12-25','Christmas Day'],['2028-01-26','Republic Day'],['2028-02-23','Maha Shivaratri'],
+ ['2028-02-27','Id-ul-Fitr'],['2028-03-11','Holi']];
+function hkRows(v){
+  if(!v)return [];
+  var out=[];
+  if(v instanceof Array){v.forEach(function(r){if(r&&r.date)out.push(r)})}
+  else if(typeof v==='object'){Object.keys(v).forEach(function(k){var r=v[k];if(r&&r.date)out.push(r)})}
+  return out;
+}
+function hkNorm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function hkHolidays(){
+  var rec=ST.school||{},out=[],seen={},y=0;
+  try{y=+(String((rec.session)||'2027-28').split('-')[0])||2027}catch(e){y=2027}
+  var from=y+'-04-01',to=(y+1)+'-03-31';
+  function add(date,name,kind){
+    if(!date||!name)return;
+    if(date<from||date>to)return;
+    var k=date+'|'+hkNorm(name);
+    if(seen[k])return;
+    seen[k]=1;
+    out.push({date:date,name:name,kind:kind});
+  }
+  hkRows(rec.cal).forEach(function(e){add(e.date,e.name,(e.type==='holiday'||!e.type||e.type==='public')?'holiday':(e.type==='function'?'function':'other'))});
+  hkRows(rec.holidays).forEach(function(h){add(h.date,h.title,(h.type==='function'||h.type==='Function')?'function':'holiday')});
+  HKGOV.forEach(function(g){add(g[0],g[1],'holiday')});
+  out.sort(function(a,b){return a.date.localeCompare(b.date)});
+  return out;
+}
+function hkTodayISO(){var d=new Date();function p(n){return (n<10?'0':'')+n}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function hkPretty(iso){
+  var p=String(iso||'').split('-');if(p.length!==3)return iso||'';
+  var d=new Date(+p[0],+p[1]-1,+p[2]);
+  var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return DOW[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+}
+function hkGap(a,b){
+  var x=String(a).split('-'),z=String(b).split('-');
+  var d1=new Date(+x[0],+x[1]-1,+x[2]),d2=new Date(+z[0],+z[1]-1,+z[2]);
+  return Math.round((d2-d1)/86400000);
+}
+function holidayHTML(){
+  var list=hkHolidays();if(!list.length)return '';
+  var t=hkTodayISO(),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var today=list.filter(function(e){return e.date===t&&e.kind==='holiday'})[0];
+  var next=list.filter(function(e){return e.date>=t}).slice(0,3);
+  var h='<section class="pt-hol"><div class="ph-h"><b>School holidays</b><span>this session</span></div>';
+  if(today){
+    h+='<div class="ph-now"><span style="font-size:1.125rem">\u25CF</span><div><b>School is closed today</b>'+
+       '<em>'+esc(today.name)+' \u00b7 '+esc(hkPretty(today.date))+'</em></div></div>';
+  }
+  if(!next.length){
+    h+='<p class="ph-s" style="margin:0">No holiday marked ahead in this session.</p>';
+  }else{
+    next.forEach(function(e){
+      var d=String(e.date).split('-'),gap=hkGap(t,e.date);
+      h+='<div class="ph-row"><div class="ph-d"><b>'+(+d[2])+'</b><i>'+esc(MON[(+d[1]||1)-1].toUpperCase())+'</i></div>'+
+         '<div class="ph-n">'+esc(e.name)+'<span class="ph-s">'+esc(hkPretty(e.date))+(gap>0?' \u00b7 in '+gap+' days':' \u00b7 today')+'</span></div>'+
+         '<span class="ph-w">'+(e.kind==='holiday'?'closed':'open')+'</span></div>';
+    });
+  }
+  return h+'</section>';
+}
+
 function render(){
   var host=document.getElementById('portal');
   if(!host) return;
@@ -2913,7 +3001,7 @@ function render(){
   }else if(ST.sel) main=cardHTML(recs[ST.sel],ST.sel);
   else if(ST.cls) main=cardHTML(recs[ST.cls],ST.cls);
   else main=schoolHTML(recs);
-  rest.innerHTML=dayHTML()+'<div class="pt-grid"><div>'+main+'</div>'+weekHTML(recs)+'</div>';
+  rest.innerHTML=dayHTML()+holidayHTML()+'<div class="pt-grid"><div>'+main+'</div>'+weekHTML(recs)+'</div>';
   paintPhoto();
 }
 function paintPhoto(){

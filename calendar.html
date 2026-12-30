@@ -10465,5 +10465,628 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 })();
 </script>
 
+<!-- hk calendar v20 -->
+<script>
+/* ============================================================================
+   v20 - the school calendar
+   ----------------------------------------------------------------------------
+   One calendar for the whole school, drawn from three places:
+     db.cal        the days the school marks itself (this is what the Admin edits)
+     db.holidays   the older holiday list, still read so nothing is lost
+     GOV           the Central Government gazetted holidays for this session
+
+   A day the Admin adds as a holiday is written once, to db.cal. The same save
+   also puts a notice on the board, so families see the school is closed.
+   Nothing is written on a read.
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- style ---------- */
+  var CSS = [
+  '.hkcal{max-width:1040px;margin:0}',
+  '.hkcal *{box-sizing:border-box}',
+  '.hkcal .eyebrow{font-size:0.59375rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--gold-d)}',
+
+  /* the navy board at the top */
+  '.hk-hero{position:relative;background:linear-gradient(158deg,#01204F 0%,#0A2E67 58%,#123A6B 100%);color:#FFFDF8;',
+  '  border-radius:18px;padding:17px 17px 15px;overflow:hidden;box-shadow:0 12px 28px rgba(1,32,79,.18)}',
+  '.hk-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#F1A504,#FFC63F 42%,#F1A504)}',
+  '.hk-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;',
+  '  background:radial-gradient(circle,rgba(241,165,4,.20),transparent 70%);pointer-events:none}',
+  '.hk-hero .eyebrow{color:#FFC63F}',
+  '.hk-hero-n{font-family:var(--serif);font-size:1.5rem;line-height:1.16;margin:5px 0 0;font-weight:700;color:#FFFDF8}',
+  '.hk-hero-d{font-size:0.8125rem;color:#D6DFEE;margin-top:5px;line-height:1.45}',
+  '.hk-hero-when{display:inline-block;margin-top:10px;padding:4px 11px;border-radius:999px;background:rgba(241,165,4,.16);',
+  '  border:1px solid rgba(241,165,4,.5);color:#FFD98A;font-size:0.65625rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}',
+  '.hk-hero-grid{position:relative;z-index:1}',
+  '@media(min-width:780px){.hk-hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:center}}',
+  '.hk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:15px;padding-top:13px;border-top:1px solid rgba(255,253,248,.16)}',
+  '@media(min-width:780px){.hk-stats{margin:0;padding:0 0 0 20px;border-top:0;border-left:1px solid rgba(255,253,248,.16)}}',
+  '.hk-stat{padding:0 6px;min-width:0}',
+  '.hk-stat:first-child{padding-left:0}',
+  '.hk-stat b{display:block;font-family:var(--serif);font-size:1.375rem;font-weight:700;color:#FFFDF8;line-height:1}',
+  '.hk-stat span{display:block;font-size:0.5625rem;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#B4C2DA;margin-top:6px;line-height:1.3}',
+
+  /* coming up */
+  '.hk-sec{margin-top:22px}',
+  '.hk-sec.flat{margin-top:0}',
+  '.hk-sec-h{display:flex;align-items:baseline;gap:9px;margin:0 0 10px}',
+  '.hk-sec-h .t{font-family:var(--serif);font-size:1.0625rem;font-weight:700;color:var(--navy)}',
+  '.hk-sec-h .s{font-size:0.65625rem;color:var(--muted);font-weight:800;letter-spacing:.07em;text-transform:uppercase}',
+  '.hk-next{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}',
+  '@media(max-width:639px){.hk-next{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hk-next::-webkit-scrollbar{display:none}.hk-nextc{flex:0 0 74%}}',
+  '@media(min-width:640px){.hk-next{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+  '@media(min-width:640px){.hk-months{flex-wrap:wrap;overflow:visible}}',
+  '.hk-nextc{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px;min-width:0;overflow:hidden}',
+  '.hk-nextc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,#C9C6BD)}',
+  '.hk-nextc .k{font-size:0.5625rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--c,#6E7A8A)}',
+  '.hk-nextc .n{font-family:var(--serif);font-size:0.9375rem;font-weight:700;color:var(--ink);margin-top:3px;line-height:1.25;',
+  '  overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}',
+  '.hk-nextc .d{font-size:0.6875rem;color:var(--muted);margin-top:4px;font-weight:650}',
+
+  /* the month bar and the twelve chips */
+  '.hk-mbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}',
+  '.hk-mbar .m{flex:1 1 auto;font-family:var(--serif);font-size:1.25rem;font-weight:700;color:var(--navy);line-height:1.1}',
+  '.hk-mbar .y{font-size:0.65625rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--gold-d);margin-top:2px}',
+  '.hk-mbar .mb{width:38px;height:38px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line-strong);',
+  '  background:var(--paper);color:var(--navy);display:grid;place-items:center}',
+  '.hk-mbar .mb[disabled]{opacity:.3}',
+  '.hk-mbar .mb:active{background:#F4EFE2}',
+  '.hk-months{display:flex;gap:6px;overflow-x:auto;padding:1px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
+  '.hk-months::-webkit-scrollbar{display:none}',
+  '.hk-mchip{flex:0 0 auto;min-height:33px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);',
+  '  background:var(--paper);color:var(--ink-2);font-size:0.75rem;font-weight:800;letter-spacing:.02em}',
+  '.hk-mchip.on{background:var(--navy);border-color:var(--navy);color:#FFFDF8}',
+  '.hk-mchip .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:1px}',
+
+  /* the grid */
+  '.hk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:0}',
+  '.hk-dow{font-size:0.5625rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold-d);text-align:center;padding:0 0 5px}',
+  '.hk-d{position:relative;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--paper);',
+  '  padding:5px 5px 4px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden;cursor:pointer}',
+  '.hk-d.pad{background:transparent;border-color:transparent;cursor:default}',
+  '.hk-d .n{font-size:0.75rem;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}',
+  '.hk-d .dots{display:flex;gap:3px;margin-top:auto;flex-wrap:wrap}',
+  '.hk-d .dots i{width:5px;height:5px;border-radius:50%;display:block}',
+  '.hk-d .lbl{display:none;font-size:0.5625rem;line-height:1.2;font-weight:750;color:var(--ink-2);',
+  '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.hk-d.sun{background:#F5F2EA;border-color:#EAE3D4}',
+  '.hk-d.sun .n{color:var(--muted)}',
+  '.hk-d.today{box-shadow:inset 0 0 0 2px var(--gold)}',
+  '@media(min-width:900px){',
+  '  .hk-grid{gap:7px}',
+  '  .hk-d{min-height:74px;padding:7px 8px 6px}',
+  '  .hk-d .n{font-size:0.8125rem}',
+  '  .hk-d .lbl{display:block}',
+  '  .hk-d .dots{display:none}',
+  '  .hk-dow{font-size:0.625rem}',
+  '}',
+
+  '.hk-legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:12px}',
+  '.hk-legend span{display:inline-flex;align-items:center;gap:6px;font-size:0.6875rem;font-weight:700;color:var(--ink-2)}',
+  '.hk-legend i{width:9px;height:9px;border-radius:3px;flex:0 0 auto}',
+
+  /* rows */
+  '.hk-rows{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:4px 14px;min-width:0;overflow:hidden}',
+  '.hk-row{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--line)}',
+  '.hk-row:first-child{border-top:0}',
+  '.hk-date{flex:0 0 auto;width:44px;text-align:center;border-radius:11px;padding:6px 0;background:#F4F1E9}',
+  '.hk-date b{display:block;font-family:var(--serif);font-size:1.0625rem;line-height:1;color:var(--navy);font-weight:700}',
+  '.hk-date i{display:block;font-style:normal;font-size:0.5rem;letter-spacing:.1em;font-weight:800;color:var(--muted);margin-top:3px}',
+  '.hk-row-m{flex:1 1 auto;min-width:0}',
+  '.hk-row-t{font-family:var(--serif);font-weight:700;font-size:0.9375rem;color:var(--ink);line-height:1.25;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}',
+  '.hk-tag{font-size:0.53125rem;letter-spacing:.07em;text-transform:uppercase;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}',
+  '.hk-row-s{font-size:0.71875rem;color:var(--muted);margin-top:3px;line-height:1.4}',
+  '.hk-row-a{display:flex;gap:6px;margin-top:8px}',
+  '.hk-empty{padding:18px 4px;text-align:center;color:var(--muted);font-size:0.8125rem;line-height:1.5}',
+
+  /* the whole year */
+  '.hk-year{margin-top:4px;min-width:0}',
+  '@media(min-width:820px){.hk-year{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;align-items:start}}',
+  '.hk-ym{margin-bottom:15px;break-inside:avoid}',
+  '.hk-ym h4{font-family:var(--serif);font-size:0.9375rem;font-weight:700;color:var(--navy);margin:0 0 2px;',
+  '  display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
+  '.hk-ym h4 em{font-style:normal;font-size:0.625rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--muted)}',
+  '.hk-yl{display:flex;gap:9px;font-size:0.8125rem;padding:5px 0;border-top:1px dotted var(--line);color:var(--ink-2);line-height:1.35}',
+  '.hk-yl b{flex:0 0 24px;font-variant-numeric:tabular-nums;color:var(--navy);font-weight:800}',
+  '.hk-yl .t{flex:1 1 auto;min-width:0}',
+  '.hk-yl .c{flex:0 0 auto;font-size:0.625rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}',
+
+  '.hk-foot{font-size:0.75rem;color:var(--muted);line-height:1.6;margin:16px 0 0}',
+  '.hk-split{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}',
+  '.hk-split>*{min-width:0}',
+  '@media(min-width:980px){.hk-split{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}}'
+  ].join('\n');
+
+  var tag = document.createElement('style');
+  tag.id = 'hk-cal-v20';
+  tag.textContent = CSS;
+  document.head.appendChild(tag);
+
+  /* ---------- the government's own list ----------
+     Central Government gazetted holidays (DoPT office memorandum, 2027) and
+     the notified national holidays. The 2028 dates are the published festival
+     dates, marked tentative until the state list comes out. */
+  var GOV = [
+    ['2027-04-15', 'Ram Navami', 0],
+    ['2027-04-19', 'Mahavir Jayanti', 0],
+    ['2027-05-17', 'Id-ul-Zuha (Bakrid)', 1],
+    ['2027-05-20', 'Buddha Purnima', 0],
+    ['2027-06-16', 'Muharram', 1],
+    ['2027-08-15', 'Independence Day', 0],
+    ['2027-08-15', 'Id-e-Milad', 1],
+    ['2027-08-25', 'Janmashtami', 0],
+    ['2027-10-02', 'Gandhi Jayanti', 0],
+    ['2027-10-09', 'Dussehra', 0],
+    ['2027-10-29', 'Diwali', 0],
+    ['2027-11-14', 'Guru Nanak Jayanti', 0],
+    ['2027-12-25', 'Christmas Day', 0],
+    ['2028-01-26', 'Republic Day', 0],
+    ['2028-02-23', 'Maha Shivaratri', 0],
+    ['2028-02-27', 'Id-ul-Fitr', 1],
+    ['2028-03-11', 'Holi', 0]
+  ];
+
+  var KIND = {
+    holiday:  { n: 'Holiday',      c: '#A32B22', bg: '#FBEBE9', line: '#F0CFCB' },
+    public:   { n: 'Govt holiday', c: '#A32B22', bg: '#FDF2F0', line: '#EFD3CE' },
+    exam:     { n: 'Exam',         c: '#553C8B', bg: '#F0EBF8', line: '#DCCFEE' },
+    event:    { n: 'Sports / science', c: '#A8305C', bg: '#FCE8EF', line: '#F4C9D8' },
+    function: { n: 'Function',     c: '#8A5A12', bg: '#FBF2E2', line: '#EBD9B4' }
+  };
+  function kindOf(t) { return KIND[t] || KIND.holiday; }
+  function isClosed(e) { return e.type === 'holiday' || e.type === 'public'; }
+
+  function sess() {
+    var y = v4yearStart();
+    return { y: y, from: y + '-04-01', to: (y + 1) + '-03-31' };
+  }
+  function inSess(d, s) { return d >= s.from && d <= s.to; }
+  function isSun(d) { var x = parseISO(d); return !!x && x.getDay() === 0; }
+  function fullDate(d) {
+    var x = parseISO(d); if (!x) return '';
+    return DOW[x.getDay()] + ', ' + x.getDate() + ' ' + MON[x.getMonth()] + ' ' + x.getFullYear();
+  }
+  function shortDate(d) { return fmtLong(d); }
+  function gapDays(a, b) {
+    var x = parseISO(a), y = parseISO(b);
+    if (!x || !y) return 0;
+    return Math.round((y - x) / 86400000);
+  }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+
+  /* every day the school has marked, plus the government's list */
+  function all() {
+    var s = sess(), out = [], seen = {};
+    function k(d, n) { return d + '|' + norm(n); }
+    (db.cal || []).forEach(function (e) {
+      if (!e || !e.date) return;
+      var d = String(e.date);
+      if (!inSess(d, s)) return;
+      seen[k(d, e.name)] = 1;
+      var mirrored = String(e.id || '').indexOf('hkm:') === 0;
+      out.push({
+        id: mirrored ? String(e.id).slice(4) : e.id,
+        date: d, name: e.name || '',
+        type: KIND[e.type] ? e.type : 'holiday',
+        src: mirrored ? 'hol' : 'cal'
+      });
+    });
+    (db.holidays || []).forEach(function (h) {
+      if (!h || !h.date) return;
+      var d = String(h.date);
+      if (!inSess(d, s)) return;
+      if (seen[k(d, h.title)]) return;
+      seen[k(d, h.title)] = 1;
+      out.push({ id: h.id, date: d, name: h.title || '', type: h.type === 'function' ? 'function' : 'holiday', src: 'hol' });
+    });
+    GOV.forEach(function (g) {
+      if (!inSess(g[0], s)) return;
+      if (seen[k(g[0], g[1])]) return;
+      seen[k(g[0], g[1])] = 1;
+      out.push({ id: 'gov-' + g[0], date: g[0], name: g[1], type: 'public', src: 'gov', tent: !!g[2] });
+    });
+    out.sort(function (a, b) { return a.date.localeCompare(b.date) || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function inMonth(list, m) { return list.filter(function (e) { return e.date.slice(0, 7) === m; }); }
+  function statusOf(e) {
+    if (/reopen/i.test(e.name)) return 'school reopens';
+    if (isClosed(e)) return isSun(e.date) ? 'school closed \u00b7 falls on a Sunday' : 'school closed';
+    if (e.type === 'exam') return 'exam day';
+    if (e.type === 'function') return 'school open \u00b7 special day';
+    return 'school open';
+  }
+  function schoolDays(m, list) {
+    var n = daysInMonth(m), off = 0, seen = {};
+    for (var d = 1; d <= n; d++) {
+      var iso = m + '-' + pad(d);
+      if (isSun(iso)) { off++; continue; }
+      var hit = list.some(function (e) { return e.date === iso && isClosed(e); });
+      if (hit && !seen[iso]) { off++; seen[iso] = 1; }
+    }
+    return n - off;
+  }
+  function closedCount(list) {
+    var seen = {}, n = 0;
+    list.forEach(function (e) {
+      if (!isClosed(e) || isSun(e.date) || seen[e.date]) return;
+      seen[e.date] = 1; n++;
+    });
+    return n;
+  }
+
+  /* ---------- the pieces ---------- */
+  function heroHTML(list) {
+    var t = today(), next = null, i;
+    for (i = 0; i < list.length; i++) { if (list[i].date >= t && isClosed(list[i])) { next = list[i]; break; } }
+    var m = (ui.cal && ui.cal.m) || '';
+    if (v4months().indexOf(m) < 0) { m = monthKey(new Date()); if (v4months().indexOf(m) < 0) m = v4months()[0]; }
+    var left = '';
+    if (next) {
+      var gap = gapDays(t, next.date);
+      var when = gap === 0 ? 'Today' : (gap === 1 ? 'Tomorrow' : 'in ' + gap + ' days');
+      left = '<div class="eyebrow">Next holiday</div>' +
+        '<h2 class="hk-hero-n">' + esc(next.name) + '</h2>' +
+        '<div class="hk-hero-d">' + esc(fullDate(next.date)) + (next.tent ? ' \u00b7 date to be confirmed' : '') + '</div>' +
+        '<span class="hk-hero-when">' + esc(when) + ' \u00b7 school closed</span>';
+    } else {
+      left = '<div class="eyebrow">Next holiday</div>' +
+        '<h2 class="hk-hero-n">Nothing marked yet</h2>' +
+        '<div class="hk-hero-d">Add the school\u2019s days off with Add a day.</div>';
+    }
+    var events = list.filter(function (e) { return !isClosed(e); }).length;
+    return '<section class="hk-hero"><div class="hk-hero-grid"><div>' + left + '</div>' +
+      '<div class="hk-stats">' +
+        '<div class="hk-stat"><b>' + closedCount(list) + '</b><span>Holidays this session</span></div>' +
+        '<div class="hk-stat"><b>' + schoolDays(m, list) + '</b><span>School days in ' + esc(MON[(+m.slice(5, 7) || 1) - 1]) + '</span></div>' +
+        '<div class="hk-stat"><b>' + events + '</b><span>Exams, sports and functions</span></div>' +
+      '</div></div></section>';
+  }
+
+  function nextHTML(list, flat) {
+    var t = today(), out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < 3; i++) {
+      var e = list[i];
+      if (e.date < t) continue;
+      if (seen[e.date]) continue;
+      seen[e.date] = 1;
+      out.push(e);
+    }
+    if (!out.length) return '';
+    return '<section class="hk-sec' + (flat ? ' flat' : '') + '"><div class="hk-sec-h"><span class="t">Coming up</span>' +
+      '<span class="s">next on the calendar</span></div><div class="hk-next">' +
+      out.map(function (e) {
+        var k = kindOf(e.type);
+        var gap = gapDays(t, e.date);
+        return '<div class="hk-nextc" style="--c:' + k.c + '">' +
+          '<div class="k">' + esc(k.n) + '</div>' +
+          '<div class="n">' + esc(e.name) + '</div>' +
+          '<div class="d">' + esc(shortDate(e.date)) + (gap > 0 ? ' \u00b7 in ' + gap + ' days' : ' \u00b7 today') + '</div>' +
+          '</div>';
+      }).join('') + '</div></section>';
+  }
+
+  function monthBarHTML(m, months) {
+    var idx = months.indexOf(m);
+    return '<div class="hk-mbar">' +
+      '<div style="flex:1 1 auto;min-width:0"><div class="m">' + esc(MON[(+m.slice(5, 7) || 1) - 1]) + '</div>' +
+      '<div class="y">' + esc(m.slice(0, 4)) + ' \u00b7 session ' + v4yearStart() + '\u2013' + String(v4yearStart() + 1).slice(2) + '</div></div>' +
+      '<button class="mb" data-act="hk-cal-month" data-id="-1" aria-label="The month before"' + (idx <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
+      '<button class="mb" data-act="hk-cal-month" data-id="1" aria-label="The month after"' + (idx >= months.length - 1 ? ' disabled' : '') + '>' + I.right + '</button>' +
+      '</div>' +
+      '<div class="hk-months">' + months.map(function (mm) {
+        var has = inMonth(all(), mm).some(isClosed);
+        return '<button class="hk-mchip' + (mm === m ? ' on' : '') + '" data-act="hk-cal-jump" data-id="' + esc(mm) + '">' +
+          esc(MON[(+mm.slice(5, 7) || 1) - 1]) + (has ? '<i class="dot"></i>' : '') + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function gridHTML(m, list) {
+    var first = parseISO(m + '-01'), lead = ((first ? first.getDay() : 1) + 6) % 7;
+    var n = daysInMonth(m), cells = [], i, d;
+    var byDay = {};
+    inMonth(list, m).forEach(function (e) {
+      var dd = +e.date.slice(8, 10);
+      (byDay[dd] = byDay[dd] || []).push(e);
+    });
+    for (i = 0; i < lead; i++) cells.push('<div class="hk-d pad"></div>');
+    for (d = 1; d <= n; d++) {
+      var iso = m + '-' + pad(d);
+      var day = (byDay[d] || []).slice().sort(function (a, b) {
+        var o = { public: 0, holiday: 0, exam: 1, event: 2, function: 3 };
+        return (o[a.type] === undefined ? 9 : o[a.type]) - (o[b.type] === undefined ? 9 : o[b.type]);
+      });
+      var sun = isSun(iso);
+      var style = '', cls = 'hk-d';
+      if (sun) cls += ' sun';
+      if (day.length) {
+        var k = kindOf(day[0].type);
+        style = ' style="background:' + k.bg + ';border-color:' + k.line + '"';
+        cls += ' has';
+      }
+      if (iso === today()) cls += ' today';
+      var tip = day.length ? day.map(function (e) { return e.name; }).join(' \u00b7 ') : 'Add something on ' + shortDate(iso);
+      cells.push('<button class="' + cls + '"' + style + ' data-act="hk-cal-day" data-id="' + esc(iso) + '" title="' + esc(tip) + '">' +
+        '<span class="n"' + (day.length ? ' style="color:' + kindOf(day[0].type).c + '"' : '') + '>' + d + '</span>' +
+        (day.length ? '<span class="dots">' + day.slice(0, 3).map(function (e) {
+          return '<i style="background:' + kindOf(e.type).c + '"></i>';
+        }).join('') + '</span>' : '') +
+        (day.length ? '<span class="lbl">' + esc(day[0].name) + '</span>' : '') +
+        '</button>');
+    }
+    return '<div class="hk-grid">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (x) {
+      return '<div class="hk-dow">' + x + '</div>';
+    }).join('') + cells.join('') + '</div>';
+  }
+
+  function legendHTML() {
+    return '<div class="hk-legend">' +
+      ['holiday', 'public', 'exam', 'event', 'function'].map(function (t) {
+        var k = kindOf(t);
+        return '<span><i style="background:' + k.c + '"></i>' + esc(k.n) + '</span>';
+      }).join('') +
+      '<span><i style="background:#EAE3D4"></i>Sunday</span></div>';
+  }
+
+  function rowHTML(e) {
+    var k = kindOf(e.type);
+    var d = parseISO(e.date) || new Date();
+    var acts = '';
+    if (e.src === 'cal') {
+      acts = '<div class="hk-row-a">' +
+        '<button class="btn btn-sm btn-ghost" data-act="edit-calday" data-id="' + esc(e.id) + '">' + I.edit + ' Edit</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="del-calday" data-id="' + esc(e.id) + '">' + I.trash + ' Delete</button></div>';
+    } else if (e.src === 'hol') {
+      acts = '<div class="hk-row-a">' +
+        '<button class="btn btn-sm btn-ghost" data-act="edit-holiday" data-id="' + esc(e.id) + '">' + I.edit + ' Edit</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="del-holiday" data-id="' + esc(e.id) + '">' + I.trash + ' Delete</button></div>';
+    }
+    return '<div class="hk-row"><div class="hk-date"><b>' + d.getDate() + '</b><i>' + esc(MONS[d.getMonth()].toUpperCase()) + '</i></div>' +
+      '<div class="hk-row-m"><div class="hk-row-t">' + esc(e.name) +
+      '<span class="hk-tag" style="background:' + k.bg + ';color:' + k.c + '">' + esc(k.n) + '</span></div>' +
+      '<div class="hk-row-s">' + esc(fullDate(e.date)) + ' \u00b7 ' + esc(statusOf(e)) + (e.tent ? ' \u00b7 date to be confirmed' : '') + '</div>' +
+      acts + '</div></div>';
+  }
+
+  function yearHTML(list) {
+    var months = v4months(), out = [];
+    months.forEach(function (m) {
+      var rows = inMonth(list, m);
+      if (!rows.length) return;
+      out.push('<div class="hk-ym"><h4><span>' + esc(v4monthLabel(m)) + '</span><em>' + rows.length + '</em></h4>' +
+        rows.map(function (e) {
+          var k = kindOf(e.type);
+          return '<div class="hk-yl"><b>' + (+e.date.slice(8, 10)) + '</b>' +
+            '<span class="t">' + esc(e.name) + '</span>' +
+            '<span class="c" style="color:' + k.c + '">' + (isClosed(e) ? 'closed' : (e.type === 'exam' ? 'exam' : 'open')) + '</span></div>';
+        }).join('') + '</div>');
+    });
+    return out.join('');
+  }
+
+  var FOOT = '<p class="hk-foot">Government holidays follow the Central Government gazetted list; a holiday that falls on a Sunday is shown but is not an extra day off. ' +
+    'A holiday you add here goes on the notice board by itself, so every family sees that the school is closed.</p>';
+
+  /* ---------- the calendar page ---------- */
+  function hkCalendar() {
+    var months = v4months(), cur = monthKey(new Date());
+    if (!ui.cal) ui.cal = { m: '' };
+    if (!ui.cal.m || months.indexOf(ui.cal.m) < 0) ui.cal.m = months.indexOf(cur) >= 0 ? cur : months[0];
+    var m = ui.cal.m;
+    var list = all(), rows = inMonth(list, m);
+    return header({ title: 'Calendar', sub: 'Session ' + v4yearStart() + '\u2013' + String(v4yearStart() + 1).slice(2), action: { act: 'add-calday', label: 'Add a day' } }) +
+      '<div class="body"><div class="hkcal">' +
+        heroHTML(list) +
+        nextHTML(list) +
+        '<section class="hk-sec"><div class="hk-split"><div>' +
+          monthBarHTML(m, months) +
+          '<div style="margin-top:6px">' + gridHTML(m, list) + '</div>' +
+          legendHTML() +
+        '</div><div>' +
+          '<div class="hk-sec-h"><span class="t">In ' + esc(MON[(+m.slice(5, 7) || 1) - 1]) + '</span>' +
+            '<span class="s">' + rows.length + (rows.length === 1 ? ' day' : ' days') + '</span></div>' +
+          (rows.length ? '<div class="hk-rows">' + rows.map(rowHTML).join('') + '</div>'
+            : '<div class="hk-rows"><div class="hk-empty">Nothing marked in ' + esc(v4monthLabel(m)) + ' yet.<br>Tap any day in the grid to add it.</div></div>') +
+        '</div></div></section>' +
+        '<section class="hk-sec"><div class="hk-sec-h"><span class="t">The whole year</span>' +
+          '<span class="s">April ' + v4yearStart() + ' to March ' + (v4yearStart() + 1) + '</span></div>' +
+          '<div class="hk-year">' + (yearHTML(list) || '<div class="hk-empty">Nothing marked yet.</div>') + '</div></section>' +
+        FOOT +
+      '</div></div>';
+  }
+  VIEWS.calendar = hkCalendar;
+
+  /* ---------- the holidays page ---------- */
+  function hkHolidays() {
+    var list = all();
+    var closed = list.filter(isClosed);
+    var other = list.filter(function (e) { return !isClosed(e); });
+    var months = v4months(), out = [];
+    months.forEach(function (m) {
+      var rows = closed.filter(function (e) { return e.date.slice(0, 7) === m; });
+      if (!rows.length) return;
+      out.push('<div class="hk-ym"><h4><span>' + esc(v4monthLabel(m)) + '</span><em>' + rows.length + '</em></h4>' +
+        rows.map(function (e) {
+          var k = kindOf(e.type);
+          return '<div class="hk-yl"><b>' + (+e.date.slice(8, 10)) + '</b>' +
+            '<span class="t">' + esc(e.name) + '</span>' +
+            '<span class="c" style="color:' + k.c + '">' + (isSun(e.date) ? 'sunday' : 'closed') + '</span></div>';
+        }).join('') + '</div>');
+    });
+    return header({ title: 'Holidays', sub: 'Session ' + v4yearStart() + '\u2013' + String(v4yearStart() + 1).slice(2), action: { act: 'add-calday', label: 'Add a day' } }) +
+      '<div class="body"><div class="hkcal">' +
+        heroHTML(list) +
+        nextHTML(list) +
+        '<section class="hk-sec"><div class="hk-sec-h"><span class="t">The holidays</span>' +
+          '<span class="s">' + closedCount(list) + ' days off</span></div>' +
+          (closed.length ? '<div class="hk-rows">' + closed.map(rowHTML).join('') + '</div>'
+            : '<div class="hk-rows"><div class="hk-empty">Nothing marked yet.</div></div>') +
+        '</section>' +
+        '<section class="hk-sec"><div class="hk-sec-h"><span class="t">Exams, sports and functions</span>' +
+          '<span class="s">school stays open</span></div>' +
+          (other.length ? '<div class="hk-rows">' + other.map(rowHTML).join('') + '</div>'
+            : '<div class="hk-rows"><div class="hk-empty">Nothing marked yet.</div></div>') +
+        '</section>' +
+        FOOT +
+      '</div></div>';
+  }
+  VIEWS.holidays = hkHolidays;
+
+  /* ---------- what a click does ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.dataset.act, id = el.dataset.id;
+    if (act === 'hk-cal-month') {
+      e.preventDefault(); e.stopPropagation();
+      var ms = v4months(), i = ms.indexOf(ui.cal.m) + N(id);
+      if (i >= 0 && i < ms.length) { ui.cal.m = ms[i]; refresh(); }
+      return;
+    }
+    if (act === 'hk-cal-jump') {
+      e.preventDefault(); e.stopPropagation();
+      ui.cal.m = id; refresh();
+      return;
+    }
+    if (act === 'hk-cal-day') {
+      e.preventDefault(); e.stopPropagation();
+      openForm('calday', null, { date: id });
+      return;
+    }
+    if (act === 'del-calday' || act === 'del-holiday') {
+      e.preventDefault(); e.stopPropagation();
+      var isCal = act === 'del-calday';
+      askDelete('Remove this day?', 'It comes off the calendar, and its notice comes off the board.', function () {
+        var rec = isCal ? db.cal.filter(function (x) { return x.id === id; })[0]
+                        : db.holidays.filter(function (x) { return x.id === id; })[0];
+        var name = rec ? (rec.name || rec.title) : '';
+        if (isCal) db.cal = db.cal.filter(function (x) { return x.id !== id; });
+        else db.holidays = db.holidays.filter(function (x) { return x.id !== id; });
+        dropNotice(id);
+        save(); refresh(); toast('Day removed');
+      });
+      return;
+    }
+  }, true);
+
+  /* ---------- the notice that goes with a holiday ----------
+     A holiday the principal adds lands on the board too, so nobody misses it. */
+  function linkedNotice(id) {
+    return (db.notices || []).filter(function (n) { return n && n.calId === id; })[0] || null;
+  }
+  function nextOpenDay(iso) {
+    var d = iso, i = 0;
+    while (i < 45) {
+      d = addDays(d, 1); i++;
+      if (isSun(d)) continue;
+      var hit = (db.cal || []).some(function (e) {
+        return String(e.date) === d && (e.type === 'holiday' || !e.type);
+      });
+      if (!hit) return d;
+    }
+    return '';
+  }
+  function noticeWords(rec) {
+    var type = rec.type || 'holiday';
+    var name = rec.name || 'the holiday';
+    if (type === 'holiday') {
+      var nx = nextOpenDay(rec.date);
+      return {
+        title: name,
+        kind: 'holiday',
+        body: 'The school will remain closed on ' + fullDate(rec.date) + ' for ' + name + '.' +
+          (nx ? ' Classes resume on ' + fullDate(nx) + '.' : '')
+      };
+    }
+    if (type === 'function') {
+      return {
+        title: name,
+        kind: 'function',
+        body: 'The school will open as usual on ' + fullDate(rec.date) + '. The day is set aside for ' + name + '.'
+      };
+    }
+    return null;
+  }
+  function dropNotice(calId) {
+    var n = linkedNotice(calId);
+    if (!n) return;
+    db.notices = db.notices.filter(function (x) { return x.id !== n.id; });
+    save();
+  }
+  function putNotice(rec) {
+    if (!rec) return;
+    var words = noticeWords(rec);
+    var have = linkedNotice(rec.id);
+    if (!words) {                       /* it is an exam or a sports day: no notice */
+      if (have) { db.notices = db.notices.filter(function (x) { return x.id !== have.id; }); save(); }
+      return;
+    }
+    if (have) {
+      if (have.title !== words.title || have.body !== words.body || have.kind !== words.kind || have.date !== rec.date) {
+        have.title = words.title; have.body = words.body; have.kind = words.kind; have.date = rec.date;
+        save();
+      }
+      return;
+    }
+    db.notices.push({
+      id: uid('no'), calId: rec.id, title: words.title, body: words.body,
+      date: rec.date, kind: words.kind, pinned: false
+    });
+    save();
+  }
+
+  /* ---------- the form says whether it goes on the board ---------- */
+  var _openForm = openForm;
+  openForm = function (kind, id, preset, payId) {
+    if (kind === 'calday') {
+      preset = preset || {};
+      if (preset.notice === undefined) {
+        var rec = id ? db.cal.filter(function (x) { return x.id === id; })[0] : null;
+        preset.notice = id ? !!linkedNotice(id) : true;
+      }
+    }
+    return _openForm(kind, id, preset, payId);
+  };
+
+  var _saveForm20 = saveForm;
+  saveForm = function (kind, id, payId, data, form) {
+    var r = _saveForm20.apply(null, arguments);
+    if (r === false) return r;
+    if (kind === 'calday') {
+      var rec = id
+        ? db.cal.filter(function (x) { return x.id === id; })[0]
+        : db.cal.filter(function (x) { return String(x.date) === String(data.date) && norm(x.name) === norm(data.name); })[0];
+      if (!rec) return r;
+      var on = data.notice === 'on' || data.notice === true || data.notice === 'true' || data.notice === 1;
+      var wants = rec.type === 'holiday' || rec.type === 'function' || !rec.type;
+      if (wants && on) putNotice(rec);
+      else dropNotice(rec.id);
+      try { refresh(); } catch (e) {}
+    }
+    return r;
+  };
+
+  /* the calendar form: the type picker gets the same five names as the legend */
+  FORMS.calday = {
+    add: 'Add a day', edit: 'Edit this day',
+    sub: 'A holiday, an exam, sports or a function',
+    submit: 'Add to the calendar',
+    fields: [
+      { k: 'date', l: 'Date', t: 'date', req: 1 },
+      { k: 'type', l: 'What is it', t: 'select', req: 1,
+        opts: [['holiday', 'Holiday (school closed)'], ['exam', 'Exam or paper'], ['event', 'Sports or science'], ['function', 'Function (school open)']] },
+      { k: 'name', l: 'Name', t: 'text', req: 1, wide: 1, ph: 'Diwali' },
+      { k: 'notice', l: 'Put it on the notice board', t: 'check', wide: 1 }
+    ]
+  };
+
+  /* ---------- first paint ---------- */
+  try { if (window.HK_BOOT === 'calendar' || window.HK_BOOT === 'holidays') refresh(false); } catch (e) {}
+})();
+
+</script>
+<!-- /hk calendar v20 -->
 </body>
 </html>
