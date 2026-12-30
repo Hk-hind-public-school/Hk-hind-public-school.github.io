@@ -10694,7 +10694,11 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     try{n=(db.teachers||[]).length+(db.drivers||[]).length}catch(e){}
     try{
       var t=db.staffTypes||[],list=t instanceof Array?t:Object.keys(t).map(function(k){return t[k]});
-      list.forEach(function(x){var a=x&&db[x.k];if(a instanceof Array)n+=a.length});
+      list.forEach(function(x){
+        var a=x&&db[x.k];
+        if(a instanceof Array)n+=a.length;
+        else if(a&&typeof a==='object')n+=Object.keys(a).length;
+      });
     }catch(e){}
     return n;
   }
