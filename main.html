@@ -11368,5 +11368,162 @@ window.mBoardHTML = function (notes) {
 </script>
 <!-- /hk notice board on Main v21 -->
 
+
+<!-- /hk my leave banner v1 -->
+<style id="vl-css">
+/* ============================================================================
+   the person's own panel: one line that says they are away, and the day the
+   office put on their leave, so marking themselves present makes no sense.
+   ============================================================================ */
+.vl-note{position:relative;overflow:hidden;border-radius:14px;padding:12px 14px 12px;margin:0 0 12px;
+  background:linear-gradient(158deg,#14406F 0%,#0A2450 55%,#051A38 100%);color:#FFF6E2;
+  box-shadow:0 16px 28px -24px rgba(1,32,79,.9)}
+.vl-note::before{content:"";position:absolute;inset:3px;border-radius:11px;border:1px solid rgba(241,165,4,.3);pointer-events:none}
+.vl-k{display:inline-block;font-size:.5rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#FFD777;background:rgba(241,165,4,.18);border:1px solid rgba(241,165,4,.4);border-radius:5px;padding:3px 6px}
+.vl-note b{display:block;margin-top:8px;font-family:var(--serif);font-size:1.0625rem;line-height:1.2;color:#FFF6E2}
+.vl-note em{display:block;margin-top:4px;font-style:normal;font-family:var(--hand);font-size:.9375rem;color:#F6D68B}
+.vl-note span.vl-b{display:block;margin-top:5px;font-size:.75rem;font-weight:700;color:rgba(255,241,214,.78)}
+.vl-seal{position:absolute;right:11px;top:11px;font-family:var(--serif);font-size:.5625rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#8CE0B6;border:1.5px solid rgba(140,224,182,.7);
+  border-radius:5px;padding:3px 6px;transform:rotate(-8deg)}
+.vl-wait{display:flex;align-items:flex-start;gap:9px;border:1px dashed var(--gold-line,#E4D6B4);background:var(--gold-soft,#F6EFE1);
+  border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:.8125rem;line-height:1.45;color:#8A5A12;font-weight:600}
+.vl-wait svg{width:15px;height:15px;flex:0 0 auto;margin-top:1px}
+.vl-leave .duo{grid-template-columns:1fr}
+.vl-leave .duo .big2.present{display:none}
+</style>
+<script id="vl-js">
+/* ============================================================================
+   the teacher's and the driver's own panel
+   ----------------------------------------------------------------------------
+   Wraps the panel the app already draws and puts one line at its top: you are
+   on leave, these days, back on that day. While that leave is running the
+   "mark present" button is taken away, because the register already says
+   leave for those days.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (!window.VIEWS) return;
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function e(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function iso(d) { return d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+  function p(s) { var q = String(s || '').split('-'); return q.length === 3 ? new Date(+q[0], +q[1] - 1, +q[2]) : null; }
+  function pretty(s, dow) {
+    var d = p(s);
+    if (!d) return s || '';
+    var y = d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear();
+    return (dow ? DOW[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MON[d.getMonth()] + y;
+  }
+  function shift(s, n) { var d = p(s); if (!d) return s; d.setDate(d.getDate() + n); return iso(d); }
+  function span(a, b) {
+    var x = p(a), y = p(b || a);
+    if (!x || !y) return 1;
+    var n = Math.round((y - x) / 86400000) + 1;
+    return n > 0 ? n : 1;
+  }
+  function daysWord(n) { return n === 1 ? '1 day' : n + ' days'; }
+  function stateOf(l) {
+    if (l.approved === true || l.approved === 1 || l.approved === '1' || l.status === 'approved') return 'approved';
+    if (l.status === 'rejected' || l.rejected === true) return 'rejected';
+    return 'pending';
+  }
+  function fromOf(l) { return String(l.from || l.date || ''); }
+  function toOf(l) { return String(l.to || l.from || l.date || ''); }
+  function whoOf(l) { return String(l.teacherId || l.personId || l.staffId || l.sid || ''); }
+
+  function mineOf(person) {
+    if (!person) return [];
+    var list = (db && db.leaves instanceof Array) ? db.leaves : [];
+    return list.filter(function (l) { return l && whoOf(l) === String(person.id) && fromOf(l); });
+  }
+
+  function banner() {
+    var person = null;
+    try { person = (typeof mePerson === 'function') ? mePerson() : null; } catch (err) { person = null; }
+    if (!person) return { html: '', onLeave: false };
+    var list = mineOf(person);
+    var t = today();
+    var away = null, waiting = null, next = null;
+    list.forEach(function (l) {
+      var st = stateOf(l);
+      if (st === 'approved' && fromOf(l) <= t && t <= toOf(l) && !away) away = l;
+      if (st === 'pending' && !waiting) waiting = l;
+      if (st === 'approved' && fromOf(l) > t && !next) next = l;
+    });
+    var html = '';
+    if (away) {
+      var n = span(fromOf(away), toOf(away));
+      html += '<div class="vl-note"><span class="vl-seal">approved</span>'
+        + '<span class="vl-k">On leave</span>'
+        + '<b>You are on leave</b>'
+        + '<em>' + e(pretty(fromOf(away))) + (n > 1 ? ' \u2013 ' + e(pretty(toOf(away))) : '') + ' \u00B7 ' + e(daysWord(n)) + '</em>'
+        + '<span class="vl-b">Back on ' + e(pretty(shift(toOf(away), 1), true)) + (away.reason ? ' \u00B7 ' + e(away.reason) : '') + '</span>'
+        + '</div>';
+    } else if (waiting) {
+      html += '<div class="vl-wait">' + (window.I && I.clock ? I.clock : '')
+        + '<span>Leave asked for ' + e(pretty(fromOf(waiting), true))
+        + (span(fromOf(waiting), toOf(waiting)) > 1 ? ' \u2013 ' + e(pretty(toOf(waiting), true)) : '')
+        + '. The office has not decided yet.</span></div>';
+    } else if (next) {
+      html += '<div class="vl-wait">' + (window.I && I.cal ? I.cal : '')
+        + '<span>Your leave starts ' + e(pretty(fromOf(next), true)) + ' \u00B7 ' + e(daysWord(span(fromOf(next), toOf(next)))) + '.</span></div>';
+    }
+    return { html: html, onLeave: !!away };
+  }
+
+  ['t-home', 'd-home'].forEach(function (key) {
+    var orig = VIEWS[key];
+    if (typeof orig !== 'function') return;
+    VIEWS[key] = function () {
+      var html = orig.apply(this, arguments);
+      var b = banner();
+      if (!b.html) return html;
+      var i = html.indexOf('<div class="body">');
+      if (i < 0) return html;
+      var j = i + '<div class="body">'.length;
+      var open = '<div class="body' + (b.onLeave ? ' vl-leave' : '') + '">';
+      return html.slice(0, i) + open + b.html + html.slice(j);
+    };
+  });
+
+  /* a person who signs in here is also the person on the diary page */
+  if (typeof window.startSession === 'function') {
+    var _ss = window.startSession;
+    window.startSession = function (role, id, remember) {
+      var out = _ss.apply(null, arguments);
+      try {
+        if (role === 'teacher' || role === 'driver') {
+          var p = (typeof mePerson === 'function') ? mePerson() : null;
+          sessionStorage.setItem('hk-session', JSON.stringify({
+            name: p ? p.name : '', id: id || '', role: role
+          }));
+        }
+      } catch (err) {}
+      return out;
+    };
+  }
+
+  /* the panel may already be painted when this layer arrives */
+  function repaint() {
+    try {
+      if (typeof peek !== 'function' || typeof refresh !== 'function') return;
+      var v = peek();
+      if (v && (v.name === 't-home' || v.name === 'd-home')) refresh(true);
+    } catch (err) {}
+  }
+  repaint();
+  setTimeout(repaint, 500);
+})();
+</script>
+<!-- /end hk my leave banner v1 -->
+
 </body>
 </html>

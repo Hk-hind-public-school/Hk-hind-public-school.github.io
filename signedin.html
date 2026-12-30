@@ -3533,5 +3533,400 @@ else boot();
 </script>
 <!-- /hk notice board (user side) v21 -->
 
+
+
+
+<!-- /hk my leave v1 -->
+<style id="lv-css">
+/* ============================================================================
+   the leave card on the person's own page: whether they are away today, what
+   the office has decided, and the two fields it takes to ask for a day off.
+   ============================================================================ */
+.lv-card{background:#FFFDF8;border:1px solid #EADFC6;border-radius:18px;padding:14px 16px 15px;margin:0 0 14px;
+  box-shadow:0 18px 40px -36px rgba(1,32,79,.8)}
+.lv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lv-head b{font-family:var(--serif);font-size:1rem;color:#01204F}
+.lv-head span{font-size:.625rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#A9750F}
+.lv-now{position:relative;overflow:hidden;border-radius:13px;padding:13px 14px 12px;
+  background:linear-gradient(158deg,#14406F 0%,#0A2450 55%,#051A38 100%);color:#FFF6E2;
+  box-shadow:0 14px 26px -22px rgba(1,32,79,.9)}
+.lv-now::before{content:"";position:absolute;inset:3px;border-radius:10px;border:1px solid rgba(241,165,4,.32);pointer-events:none}
+.lv-tag{display:inline-block;font-size:.5rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#FFD777;background:rgba(241,165,4,.18);border:1px solid rgba(241,165,4,.4);border-radius:5px;padding:3px 6px}
+.lv-now b{display:block;margin-top:8px;font-family:var(--serif);font-size:1.125rem;line-height:1.2;color:#FFF6E2}
+.lv-now em{display:block;margin-top:5px;font-style:normal;font-family:var(--hand);font-size:.9375rem;color:#F6D68B}
+.lv-now .lv-back{display:block;margin-top:6px;font-size:.75rem;font-weight:700;color:rgba(255,241,214,.78)}
+.lv-now .lv-why{margin-top:7px;padding-top:7px;border-top:1px solid rgba(241,165,4,.24);
+  font-size:.75rem;line-height:1.45;color:rgba(255,241,214,.72)}
+.lv-seal{position:absolute;right:11px;top:11px;font-family:var(--serif);font-size:.5625rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;color:#8CE0B6;border:1.5px solid rgba(140,224,182,.7);
+  border-radius:5px;padding:3px 6px;transform:rotate(-8deg)}
+.lv-rows{margin-top:2px}
+.lv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dotted #E7DFCD}
+.lv-row:last-child{border-bottom:0}
+.lv-row .lv-rd{flex:0 0 auto;width:40px;text-align:center;background:#F6F1E4;border-radius:9px;padding:4px 0}
+.lv-row .lv-rd b{display:block;font-family:var(--serif);font-size:.9375rem;line-height:1.05;color:#01204F}
+.lv-row .lv-rd i{display:block;font-style:normal;font-size:.5rem;font-weight:800;letter-spacing:.1em;color:#A9750F}
+.lv-row .lv-rn{flex:1 1 auto;min-width:0;font-size:.8125rem;color:#3A4A63;line-height:1.4}
+.lv-row .lv-rn b{display:block;font-weight:700;color:#01204F}
+.lv-row .lv-rn span{display:block;margin-top:1px;font-size:.6875rem;color:#6E7A85}
+.lv-st{flex:0 0 auto;font-size:.5625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  border-radius:5px;padding:4px 7px}
+.lv-st.ok{background:#EAF4EF;color:#1C6B4B}
+.lv-st.wait{background:#FBF2E2;color:#8A5A12}
+.lv-st.no{background:#FBEBE9;color:#A32B22}
+.lv-none{padding:10px 0 12px;font-size:.8125rem;line-height:1.5;color:#6E7A85}
+.lv-ask{width:100%;min-height:44px;border-radius:11px;border:1px solid #EADFC6;background:#FBF6E8;
+  color:#8A6516;font-weight:800;font-size:.8125rem;letter-spacing:.02em;display:flex;align-items:center;
+  justify-content:center;gap:7px;margin-top:11px}
+.lv-ask:active{background:#F6EFE1}
+.lv-form{margin-top:11px;padding-top:11px;border-top:1px solid #EADFC6}
+.lv-f{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lv-f label{display:block;font-size:.625rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6E7A85;margin-bottom:4px}
+.lv-f input,.lv-f select{width:100%;min-height:42px;border:1px solid #E0D9C8;border-radius:10px;padding:8px 10px;
+  background:#fff;font-size:.875rem;color:#01204F;font-family:inherit;-webkit-appearance:none;appearance:none}
+.lv-f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E7A85' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;background-size:16px;padding-right:30px}
+.lv-f .lv-wide{grid-column:1/-1}
+.lv-send{display:flex;gap:8px;margin-top:10px}
+.lv-send button{flex:1 1 0;min-height:44px;border-radius:11px;font-weight:800;font-size:.8125rem}
+.lv-send .go{background:#01204F;color:#FFF6E2;border:1px solid #01204F}
+.lv-send .go[disabled]{opacity:.55}
+.lv-send .no{background:#fff;color:#6E7A85;border:1px solid #E0D9C8}
+.lv-said{margin-top:9px;font-size:.75rem;line-height:1.45;color:#8A6516;font-weight:700}
+.lv-said.bad{color:#A32B22}
+</style>
+<script id="lv-js">
+/* ============================================================================
+   the person's own leave, on their diary page
+   ----------------------------------------------------------------------------
+   Reads the leaves the office keeps in the school record and puts two things on
+   this page: a note at the top when the person is on leave today, and the list
+   of their own leave with the office's decision. The one write here is a new
+   request, sent as a single row at leaves/<id>, which the staff leave page
+   then approves or turns down.
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var RTDB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  var L = { me: null, rows: [], staff: [], busy: false, open: false, said: '', bad: false, who: '', pin: '' };
+
+  function e(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function iso(d) { return d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+  function todayISO() { return iso(new Date()); }
+  function parts(s) {
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function pretty(s, dow) {
+    var d = parts(s);
+    if (!d) return s || '';
+    var y = d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear();
+    return (dow ? DOW[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MON[d.getMonth()] + y;
+  }
+  function short(s) { var d = parts(s); return d ? String(d.getDate()) : ''; }
+  function mon(s) { var d = parts(s); return d ? MON[d.getMonth()].toUpperCase() : ''; }
+  function shift(s, n) { var d = parts(s); if (!d) return s; d.setDate(d.getDate() + n); return iso(d); }
+  function span(a, b) {
+    var x = parts(a), y = parts(b || a);
+    if (!x || !y) return 1;
+    var n = Math.round((y - x) / 86400000) + 1;
+    return n > 0 ? n : 1;
+  }
+  function daysWord(n) { return n === 1 ? '1 day' : n + ' days'; }
+  function stateOf(l) {
+    if (l.approved === true || l.approved === 1 || l.approved === '1' || l.status === 'approved') return 'approved';
+    if (l.status === 'rejected' || l.rejected === true) return 'rejected';
+    return 'pending';
+  }
+  function fromOf(l) { return String(l.from || l.date || ''); }
+  function toOf(l) { return String(l.to || l.from || l.date || ''); }
+  function whoOf(l) { return String(l.teacherId || l.personId || l.staffId || l.sid || ''); }
+
+  /* ---------- who is looking ---------- */
+  function sessionWho() {
+    var s = null;
+    try { s = JSON.parse(sessionStorage.getItem('hk-session') || 'null'); } catch (err) { s = null; }
+    if (s && (s.id || s.name)) return { id: String(s.id || ''), name: String(s.name || ''), role: String(s.role || '') };
+    /* the app remembers a person who signed in on this device and ticked the box */
+    try {
+      var rec = JSON.parse(localStorage.getItem('hkHind.app.v2') || 'null');
+      var rem = rec && rec.auth && rec.auth.remember;
+      if (rem && rem.id) {
+        var p = (rec.teachers || []).concat(rec.drivers || []).filter(function (x) { return x && x.id === rem.id; })[0];
+        return { id: String(rem.id), name: String(p ? p.name : ''), role: String(rem.role || '') };
+      }
+    } catch (err) {}
+    return null;
+  }
+  function resolve() {
+    var s = sessionWho();
+    if (!s) return null;
+    var list = L.staff;
+    var rec = list.filter(function (p) { return p.id === s.id; })[0]
+      || list.filter(function (p) { return s.name && p.name.toLowerCase() === s.name.toLowerCase(); })[0]
+      || null;
+    return { id: rec ? rec.id : s.id, name: rec ? rec.name : (s.name || 'You'), group: rec ? rec.group : '', groupName: rec ? rec.groupName : '' };
+  }
+
+  /* ---------- reading ---------- */
+  function rowsOf(raw) {
+    var out = [];
+    if (raw instanceof Array) out = raw.slice();
+    else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) {
+        var r = raw[k];
+        if (r && typeof r === 'object') { if (!r.id) r.id = k; out.push(r); }
+      });
+    }
+    return out;
+  }
+  function pull() {
+    if (L.busy) return Promise.resolve(false);
+    L.busy = true;
+    var one = function (p) {
+      return fetch(RTDB + 'data/' + p + '.json?ts=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    };
+    return Promise.all([one('leaves'), one('teachers'), one('drivers'), one('staffTypes')])
+      .then(function (res) {
+        L.rows = rowsOf(res[0]);
+        var staff = [];
+        var push = function (raw, key, label) {
+          rowsOf(raw).forEach(function (p) {
+            if (p && p.name && p.id) staff.push({ id: String(p.id), name: String(p.name), group: key, groupName: label });
+          });
+        };
+        push(res[1], 'teachers', 'Teachers');
+        push(res[2], 'drivers', 'Drivers');
+        rowsOf(res[3]).forEach(function (t) {
+          if (!t || !t.k || !t.n) return;
+          if (t.k === 'teachers' || t.k === 'drivers' || t.k === 'students') return;
+          push(res[t.k], t.k, String(t.n));
+        });
+        L.staff = staff;
+        L.busy = false;
+        mount();
+        return true;
+      })
+      .catch(function () { L.busy = false; return false; });
+  }
+
+  /* ---------- the card ---------- */
+  function mine() {
+    var me = L.me;
+    if (!me) return [];
+    return L.rows.filter(function (l) {
+      if (!l || !fromOf(l)) return false;
+      if (whoOf(l) === me.id) return true;
+      return !!me.name && String(l.person || l.name || '').toLowerCase() === me.name.toLowerCase();
+    }).sort(function (a, b) { return String(fromOf(b)).localeCompare(String(fromOf(a))); });
+  }
+  function onLeaveToday(list) {
+    var t = todayISO();
+    for (var i = 0; i < list.length; i++) {
+      if (stateOf(list[i]) === 'approved' && fromOf(list[i]) <= t && t <= toOf(list[i])) return list[i];
+    }
+    return null;
+  }
+  function rowHTML(l) {
+    var st = stateOf(l), n = span(fromOf(l), toOf(l));
+    var tag = st === 'approved' ? '<span class="lv-st ok">Approved</span>'
+      : st === 'rejected' ? '<span class="lv-st no">Not approved</span>'
+      : '<span class="lv-st wait">Waiting</span>';
+    return '<div class="lv-row">'
+      + '<span class="lv-rd"><b>' + e(short(fromOf(l))) + '</b><i>' + e(mon(fromOf(l))) + '</i></span>'
+      + '<span class="lv-rn"><b>' + e(pretty(fromOf(l), true)) + (n > 1 ? ' \u2013 ' + e(pretty(toOf(l), true)) : '') + '</b>'
+      + '<span>' + e(daysWord(n)) + (l.reason ? ' \u00B7 ' + e(l.reason) : '') + '</span></span>'
+      + tag + '</div>';
+  }
+  function signInHTML() {
+    var people = L.staff.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return '<section class="lv-card" id="lvCard">'
+      + '<div class="lv-head"><b>Your leave</b><span>sign in</span></div>'
+      + '<div class="lv-none">Your own leave shows here once you sign in: whether you are away today, and what the office decided.</div>'
+      + '<div class="lv-f">'
+      + '<div class="lv-wide"><label for="lvWho">Who are you</label><select id="lvWho">'
+      + people.map(function (p) { return '<option value="' + e(p.id) + '"' + (L.who === p.id ? ' selected' : '') + '>' + e(p.name) + ' \u2014 ' + e(p.groupName.replace(/s$/, '')) + '</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="lv-wide"><label for="lvPin">Your PIN</label>'
+      + '<input id="lvPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits" value="' + e(L.pin || '') + '"></div>'
+      + '</div><div class="lv-send"><button type="button" class="go" data-lv="in">Open my page</button></div>'
+      + (L.said ? '<p class="lv-said' + (L.bad ? ' bad' : '') + '">' + e(L.said) + '</p>' : '')
+      + '</section>';
+  }
+
+  function cardHTML() {
+    if (!L.me) return signInHTML();
+    var list = mine();
+    var away = onLeaveToday(list);
+    var out = '<section class="lv-card" id="lvCard">'
+      + '<div class="lv-head"><b>Your leave</b><span>' + (L.me.groupName ? e(L.me.groupName.replace(/s$/, '')) : 'this session') + '</span></div>';
+
+    if (away) {
+      var n = span(fromOf(away), toOf(away));
+      out += '<div class="lv-now"><span class="lv-seal">approved</span>'
+        + '<span class="lv-tag">On leave</span>'
+        + '<b>You are on leave</b>'
+        + '<em>' + e(pretty(fromOf(away))) + (n > 1 ? ' \u2013 ' + e(pretty(toOf(away))) : '') + ' \u00B7 ' + e(daysWord(n)) + '</em>'
+        + '<span class="lv-back">Back on ' + e(pretty(shift(toOf(away), 1), true)) + '</span>'
+        + (away.reason ? '<span class="lv-why">' + e(away.reason) + '</span>' : '')
+        + '</div>';
+    }
+
+    var shown = list.slice(0, 4);
+    if (shown.length) out += '<div class="lv-rows">' + shown.map(rowHTML).join('') + '</div>';
+    else out += '<div class="lv-none">No leave asked for yet. When you need a day off, ask here and the office sees it on the staff leave page.</div>';
+
+    if (L.open) {
+      out += '<div class="lv-form"><div class="lv-f">'
+        + '<div><label for="lvFrom">First day</label><input id="lvFrom" type="date" value="' + todayISO() + '"></div>'
+        + '<div><label for="lvTo">Last day</label><input id="lvTo" type="date" value="' + todayISO() + '"></div>'
+        + '<div class="lv-wide"><label for="lvWhy">Reason (you can leave it empty)</label>'
+        + '<input id="lvWhy" type="text" placeholder="Family function" maxlength="90"></div>'
+        + '</div><div class="lv-send">'
+        + '<button type="button" class="go" data-lv="send">Send to the office</button>'
+        + '<button type="button" class="no" data-lv="cancel">Cancel</button>'
+        + '</div></div>';
+    } else {
+      out += '<button type="button" class="lv-ask" data-lv="ask">' + (window.SV && SV.cal ? SV.cal : '') + ' Ask for leave</button>';
+    }
+    if (L.said) out += '<p class="lv-said' + (L.bad ? ' bad' : '') + '">' + e(L.said) + '</p>';
+    return out + '</section>';
+  }
+
+  /* ---------- mounting ---------- */
+  function mount() {
+    var host = document.getElementById('ptRest');
+    if (!host) return;
+    var have = document.getElementById('lvCard');
+    L.me = resolve();
+    var ready = host.querySelector('.pt-hol') || (!L.me && host.querySelector('.pt-empty'));
+    if (!ready) {                                    /* the diary has not settled yet */
+      if (have && have.parentNode) have.parentNode.removeChild(have);
+      return;
+    }
+    if (!L.me && !L.staff.length) return;            /* nothing to choose from yet */
+    if (!L.me) {                                     /* one sign-in, not two */
+      var card = host.querySelector('.pt-empty');
+      var box0 = card && card.closest ? card.closest('.pt-card') : null;
+      if (box0) box0.style.display = 'none';
+    }
+    var html = cardHTML();
+    var box = document.createElement('div');
+    box.innerHTML = html;
+    var node = box.firstElementChild;
+    if (have) { have.parentNode.replaceChild(node, have); return; }
+    host.insertBefore(node, host.firstChild);
+  }
+
+  /* ---------- writing one request ---------- */
+  function send() {
+    var from = (document.getElementById('lvFrom') || {}).value || '';
+    var to = (document.getElementById('lvTo') || {}).value || from;
+    var why = (document.getElementById('lvWhy') || {}).value || '';
+    if (!from) { L.said = 'Pick the first day.'; L.bad = true; mount(); return; }
+    if (to < from) to = from;
+    var me = L.me || resolve();
+    if (!me) { L.said = 'Sign in first.'; L.bad = true; mount(); return; }
+    var id = 'lv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var row = {
+      id: id, teacherId: me.id, groupId: me.group || '', person: me.name,
+      from: from, to: to, reason: why, approved: false, status: 'pending',
+      self: true, at: Date.now()
+    };
+    L.open = false; L.said = 'Sending to the office\u2026'; L.bad = false; mount();
+    fetch(RTDB + 'data/leaves/' + encodeURIComponent(id) + '.json', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      L.said = 'Asked for ' + pretty(from) + (span(from, to) > 1 ? ' to ' + pretty(to) : '') + '. The office will approve it on the staff leave page.';
+      L.bad = false;
+      L.rows.push(row);
+      mount();
+      setTimeout(pull, 1200);
+    }).catch(function () {
+      L.said = 'The request did not go. Check the connection and send it again.';
+      L.bad = true;
+      mount();
+    });
+  }
+
+  function signIn() {
+    var who = (document.getElementById('lvWho') || {}).value || L.who || '';
+    var pin = (document.getElementById('lvPin') || {}).value || L.pin || '';
+    L.who = who; L.pin = pin;
+    var p = L.staff.filter(function (x) { return x.id === who; })[0];
+    if (!p) { L.said = 'Pick your name first.'; L.bad = true; mount(); return; }
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem('hkHind.app.v2') || 'null'); } catch (err) { rec = null; }
+    var creds = (rec && rec.auth && rec.auth.creds) || {};
+    var c = creds[p.id];
+    if (!c || !c.pin) {
+      L.said = 'No PIN is set for ' + p.name + ' on this device. The school office can set one from Teachers \u2192 Login.';
+      L.bad = true; mount(); return;
+    }
+    if (String(pin) !== String(c.pin)) {
+      L.said = 'That PIN is not right. Try again.';
+      L.bad = true; mount(); return;
+    }
+    try {
+      sessionStorage.setItem('hk-session', JSON.stringify({
+        name: p.name, id: p.id, role: (p.group === 'drivers' ? 'driver' : 'teacher')
+      }));
+    } catch (err) {}
+    location.reload();
+  }
+
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.id) return;
+    if (t.id === 'lvWho') L.who = t.value;
+    if (t.id === 'lvPin') L.pin = t.value;
+  }, false);
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-lv]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-lv');
+    if (a === 'in') { signIn(); return; }
+    if (a === 'ask') { L.open = true; L.said = ''; L.bad = false; mount(); return; }
+    if (a === 'cancel') { L.open = false; L.said = ''; mount(); return; }
+    if (a === 'send') { send(); return; }
+  }, false);
+
+  /* the diary repaints #ptRest; put the card back at the top when it does */
+  function boot() {
+    var host = document.getElementById('ptRest');
+    if (!host) return;
+    try {
+      new MutationObserver(function () { if (!document.getElementById('lvCard')) mount(); })
+        .observe(host, { childList: true, subtree: false });
+    } catch (err) {}
+    L.me = resolve();
+    mount();
+    pull();
+    setInterval(function () { if (!document.hidden) pull(); }, 180000);
+    window.addEventListener('focus', function () { if (!document.hidden) pull(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 900);
+})();
+</script>
+<!-- /end hk my leave v1 -->
+
 </body>
 </html>

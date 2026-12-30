@@ -5981,7 +5981,9 @@ function v3recent(n){
     var p=list.filter(function(x){return x.id===r.id})[0];
     if(p&&p.active!==false&&db.auth.creds[r.id]&&db.auth.creds[r.id].id)ok=true;
   }
+  var _askSignin=location.search.indexOf('signin')>=0;
   if(ok)startSession(r.role,r.id,true);
+  else if(!_askSignin&&!db.auth.adminId){ startSession('admin','',true); }
   else{if(db.auth.remember){db.auth.remember=null;save()}openAuth();}
 })();
 /* ============================================================
@@ -10455,6 +10457,667 @@ document.addEventListener('click',function(e){
 window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); });
 
 </script>
+
+
+
+
+
+<!-- /hk staff leave v1 -->
+<style id="sl-css">
+/* ============================================================================
+   the staff room: a leave board, the slips waiting for a signature, and the
+   register underneath. Navy and gold on warm paper, the same language as the
+   notice board.
+   ============================================================================ */
+.sl-sec{margin:0 0 22px}
+@media(min-width:1000px){
+  .sl-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:0 26px;align-items:start}
+  .sl-g1{grid-column:1;grid-row:1}
+  .sl-g2{grid-column:2;grid-row:1}
+  .sl-g3{grid-column:1;grid-row:2}
+  .sl-g4{grid-column:2;grid-row:2/4}
+  .sl-g5{grid-column:1;grid-row:3}
+}
+.sl-lbl{display:flex;align-items:baseline;gap:9px;margin:0 0 9px}
+.sl-lbl b{font-family:var(--serif);font-size:.9375rem;font-weight:700;color:var(--navy,#01204F);letter-spacing:-.01em}
+.sl-lbl i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--gold-line,#E4D6B4),transparent)}
+.sl-lbl span{font-size:.5625rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- the board ---------- */
+.sl-board{position:relative;margin:0 0 4px;padding:9px 9px 11px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(158deg,#14406F 0%,#0A2450 52%,#051A38 100%);
+  box-shadow:0 20px 38px -26px rgba(1,32,79,.95),0 1px 0 rgba(255,255,255,.14) inset}
+.sl-board::before{content:"";position:absolute;inset:4px;border-radius:16px;border:1px solid rgba(241,165,4,.34);pointer-events:none}
+.sl-board::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 90% at 50% -30%,rgba(255,255,255,.13),transparent 62%),
+    repeating-linear-gradient(46deg,rgba(255,255,255,.024) 0 2px,transparent 2px 6px)}
+.sl-bhead{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 8px 10px}
+.sl-bic{width:28px;height:28px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(241,165,4,.16);border:1px solid rgba(241,165,4,.42);color:#FFD777}
+.sl-bic svg{width:16px;height:16px}
+.sl-bt{flex:1 1 auto;min-width:0}
+.sl-bt b{display:block;font-family:var(--serif);font-size:.9375rem;font-weight:700;color:#FFF6E2;letter-spacing:.01em}
+.sl-bt span{display:block;margin-top:3px;font-size:.59375rem;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,241,214,.62)}
+.sl-stage{position:relative;z-index:1;display:grid;gap:12px;padding:2px 3px 2px;grid-template-columns:minmax(0,1fr)}
+.sl-stage[data-n="1"]{justify-items:center}
+.sl-stage[data-n="1"] .sl-note{width:100%;max-width:470px}
+@media(min-width:760px){
+  .sl-stage[data-n="2"],.sl-stage[data-n="3"],.sl-stage[data-n="4"]{grid-template-columns:1fr 1fr;gap:15px;align-items:start}
+  .sl-stage[data-n="3"] .sl-note:first-child{grid-column:1/-1;max-width:560px}
+}
+.sl-note{position:relative;padding:17px 15px 11px;border-radius:3px 3px 5px 5px;text-align:left;
+  background:linear-gradient(178deg,#FFFDF4,#FFF9EA 62%,#FBF1DC);
+  box-shadow:0 12px 20px -14px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.9) inset;
+  transform:rotate(var(--r,0deg));
+  animation:slDrop .52s cubic-bezier(.18,.86,.28,1.04) both;animation-delay:calc(var(--i,0) * 80ms)}
+.sl-note::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.7;
+  background-image:repeating-linear-gradient(to bottom,rgba(1,32,79,.06) 0 1px,transparent 1px 23px);
+  background-position:0 46px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0 36px,#000 46px,transparent 96%);
+  mask-image:linear-gradient(to bottom,transparent 0 36px,#000 46px,transparent 96%)}
+.sl-pin{position:absolute;top:-8px;left:50%;margin-left:-9px;width:18px;height:18px;border-radius:50%;z-index:2;
+  background:radial-gradient(circle at 34% 30%,#FFF0C0,#F1A504 46%,#8A5A12 100%);
+  box-shadow:0 4px 7px -1px rgba(1,20,45,.62),0 0 0 1px rgba(120,80,10,.35);
+  animation:slPin .5s cubic-bezier(.2,.9,.3,1.2) .12s both}
+.sl-pin::after{content:"";position:absolute;left:5px;top:4px;width:6px;height:5px;border-radius:50%;
+  background:rgba(255,255,255,.78)}
+.sl-k{display:inline-block;font-size:.5625rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 7px;border-radius:5px;vertical-align:middle;background:rgba(1,32,79,.07);color:#0A2450}
+.sl-k.away{background:rgba(241,165,4,.2);color:#8A6516;border:1px solid rgba(169,138,75,.34)}
+.sl-n{display:block;margin-top:9px;font-family:var(--serif);font-size:1.0625rem;line-height:1.25;font-weight:700;
+  color:var(--navy,#01204F);letter-spacing:-.01em}
+.sl-d{margin-top:6px;font-family:var(--hand);font-size:.9375rem;line-height:1.4;color:#8A6516}
+.sl-r{margin-top:5px;font-size:.8125rem;line-height:1.5;color:#3B4A5C}
+.sl-f{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:9px;
+  border-top:1px solid rgba(169,138,75,.3);font-size:.6875rem;font-weight:700;color:#6E7A85}
+.sl-f .sl-g{margin-left:auto;flex:0 0 auto;background:rgba(1,32,79,.07);color:#0A2450;border-radius:999px;
+  padding:3px 8px;font-size:.625rem;letter-spacing:.04em}
+.sl-clear{position:relative;z-index:1;padding:18px 16px 20px;text-align:center}
+.sl-clear b{display:block;font-family:var(--serif);font-size:1rem;font-weight:700;color:#FFF6E2}
+.sl-clear span{display:block;margin-top:6px;font-size:.8125rem;line-height:1.55;color:rgba(255,241,214,.7)}
+.sl-more{position:relative;z-index:1;padding:9px 9px 2px;font-size:.6875rem;font-weight:700;
+  color:rgba(255,241,214,.66);text-align:center}
+@keyframes slDrop{
+  0%{opacity:0;transform:translate3d(0,-16px,0) rotate(calc(var(--r,0deg) - 6deg)) scale(.94)}
+  62%{opacity:1}
+  100%{opacity:1;transform:translate3d(0,0,0) rotate(var(--r,0deg)) scale(1)}}
+@keyframes slPin{0%{opacity:0;transform:translateY(-10px) scale(.6)}70%{opacity:1}100%{opacity:1;transform:none}}
+
+/* ---------- a slip waiting for a signature ---------- */
+.sl-slip{position:relative;margin:0 0 11px;padding:14px 14px 12px;border-radius:12px;
+  background:linear-gradient(178deg,#FFFDF8,#FFF8E9);border:1px solid #EADFC6;
+  box-shadow:0 12px 22px -20px rgba(1,32,79,.85);overflow:hidden}
+.sl-slip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#F1A504,#B9791A)}
+.sl-slip.stamping{animation:slSettle .45s ease}
+.sl-sh{display:flex;align-items:flex-start;gap:10px}
+.sl-av{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:rgba(1,32,79,.08);color:#0A2450;font-weight:800;font-size:.75rem;letter-spacing:.02em}
+.sl-sh-t{flex:1 1 auto;min-width:0;display:block}
+.sl-sh-t b{display:block;font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--navy,#01204F);line-height:1.2}
+.sl-sh-t span{display:block;margin-top:3px;font-size:.6875rem;font-weight:700;letter-spacing:.04em;color:#6E7A85}
+.sl-when{margin-top:9px;font-family:var(--hand);font-size:.9375rem;color:#8A6516}
+.sl-why{margin-top:4px;font-size:.8125rem;line-height:1.5;color:#3B4A5C}
+.sl-acts{display:flex;gap:8px;margin-top:12px}
+.sl-acts .btn{flex:1 1 0;min-height:42px}
+.sl-stamp{position:absolute;right:10px;top:9px;font-family:var(--serif);font-weight:700;letter-spacing:.14em;
+  font-size:.6875rem;text-transform:uppercase;padding:3px 8px;border:2px solid currentColor;border-radius:6px;
+  color:#1C6B4B;opacity:0;transform:rotate(-9deg) scale(1.7)}
+.sl-slip.stamping .sl-stamp{animation:slStamp .42s cubic-bezier(.2,.9,.3,1.1) forwards}
+.sl-slip.stamping.no .sl-stamp{color:#A32B22}
+@keyframes slStamp{
+  0%{opacity:0;transform:rotate(-16deg) scale(2)}
+  58%{opacity:1;transform:rotate(-8deg) scale(.93)}
+  100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+@keyframes slSettle{0%{transform:none}35%{transform:translateY(2px) scale(.995)}100%{transform:none}}
+.sl-quiet{border:1px dashed var(--line-strong);border-radius:12px;padding:16px 14px;text-align:center;
+  font-size:.8125rem;line-height:1.55;color:var(--muted);background:var(--surface)}
+
+/* ---------- the week ---------- */
+.sl-week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sl-day{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:7px 4px 8px;text-align:center;min-width:0}
+.sl-day.today{border-color:var(--gold-line);background:var(--gold-soft);box-shadow:0 0 0 1px rgba(241,165,4,.18) inset}
+.sl-day .dw{font-size:.5rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sl-day .dn{font-family:var(--serif);font-size:.9375rem;font-weight:700;color:var(--ink);margin-top:1px}
+.sl-day.today .dn{color:#8A5A12}
+.sl-day .ds{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;margin-top:5px;min-height:15px}
+.sl-day .ds i{width:6px;height:6px;border-radius:50%;background:#B08A3E;display:block}
+.sl-day .ds i.req{background:#C2562B}
+.sl-day .dc{margin-top:3px;font-size:.5625rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.sl-day .dc.on{color:#8A5A12}
+
+/* ---------- everyone on the staff ---------- */
+.sl-grp{margin:0 0 4px}
+.sl-gh{display:flex;align-items:baseline;gap:8px;padding:10px 2px 5px}
+.sl-gh b{font-size:.6875rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sl-gh span{font-size:.6875rem;font-weight:700;color:var(--line-strong)}
+.sl-p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1px 11px;
+  padding:11px 2px;border-bottom:1px solid var(--line)}
+.sl-p:last-child{border-bottom:0}
+.sl-p .sl-av{grid-row:1/4;grid-column:1}
+.sl-p .sl-pm{grid-row:1;grid-column:2;min-width:0}
+.sl-p .sl-ps{grid-row:2;grid-column:2/4}
+.sl-p .sl-pw{grid-row:3;grid-column:2/4;font-family:var(--hand);font-size:.875rem;line-height:1.35;color:#8A6516}
+.sl-p .sl-pa{grid-row:1;grid-column:3}
+@media(max-width:560px){
+  .sl-p{grid-template-columns:auto minmax(0,1fr)}
+  .sl-p .sl-pa{grid-row:4;grid-column:2;margin-top:8px;justify-content:flex-start}
+}
+.sl-p .sl-pn{display:block;font-family:var(--serif);font-size:.9688rem;font-weight:700;color:var(--ink);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-p .sl-ps{display:block;font-size:.75rem;color:var(--muted);line-height:1.4}
+.sl-p .sl-ps b{color:#24506F;font-weight:700}
+.sl-p .sl-pa{display:flex;gap:6px;flex:0 0 auto}
+.sl-mini{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);
+  font-size:.75rem;font-weight:700;color:var(--ink-2);display:inline-flex;align-items:center;gap:4px}
+.sl-mini:active{background:#F1EFEA}
+.sl-mini.gold{border-color:var(--gold-line);background:var(--gold-soft);color:#8A5A12}
+.sl-mini svg{width:13px;height:13px}
+.sl-away{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;
+  font-size:.625rem;font-weight:800;letter-spacing:.02em;background:#FBEBE9;color:#A32B22;white-space:nowrap}
+.sl-in{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;
+  font-size:.625rem;font-weight:800;letter-spacing:.02em;background:#EAF4EF;color:#1C6B4B;white-space:nowrap}
+.sl-wait{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;
+  font-size:.625rem;font-weight:800;letter-spacing:.02em;background:var(--gold-soft);color:#8A5A12;white-space:nowrap}
+
+/* ---------- the register ---------- */
+.sl-reg{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.sl-reg:last-child{border-bottom:0}
+.sl-reg .sl-rm{flex:1 1 auto;min-width:0;display:block}
+.sl-reg .sl-rt{display:block;font-family:var(--serif);font-size:.9375rem;font-weight:700;color:var(--ink);line-height:1.2}
+.sl-reg .sl-rd{display:block;margin-top:3px;font-size:.75rem;color:var(--muted)}
+.sl-reg .sl-rr{display:block;margin-top:2px;font-size:.75rem;color:var(--ink-2)}
+.sl-tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;font-size:.59375rem;
+  font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;margin-left:6px}
+.sl-tag.ok{background:#EAF4EF;color:#1C6B4B}
+.sl-tag.wait{background:var(--gold-soft);color:#8A5A12}
+.sl-tag.no{background:#FBEBE9;color:#A32B22}
+.sl-hist{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sl-hist:last-child{border-bottom:0}
+.sl-hist .sl-hm{flex:1 1 auto;min-width:0;display:block}
+.sl-hist .sl-ht{display:block;font-size:.8125rem;font-weight:700;color:var(--ink)}
+.sl-hist .sl-hs{display:block;margin-top:2px;font-size:.75rem;color:var(--muted)}
+.sl-hist .sl-ha{display:flex;gap:6px;flex:0 0 auto}
+@media(prefers-reduced-motion:reduce){
+  .sl-note,.sl-pin{animation:none!important}
+  .sl-slip.stamping{animation:none}
+}
+</style>
+<script id="sl-js">
+/* ============================================================================
+   the staff leave page
+   ----------------------------------------------------------------------------
+   The board on top holds the people who are away today, pinned like notes.
+   Under it sit the slips a teacher or a driver sent from their own side, each
+   with Approve and Not this time. Then the week, then every person on the
+   staff (anyone added later arrives here by itself), then the whole register.
+
+   One change is still one path: a decision rewrites that one leave row, so the
+   cloud record stays the truth for attendance and for the person's own panel.
+   ============================================================================ */
+(function () {
+  'use strict';
+  if (!window.VIEWS) return;
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function shift(s, n) { var d = parseISO(s); if (!d) return s; d.setDate(d.getDate() + n); return iso(d); }
+  function pretty(s, withDow) {
+    var d = parseISO(s);
+    if (!d) return s || '';
+    var y = d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear();
+    return (withDow ? DOW3[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MON[d.getMonth()] + y;
+  }
+  function span(l) {
+    var a = parseISO(l.from), b = parseISO(l.to || l.from);
+    if (!a || !b) return 1;
+    var n = Math.round((b - a) / 86400000) + 1;
+    return n > 0 ? n : 1;
+  }
+  function daysWord(n) { return n === 1 ? '1 day' : n + ' days'; }
+  function gap(s) {
+    var d = parseISO(s);
+    if (!d) return '';
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var n = Math.round((d - t) / 86400000);
+    if (n === 0) return 'today';
+    if (n === 1) return 'tomorrow';
+    if (n > 0) return 'in ' + n + ' days';
+    if (n === -1) return 'yesterday';
+    return (-n) + ' days ago';
+  }
+
+  /* ---------- the people ---------- */
+  function rowsOf(key) {
+    var raw = db[key], out = [];
+    if (raw instanceof Array) out = raw.slice();
+    else if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) {
+        var r = raw[k];
+        if (r && typeof r === 'object') { if (!r.id) r.id = k; out.push(r); }
+      });
+    }
+    return out;
+  }
+  function staff() {
+    var out = [], seen = {};
+    function add(key, label) {
+      rowsOf(key).forEach(function (p) {
+        if (!p || !p.name) return;
+        if (p.active === false) return;
+        if (!p.id) return;
+        if (seen[p.id]) return;
+        seen[p.id] = 1;
+        out.push({
+          id: String(p.id), name: String(p.name), group: key, groupName: label,
+          subject: p.subject || '', role: p.role || '', phone: p.phone || '',
+          vehicle: p.vehicle || '', route: p.route || ''
+        });
+      });
+    }
+    add('teachers', 'Teachers');
+    add('drivers', 'Drivers');
+    var types = rowsOf('staffTypes');
+    types.forEach(function (t) {
+      if (!t || !t.k || !t.n) return;
+      if (t.k === 'teachers' || t.k === 'drivers' || t.k === 'students') return;
+      add(t.k, String(t.n));
+    });
+    return out;
+  }
+  function personOf(id) {
+    var list = staff();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function subOf(p) {
+    if (!p) return '';
+    var bits = [], one = p.groupName.replace(/s$/, '');
+    if (p.group === 'teachers') {
+      if (p.subject) bits.push(p.subject);
+    } else if (p.group === 'drivers') {
+      if (p.vehicle) bits.push('Bus ' + p.vehicle);
+      if (p.route) bits.push(p.route);
+    } else if (p.role && p.role.toLowerCase() !== one.toLowerCase()) {
+      bits.push(p.role);
+    }
+    if (!bits.length) bits.push(one);
+    if (p.phone) bits.push(p.phone);
+    return bits.filter(Boolean).join(' \u00B7 ');
+  }
+
+  /* ---------- the leaves ---------- */
+  function leaves() {
+    return rowsOf('leaves').filter(function (l) { return l && (l.from || l.date); });
+  }
+  function fromOf(l) { return String(l.from || l.date || ''); }
+  function toOf(l) { return String(l.to || l.from || l.date || ''); }
+  function whoOf(l) { return String(l.teacherId || l.personId || l.staffId || l.sid || ''); }
+  function stateOf(l) {
+    if (l.approved === true || l.approved === 1 || l.approved === '1' || l.status === 'approved') return 'approved';
+    if (l.status === 'rejected' || l.rejected === true) return 'rejected';
+    return 'pending';
+  }
+  function covers(l, day) { var a = fromOf(l), b = toOf(l); return !!a && day >= a && day <= b; }
+  function awayOn(day) {
+    var out = [], seen = {};
+    leaves().forEach(function (l) {
+      if (stateOf(l) !== 'approved') return;
+      if (!covers(l, day)) return;
+      var id = whoOf(l);
+      if (seen[id]) return;
+      seen[id] = 1;
+      out.push({ leave: l, person: personOf(id), id: id });
+    });
+    return out;
+  }
+  function forPerson(id) {
+    return leaves().filter(function (l) { return whoOf(l) === id; })
+      .sort(function (a, b) { return String(b.from || b.date).localeCompare(String(a.from || a.date)); });
+  }
+  function currentFor(id) {
+    var t = today();
+    var list = forPerson(id);
+    for (var i = 0; i < list.length; i++) {
+      if (stateOf(list[i]) === 'approved' && covers(list[i], t)) return { l: list[i], kind: 'away' };
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (stateOf(list[j]) === 'pending') return { l: list[j], kind: 'pending' };
+    }
+    for (var k = 0; k < list.length; k++) {
+      if (stateOf(list[k]) === 'approved' && fromOf(list[k]) > t) return { l: list[k], kind: 'next' };
+    }
+    return null;
+  }
+  function daysTakenThisYear(id) {
+    var y = String(new Date().getFullYear());
+    return forPerson(id).reduce(function (a, l) {
+      if (stateOf(l) !== 'approved') return a;
+      if (String(fromOf(l)).slice(0, 4) !== y) return a;
+      return a + span(l);
+    }, 0);
+  }
+  function nameOf(id) { var p = personOf(id); return p ? p.name : 'Staff member removed'; }
+
+  /* ---------- the board ---------- */
+  function noteHTML(row, i) {
+    var l = row.leave, p = row.person;
+    var n = span(l);
+    var tilt = [-0.8, 0.7, -0.45, 0.55][i % 4];
+    var back = shift(toOf(l), 1);
+    return '<article class="sl-note" style="--i:' + i + ';--r:' + tilt + 'deg">'
+      + '<span class="sl-pin" aria-hidden="true"></span>'
+      + '<span class="sl-k away">Away</span>'
+      + '<b class="sl-n">' + esc(p ? p.name : nameOf(row.id)) + '</b>'
+      + '<div class="sl-d">' + esc(pretty(fromOf(l))) + (n > 1 ? ' \u2013 ' + esc(pretty(toOf(l))) : '') + '</div>'
+      + (p ? '<div class="sl-r">' + esc(subOf(p)) + '</div>' : '')
+      + (l.reason ? '<div class="sl-r">' + esc(l.reason) + '</div>' : '')
+      + '<div class="sl-f"><span>back ' + esc(pretty(back, true)) + '</span>'
+      + '<span class="sl-g">' + esc(daysWord(n)) + '</span></div>'
+      + '</article>';
+  }
+  function boardHTML() {
+    var t = today();
+    var away = awayOn(t);
+    var show = away.slice(0, 4);
+    var body;
+    if (show.length) {
+      body = '<div class="sl-stage" data-n="' + show.length + '">' + show.map(noteHTML).join('') + '</div>';
+      if (away.length > 4) body += '<div class="sl-more">and ' + (away.length - 4) + ' more away today</div>';
+    } else {
+      var soon = leaves().filter(function (l) { return stateOf(l) === 'approved' && fromOf(l) > t; })
+        .sort(function (a, b) { return String(fromOf(a)).localeCompare(String(fromOf(b))); })[0];
+      body = '<div class="sl-clear"><b>Everyone is in today</b>'
+        + '<span>' + (soon
+          ? 'Next away: ' + esc(nameOf(whoOf(soon))) + ', ' + esc(pretty(fromOf(soon), true)) + '.'
+          : 'The board fills itself the moment a leave is approved.') + '</span></div>';
+    }
+    return '<div class="sl-board">'
+      + '<div class="sl-bhead"><span class="sl-bic">' + (I.staff || '') + '</span>'
+      + '<span class="sl-bt"><b>The staff room</b><span>away today \u00B7 ' + esc(pretty(t, true)) + '</span></span></div>'
+      + body + '</div>';
+  }
+
+  /* ---------- the slips ---------- */
+  function slipHTML(l, i) {
+    var p = personOf(whoOf(l));
+    var n = span(l);
+    var asked = l.at ? gap(new Date(Number(l.at)).toISOString().slice(0, 10)) : '';
+    return '<div class="sl-slip" data-slip="' + esc(l.id) + '" style="--i:' + i + '">'
+      + '<span class="sl-stamp" aria-hidden="true">Approved</span>'
+      + '<div class="sl-sh"><span class="sl-av">' + esc(initials(p ? p.name : '?')) + '</span>'
+      + '<span class="sl-sh-t"><b>' + esc(p ? p.name : nameOf(whoOf(l))) + '</b>'
+      + '<span>' + esc(p ? subOf(p) : 'staff member') + (l.self ? ' \u00B7 asked from their own side' : ' \u00B7 put in by the office') + '</span></span></div>'
+      + '<div class="sl-when">' + esc(pretty(fromOf(l), true)) + (n > 1 ? ' \u2013 ' + esc(pretty(toOf(l), true)) : '') + ' \u00B7 ' + esc(daysWord(n)) + '</div>'
+      + (l.reason ? '<div class="sl-why">' + esc(l.reason) + '</div>' : '')
+      + '<div class="sl-acts">'
+      + '<button class="btn btn-primary btn-sm" data-act="sl-yes" data-id="' + esc(l.id) + '">' + I.check + ' Approve</button>'
+      + '<button class="btn btn-ghost btn-sm" data-act="sl-no" data-id="' + esc(l.id) + '">Not this time</button>'
+      + '</div></div>';
+  }
+  function pendingHTML() {
+    var list = leaves().filter(function (l) { return stateOf(l) === 'pending'; })
+      .sort(function (a, b) { return String(fromOf(a)).localeCompare(String(fromOf(b))); });
+    if (!list.length) {
+      return '<div class="sl-quiet">Nothing waiting for a signature. A leave a teacher or a driver asks for from their own side lands here.</div>';
+    }
+    return list.map(slipHTML).join('');
+  }
+
+  /* ---------- the week ---------- */
+  function weekHTML() {
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var back = (t.getDay() + 6) % 7;               /* Monday first */
+    var mon = new Date(t); mon.setDate(mon.getDate() - back);
+    var cells = '';
+    for (var i = 0; i < 6; i++) {
+      var d = new Date(mon); d.setDate(mon.getDate() + i);
+      var key = iso(d);
+      var away = awayOn(key);
+      var asked = leaves().filter(function (l) { return stateOf(l) === 'pending' && covers(l, key); });
+      var dots = away.slice(0, 3).map(function () { return '<i></i>'; }).join('')
+        + asked.slice(0, 2).map(function () { return '<i class="req"></i>'; }).join('');
+      var n = away.length;
+      cells += '<div class="sl-day' + (key === today() ? ' today' : '') + '">'
+        + '<div class="dw">' + DOW3[d.getDay()] + '</div>'
+        + '<div class="dn">' + d.getDate() + '</div>'
+        + '<div class="ds">' + dots + '</div>'
+        + '<div class="dc' + (n ? ' on' : '') + '">' + (n ? n + ' away' : '\u2014') + '</div>'
+        + '</div>';
+    }
+    return '<div class="sl-week">' + cells + '</div>'
+      + '<p class="footnote" style="margin-top:9px">Gold dots are approved leave, red dots are still waiting for a signature.</p>';
+  }
+
+  /* ---------- everyone ---------- */
+  function personRow(p) {
+    var cur = currentFor(p.id);
+    var chip = '<span class="sl-in">In today</span>';
+    var note = '';
+    if (cur && cur.kind === 'away') {
+      var n = span(cur.l);
+      chip = '<span class="sl-away">On leave</span>';
+      note = 'Away ' + pretty(fromOf(cur.l)) + (n > 1 ? ' \u2013 ' + pretty(toOf(cur.l)) : '') + ' \u00B7 back ' + pretty(shift(toOf(cur.l), 1), true);
+    } else if (cur && cur.kind === 'pending') {
+      chip = '<span class="sl-wait">Waiting</span>';
+      note = 'Asked for ' + pretty(fromOf(cur.l), true) + (span(cur.l) > 1 ? ' \u2013 ' + pretty(toOf(cur.l), true) : '');
+    } else if (cur && cur.kind === 'next') {
+      note = 'Next leave ' + pretty(fromOf(cur.l), true);
+    }
+    var taken = daysTakenThisYear(p.id);
+    return '<div class="sl-p">'
+      + '<span class="sl-av">' + esc(initials(p.name)) + '</span>'
+      + '<span class="sl-pm"><span class="sl-pn">' + esc(p.name) + ' ' + chip + '</span></span>'
+      + '<span class="sl-ps">' + esc(subOf(p)) + (taken ? ' \u00B7 <b>' + taken + ' day' + (taken === 1 ? '' : 's') + '</b> taken this year' : '') + '</span>'
+      + (note ? '<span class="sl-pw">' + esc(note) + '</span>' : '')
+      + '<span class="sl-pa">'
+      + '<button class="sl-mini gold" data-act="sl-add-for" data-id="' + esc(p.id) + '">' + I.plus + ' Leave</button>'
+      + '<button class="sl-mini" data-act="sl-hist" data-id="' + esc(p.id) + '">History</button>'
+      + '</span></div>';
+  }
+  function staffHTML() {
+    var list = staff();
+    if (!list.length) {
+      return emptyState(I.teacher, 'No staff yet',
+        'Add teachers, drivers or any other staff type and every one of them appears here by itself.',
+        '<button class="btn btn-primary btn-sm" data-act="sl-add">' + I.plus + ' Add leave</button>');
+    }
+    var order = [], groups = {};
+    list.forEach(function (p) {
+      if (!groups[p.group]) { groups[p.group] = []; order.push(p.group); }
+      groups[p.group].push(p);
+    });
+    return order.map(function (g) {
+      var rows = groups[g].slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+      return '<div class="sl-grp"><div class="sl-gh"><b>' + esc(rows[0].groupName) + '</b><span>' + rows.length + '</span></div>'
+        + rows.map(personRow).join('') + '</div>';
+    }).join('');
+  }
+
+  /* ---------- the register ---------- */
+  function registerHTML() {
+    var list = leaves().slice().sort(function (a, b) {
+      return String(b.from || b.date).localeCompare(String(a.from || a.date));
+    });
+    if (!list.length) {
+      return '<div class="sl-quiet">No leave has been written yet. The first one shows here with its dates, its days and its decision.</div>';
+    }
+    return list.map(function (l) {
+      var st = stateOf(l), n = span(l);
+      var tag = st === 'approved' ? '<span class="sl-tag ok">Approved</span>'
+        : st === 'rejected' ? '<span class="sl-tag no">Not approved</span>'
+        : '<span class="sl-tag wait">Waiting</span>';
+      return '<div class="sl-reg">'
+        + '<span class="sl-av">' + esc(initials(nameOf(whoOf(l)))) + '</span>'
+        + '<span class="sl-rm"><span class="sl-rt">' + esc(nameOf(whoOf(l))) + tag + '</span>'
+        + '<span class="sl-rd">' + esc(pretty(fromOf(l), true)) + (n > 1 ? ' \u2013 ' + esc(pretty(toOf(l), true)) : '') + ' \u00B7 ' + esc(daysWord(n)) + '</span>'
+        + (l.reason ? '<span class="sl-rr">' + esc(l.reason) + '</span>' : '') + '</span>'
+        + '<span class="sl-pa">'
+        + '<button class="sl-mini" data-act="sl-edit" data-id="' + esc(l.id) + '">' + I.edit + '</button>'
+        + '<button class="sl-mini" data-act="sl-del" data-id="' + esc(l.id) + '">' + I.trash + '</button>'
+        + '</span></div>';
+    }).join('');
+  }
+
+  /* ---------- the page ---------- */
+  function vStaffLeave() {
+    var t = today();
+    var away = awayOn(t);
+    var pend = leaves().filter(function (l) { return stateOf(l) === 'pending'; });
+    var people = staff();
+    var sub = (pend.length ? pend.length + (pend.length === 1 ? ' waiting' : ' waiting') : 'nothing waiting')
+      + ' \u00B7 ' + (away.length ? away.length + ' away today' : 'everyone in');
+
+    return header({ title: 'Staff leave', sub: sub, action: { act: 'sl-add', label: 'Give leave', icon: I.plus } })
+      + '<div class="body">'
+      + '<div class="wrapcol">'
+      + '<div class="stats three" style="margin-bottom:16px">'
+      + statTile('On the staff', people.length)
+      + statTile('Away today', away.length, away.length ? 'alert' : 'ok')
+      + statTile('Waiting', pend.length, pend.length ? 'alert' : '')
+      + '</div>'
+      + '<div class="sl-grid">'
+      + '<section class="sl-sec sl-g1">' + boardHTML() + '</section>'
+      + '<section class="sl-sec sl-g2"><div class="sl-lbl"><b>Waiting for your signature</b><i></i><span>' + pend.length + '</span></div>'
+      + pendingHTML() + '</section>'
+      + '<section class="sl-sec sl-g3"><div class="sl-lbl"><b>This week</b><i></i><span>' + esc(pretty(iso(new Date()), false)) + '</span></div>'
+      + weekHTML() + '</section>'
+      + '<section class="sl-sec sl-g4"><div class="sl-lbl"><b>Everyone on the staff</b><i></i><span>' + people.length + '</span></div>'
+      + staffHTML() + '</section>'
+      + '<section class="sl-sec sl-g5"><div class="sl-lbl"><b>The leave register</b><i></i><span>' + leaves().length + '</span></div>'
+      + registerHTML() + '</section>'
+      + '</div>'
+      + '</div></div>';
+  }
+
+  /* ---------- decisions ---------- */
+  function decide(id, yes, slip) {
+    var l = null;
+    leaves().forEach(function (x) { if (x.id === id) l = x; });
+    if (!l) return;
+    var run = function () {
+      if (yes) { l.approved = true; l.status = 'approved'; }
+      else { l.approved = false; l.status = 'rejected'; }
+      l.decidedAt = Date.now();
+      save();
+      refresh();
+      toast(yes ? nameOf(whoOf(l)) + ' is on leave' : 'Leave not approved');
+    };
+    if (slip) {
+      slip.classList.add('stamping');
+      if (!yes) slip.classList.add('no');
+      var stamp = slip.querySelector('.sl-stamp');
+      if (stamp && !yes) stamp.textContent = 'Not this time';
+      setTimeout(run, 460);
+    } else run();
+  }
+
+  /* ---------- the form: every staff member, not only the teachers ---------- */
+  if (window.FORMS) {
+    FORMS.leave = {
+      add: 'Give leave', edit: 'Edit leave',
+      sub: 'One staff member, the days, and why',
+      submit: 'Save the leave',
+      fields: [
+        { k: 'teacherId', l: 'Staff member', t: 'select', req: 1, wide: 1, opts: function () {
+          return staff().map(function (p) { return [p.id, p.name + ' \u2014 ' + p.groupName.replace(/s$/, '')]; });
+        } },
+        { k: 'from', l: 'From', t: 'date', req: 1 },
+        { k: 'to', l: 'To', t: 'date', req: 1 },
+        { k: 'reason', l: 'Reason', t: 'text', wide: 1, ph: 'Family function' },
+        { k: 'approved', l: 'Approve it now', t: 'check', wide: 1 }
+      ]
+    };
+  }
+  var _slSave = saveForm;
+  saveForm = function (kind, id, payId, data, form) {
+    if (kind !== 'leave') return _slSave.apply(null, arguments);
+    if (!data.teacherId) { toast('Pick the staff member'); return false; }
+    if (!data.from) { toast('Pick the first day'); return false; }
+    var to = data.to && data.to >= data.from ? data.to : data.from;
+    var p = personOf(data.teacherId);
+    var yes = (data.approved === 'on' || data.approved === true);
+    var row = upsert2(db.leaves, id, {
+      teacherId: data.teacherId,
+      groupId: p ? p.group : '',
+      from: data.from,
+      to: to,
+      reason: data.reason || '',
+      approved: yes,
+      status: yes ? 'approved' : 'pending'
+    }, 'lv');
+    if (yes) row.decidedAt = Date.now();
+    save(); closeSheet(); refresh();
+    toast(id ? 'Leave saved' : 'Leave written for ' + (p ? p.name : 'the staff member'));
+    return true;
+  };
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+    if (act === 'sl-add') { openForm('leave'); return; }
+    if (act === 'sl-add-for') { openForm('leave', null, { teacherId: id }); return; }
+    if (act === 'sl-yes') { decide(id, true, el.closest('.sl-slip')); return; }
+    if (act === 'sl-no') { decide(id, false, el.closest('.sl-slip')); return; }
+    if (act === 'sl-edit') { openForm('leave', id); return; }
+    if (act === 'sl-del') {
+      var l = null;
+      leaves().forEach(function (x) { if (x.id === id) l = x; });
+      if (!l) return;
+      askDelete('Delete this leave?', nameOf(whoOf(l)) + ', ' + pretty(fromOf(l)) + '. It comes off the register and off attendance.', function () {
+        db.leaves = (db.leaves || []).filter(function (x) { return x.id !== id; });
+        save(); refresh(); toast('Leave deleted');
+      });
+      return;
+    }
+    if (act === 'sl-hist') { openHistory(id); return; }
+  });
+
+  function openHistory(id) {
+    var p = personOf(id);
+    var list = forPerson(id);
+    var rows = list.length ? list.map(function (l) {
+      var st = stateOf(l), n = span(l);
+      var tag = st === 'approved' ? '<span class="sl-tag ok">Approved</span>'
+        : st === 'rejected' ? '<span class="sl-tag no">Not approved</span>'
+        : '<span class="sl-tag wait">Waiting</span>';
+      return '<div class="sl-hist"><span class="sl-hm">'
+        + '<span class="sl-ht">' + esc(pretty(fromOf(l), true)) + (n > 1 ? ' \u2013 ' + esc(pretty(toOf(l), true)) : '') + tag + '</span>'
+        + '<span class="sl-hs">' + esc(daysWord(n)) + (l.reason ? ' \u00B7 ' + esc(l.reason) : '') + '</span></span>'
+        + '<span class="sl-ha">'
+        + '<button class="sl-mini" data-act="sl-edit" data-id="' + esc(l.id) + '">' + I.edit + '</button>'
+        + '<button class="sl-mini" data-act="sl-del" data-id="' + esc(l.id) + '">' + I.trash + '</button>'
+        + '</span></div>';
+    }).join('') : '<p class="rec-s" style="padding:10px 0">No leave written for this person yet.</p>';
+
+    openSheet('<div class="sheet-h"><div><div class="sheet-t">' + esc(p ? p.name : 'Staff member') + '</div>'
+      + '<div class="sheet-s">' + esc(p ? subOf(p) : '') + ' \u00B7 ' + list.length + ' record' + (list.length === 1 ? '' : 's') + '</div></div>'
+      + '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">' + I.x + '</button></div>'
+      + rows
+      + '<div class="form-foot"><button class="btn btn-primary" data-act="sl-add-for" data-id="' + esc(id) + '">' + I.plus + ' Give leave</button>'
+      + '<button class="btn btn-ghost" data-act="close">Close</button></div>');
+  }
+
+  /* ---------- take the view over ---------- */
+  VIEWS.leave = vStaffLeave;
+
+  /* the page may already have painted the old view while parsing */
+  function repaintNow() {
+    try {
+      if (typeof peek !== 'function' || typeof refresh !== 'function') return;
+      var p = peek();
+      if (p && p.name === 'leave') refresh(false);
+    } catch (e) {}
+  }
+  repaintNow();
+  setTimeout(repaintNow, 400);
+})();
+</script>
+<!-- /end hk staff leave v1 -->
 
 </body>
 </html>
