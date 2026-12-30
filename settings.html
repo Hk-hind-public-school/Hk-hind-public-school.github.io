@@ -281,6 +281,7 @@
   function fromUser(op) { return !!userTouched[op.path[0]]; }
 
   function push() {
+    if (wiping) return Promise.resolve(false);
     if (!afterGesture()) return Promise.resolve(false);
     var ops = diff(snap || {}, norm(db), [], []).filter(function (o) {
       if (PAGE_OWNED[o.path[0]]) {
@@ -702,6 +703,7 @@ function repaint() {
 
   var lastPull = Date.now();   /* a pull is due 30s after load, not before */
   function pull() {
+    if (wiping) return Promise.resolve(false);
     lastPull = now();
     return fetch(BASE + '?ts=' + now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -749,6 +751,31 @@ function repaint() {
 
   window.HK_PULL = function () { if (now() - lastPull < 30000) return Promise.resolve(false); return pull(); };
   window.HK_PUSH = push;
+
+  /* ---------- the one deliberate wipe (Settings > Start again) ----------
+     Nothing here runs on its own: only the two-step check on the Settings page
+     reaches it, and it is the only whole-node write this module ever sends. It
+     removes the school node itself - the record, the old attendance index and
+     the old admin login - so every page starts again from a blank record. The
+     page that calls it clears this phone's own storage after it returns, then
+     reloads. If the delete fails, nothing is cleared here and the flag comes
+     back off, so the record stays exactly as it was. */
+  var wiping = false;
+  window.HK_WIPE = function () {
+    if (wiping) return Promise.resolve(false);
+    wiping = true;
+    queue.length = 0;
+    wholeAllowed = true;
+    return fetch('https://hk-hind-school-default-rtdb.firebaseio.com/school.json', { method: 'DELETE' })
+      .then(function (r) {
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 'no answer'));
+        snap = {}; gone = {}; kmap = {}; cloudBase = {};
+        sent.push('WIPE /school');
+        return true;
+      })
+      .catch(function (e) { wiping = false; wholeAllowed = false; throw e; });
+  };
+  window.HK_WIPING = function () { return wiping; };
   window.HK_SENT = function () { return sent.slice(0); };
   window.HK_NORM = norm;
   window.HK_OPS = function () { return diff(snap || {}, norm(db), [], []); };
@@ -10771,6 +10798,17 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
 .st-sw input:checked{background:var(--navy,#01204F)}
 .st-sw input:checked::after{transform:translateX(19px)}
+
+/* ---------- start again ---------- */
+.st-card.st-danger{border-color:#E4C4BC;background:#FFFCFB}
+.st-ci-danger{background:#FBEAE6;border-color:#E4C4BC;color:#9C3222}
+.st-ack{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;
+  border:1px solid #E4C4BC;border-radius:12px;background:#FFF8F6;cursor:pointer}
+.st-ack input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:#9C3222}
+.st-ack>span{flex:1 1 auto;min-width:0}
+.st-ack b{display:block;font-size:.8438rem;font-weight:800;color:var(--ink)}
+.st-ack span span{display:block;margin-top:2px;font-size:.6875rem;line-height:1.4;color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .st-sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:2px}
 .st-sh .st-tl b{display:block;font-family:var(--serif);font-size:1.0625rem;font-weight:700;color:var(--ink)}
 .st-sh .st-tl span{display:block;margin-top:3px;font-size:.75rem;color:var(--muted)}
@@ -10802,7 +10840,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var ST = { q: '', showAll: false, shown: {} };
+  var ST = { q: '', showAll: false, shown: {}, wipeAck: false };
 
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function mins(t) { var p = String(t || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
@@ -11061,6 +11099,69 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       '</section>';
   }
 
+  /* ---------- start again ----------
+     Two steps, in this order and no other way:
+       1. tick the box, which is the only thing that opens the button
+       2. press the button, which opens a sheet, and press again there
+     Nothing on this card fires on load, and the tick is never remembered. */
+  function wipeCounts() {
+    function n(k) { try { return rowsOf(k).length; } catch (e) { return 0; } }
+    var ppl = n('teachers') + n('students') + n('drivers');
+    var att = 0; try { att = Object.keys(db.att || {}).length; } catch (e) {}
+    var bits = [];
+    if (ppl) bits.push(ppl + (ppl === 1 ? ' person' : ' people'));
+    if (n('notices')) bits.push(n('notices') + (n('notices') === 1 ? ' notice' : ' notices'));
+    if (n('exams')) bits.push(n('exams') + (n('exams') === 1 ? ' exam paper' : ' exam papers'));
+    if (att) bits.push(att + (att === 1 ? ' day of attendance' : ' days of attendance'));
+    return bits;
+  }
+  function wipeHTML() {
+    var on = !!ST.wipeAck;
+    return '<section class="st-card st-danger" id="stWipeCard">' +
+      '<div class="st-ch"><span class="st-ci st-ci-danger">' + I.trash + '</span><span class="st-ct"><b>Start again</b>' +
+        '<span>Delete everything and put the website back to a brand new one.</span></span></div>' +
+      '<p class="st-note" style="margin-top:8px">Every teacher, student, class, fee, attendance mark, notice, exam, holiday and login goes, from every phone. It cannot be brought back.</p>' +
+      '<label class="st-ack"><input type="checkbox" id="stWipeAck"' + (on ? ' checked' : '') + '>' +
+        '<span><b>I understand that everything will be deleted</b>' +
+        '<span>This is the first of two steps. The button below opens only after you tick it.</span></span></label>' +
+      '<button class="btn btn-danger btn-block" id="stWipeBtn" data-act="st-wipe" style="margin-top:12px"' +
+        (on ? '' : ' disabled') + '>Delete everything</button>' +
+      '<p class="st-note">Not sure? Take a copy first on the <a href="backup.html">Backup</a> page. The two steps are there so one wrong tap can never empty the school.</p>' +
+      '</section>';
+  }
+  function openWipeSheet() {
+    var c = wipeCounts();
+    var line = c.length ? ('Right now this deletes ' + c.join(', ') + '.') : 'The school record is empty already.';
+    openSheet('<div class="st-sh"><span class="st-tl"><b>Delete everything?</b>' +
+      '<span>This is the second and last step</span></span>' +
+      '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">' + I.x + '</button></div>' +
+      '<p class="st-hint">' + esc(line) + ' Every phone that opens the site afterwards starts from a brand new record, and nothing here can be brought back.</p>' +
+      '<div class="form-foot"><button class="btn btn-danger" data-act="st-wipe-go">Yes, delete everything</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="close">Keep my data</button></div>');
+  }
+  function doWipe() {
+    var b = document.querySelector('[data-act="st-wipe-go"]');
+    if (b) { b.disabled = true; b.textContent = 'Deleting\u2026'; }
+    function stop(e) {
+      if (b) { b.disabled = false; b.textContent = 'Yes, delete everything'; }
+      toast('Could not delete. Nothing was removed. Check the internet and try again.');
+      try { console.warn('[wipe] ' + ((e && e.message) || e)); } catch (x) {}
+    }
+    if (typeof window.HK_WIPE !== 'function') { stop('no sync'); return; }
+    window.HK_WIPE().then(function () {
+      try {
+        var ks = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf('hkHind.') === 0) ks.push(k);
+        }
+        ks.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+        try { sessionStorage.clear(); } catch (e) {}
+      } catch (e) {}
+      location.replace('adminpanel.html?v=' + Date.now());
+    }).catch(stop);
+  }
+
   /* ---------- the page ---------- */
   function vSettings() {
     var t = times(), open = openAt(nowMin(), t);
@@ -11073,6 +11174,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
       adminHTML() +
       loginsHTML() +
       phoneHTML() +
+      wipeHTML() +
       '<p class="st-note">The hours live in the school record, so every phone follows them. A login is kept on the phone it was set on: the sign-in screen reads it from there.</p>' +
       '</div></div>';
   }
@@ -11231,6 +11333,12 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     if (!el) return;
     var act = el.getAttribute('data-act'), k = el.getAttribute('data-k');
     if (act === 'st-save-time') { e.preventDefault(); saveTimes(); return; }
+    if (act === 'st-wipe') {
+      e.preventDefault();
+      if (!ST.wipeAck) { toast('Tick the box first, then the button opens'); return; }
+      openWipeSheet(); return;
+    }
+    if (act === 'st-wipe-go') { e.preventDefault(); doWipe(); return; }
     if (act === 'st-edit-admin') { openAdminSheet(); return; }
     if (act === 'st-edit') { openCredSheet(el.getAttribute('data-id')); return; }
     if (act === 'st-suggest') {
@@ -11284,7 +11392,13 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   }, false);
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t && t.id === 'stRm') setRemember(!!t.checked);
+    if (!t) return;
+    if (t.id === 'stRm') { setRemember(!!t.checked); return; }
+    if (t.id === 'stWipeAck') {
+      ST.wipeAck = !!t.checked;
+      var b = document.getElementById('stWipeBtn');
+      if (b) b.disabled = !ST.wipeAck;
+    }
   }, false);
 
   /* ---------- forms ---------- */
