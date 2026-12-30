@@ -685,6 +685,8 @@
 
     var changed = JSON.stringify(next) !== before;
     db = next;
+    /* the record just changed shape: put it back in the shape the views read */
+    try { if (window.__hkShape) window.__hkShape(); } catch (e) {}
     snap = cp(shapeRecord(cp(next)));   /* its own copy: never shares objects with db */
     if (!changed) return false;         /* same record: no save, no repaint, no DOM */
     try { if (window.__hkSaveRaw) window.__hkSaveRaw(); } catch (e) {}
@@ -731,8 +733,8 @@ function repaint() {
     snap = cp(norm(db));
     pull();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1200); });
-  else setTimeout(start, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
 
   setInterval(function () { if (!document.hidden) pull(); }, POLL);
   setInterval(keepNote, 1200);
@@ -9505,6 +9507,159 @@ if(!db.v17sent||typeof db.v17sent!=='object')db.v17sent={};
 v13ensure();
 
 </script>
+<script id="hk-boot-once">
+/* one paint at load
+   ------------------------------------------------------------------
+   Every layer of this file drew the screen again as it booted: seven
+   draws in the first frame, two more a moment later, and one when the
+   cloud record landed. Each later draw faded the old screen out and the
+   new one in, which is what read as the page refreshing three or four
+   times before it settled.
+
+   From here until the record is in hand, a draw is remembered instead of
+   done, and the screen is drawn once - with the cloud record already
+   applied. Nothing about the data, its shape or the boot changes; only
+   when the first paint happens. */
+(function(){
+  if(window.__hkBootOnce)return; window.__hkBootOnce=1;
+  var P=window.paint,R=window.refresh;
+  if(typeof P!=='function')return;
+  var booting=true,want=null,timer=null;
+
+  /* nothing of the boot is shown until the screen is the finished one */
+  try{
+    var veilCss=document.createElement('style');
+    veilCss.id='hk-boot-veil';
+    veilCss.textContent='html.hk-boot #stage{opacity:0!important}'+
+      'html.hk-boot #stage *{animation:none!important}'+
+      '#stage{transition:opacity .2s ease}';
+    document.head.appendChild(veilCss);
+    document.documentElement.classList.add('hk-boot');
+    setTimeout(function(){ try{document.documentElement.classList.remove('hk-boot')}catch(e){} },3000);
+  }catch(e){}
+
+
+/* the shape every view reads
+   ------------------------------------------------------------------
+   ensureShape() runs once, at boot. The sync layer's first read then
+   replaces the record with the cloud's own shape - collections arrive as
+   index keyed objects, syllabus and exam papers as objects rather than
+   lists - and nothing normalised again, so the first paint after a pull
+   threw inside stats() and the doors silently vanished. This is the same
+   normaliser, available to run again wherever the record is replaced. */
+window.__hkShape=function(){
+  try{
+    var d=(typeof db!=='undefined'&&db)?db:null; if(!d)return;
+    function rows(v){
+      if(Object.prototype.toString.call(v)==='[object Array]')return v.filter(function(x){return x&&typeof x==='object'});
+      if(v&&typeof v==='object'){var o=[];Object.keys(v).forEach(function(k){var x=v[k];if(x&&typeof x==='object')o.push(x)});return o}
+      return [];
+    }
+    ['students','teachers','drivers','salary','tt','holidays','marks','plan','vehicles','leaves','items','issues','fees','expenses','notices','tsyl','advances','cal','diary']
+      .forEach(function(k){ d[k]=rows(d[k]); });
+    d.dash=Object.prototype.toString.call(d.dash)==='[object Array]'?d.dash.filter(function(x){return typeof x==='string'}):[];
+    ['att','rpub','auth','stamps','settings','v16sent','v17sent'].forEach(function(k){
+      if(!d[k]||typeof d[k]!=='object'||Object.prototype.toString.call(d[k])==='[object Array]')d[k]={};
+    });
+    if(!d.exams||typeof d.exams!=='object'||Object.prototype.toString.call(d.exams)==='[object Array]')d.exams={};
+    ['fa1','fa2','fa3','fa4','half','yearly'].forEach(function(k){ d.exams[k]=rows(d.exams[k]); });
+    if(!d.syl||typeof d.syl!=='object'||Object.prototype.toString.call(d.syl)==='[object Array]')d.syl={};
+    Object.keys(d.syl).forEach(function(c){ d.syl[c]=rows(d.syl[c]); });
+  }catch(e){}
+};
+function hkShape(){ try{ window.__hkShape(); }catch(e){} }
+
+  function draw(){
+    if(!booting)return; booting=false; clearTimeout(timer);
+    hkShape();
+    try{
+      if(want==='refresh'&&typeof R==='function')R(true);
+      else P(null);
+    }catch(e){ try{ if(typeof R==='function')R(true); }catch(x){} }
+    try{ if(typeof syncSide==='function')syncSide(); }catch(e){}
+    try{ if(typeof paintClock==='function')paintClock(); }catch(e){}
+    try{
+      var sc=document.querySelector('.screen:last-child');
+      if(sc&&typeof collapseRows==='function')collapseRows(sc);
+    }catch(e){}
+    /* let the first paint land, then show it - once */
+    setTimeout(function(){
+      try{document.documentElement.classList.remove('hk-boot')}catch(e){}
+    },230);
+  }
+
+  /* a draw asked for while booting is remembered, not done */
+  window.paint=function(dir){ hkShape(); if(!booting)return P(dir); want=dir; };
+  window.refresh=function(keep){ hkShape(); if(!booting)return R(keep); want='refresh'; };
+  /* the sync layer's own repaint is the moment the record has landed */
+  window.HK_REPAINT=function(){
+    hkShape();
+    if(booting){ want='refresh'; draw(); return; }
+    try{ return R(true); }catch(e){}
+  };
+
+  /* the cloud read has been parsed: the record is in hand a tick later */
+  try{
+    var J=window.Response&&window.Response.prototype&&window.Response.prototype.json;
+    if(typeof J==='function'){
+      window.Response.prototype.json=function(){
+        var self=this,pr=J.apply(this,arguments);
+        try{
+          pr.then(function(){
+            var u=String((self&&self.url)||'');
+            if(u.indexOf('firebaseio.com')>=0&&u.indexOf('data.json')>=0){
+              setTimeout(function(){ if(booting){ want='refresh'; draw(); } },200);
+            }
+          },function(){});
+        }catch(e){}
+        return pr;
+      };
+    }
+  }catch(e){}
+  /* no record to wait for (offline, or a refused read): do not hang */
+  try{
+    var _f=window.fetch;
+    if(typeof _f==='function'){
+      window.fetch=function(u,o){
+        var pr=_f.apply(this,arguments);
+        try{
+          var s=String(u||'');
+          if(s.indexOf('firebaseio.com')>=0&&s.indexOf('data.json')>=0&&s.indexOf('ts=')>=0){
+            pr.then(null,function(){ setTimeout(function(){ if(booting){ want='refresh'; draw(); } },300) });
+          }
+        }catch(e){}
+        return pr;
+      };
+    }
+  }catch(e){}
+
+  timer=setTimeout(draw,1800);
+  window.addEventListener('pointerdown',function(){ if(booting)draw(); },true);
+  document.addEventListener('keydown',function(){ if(booting)draw(); },true);
+})();
+</script>
+
+<script id="hk-sections">
+/* one short list of sections
+   ------------------------------------------------------------------
+   The school keeps a handful of pages. The empty books (fees, stock,
+   expenses, transport, exams, syllabus, summary) and the old duplicate
+   teacher page are not sections any more, so the side list, the drawer,
+   the three line menu and the dashboard all offer the same short list. */
+(function(){
+  if(window.__hkSections)return; window.__hkSections=1;
+  var HIDE={students:1,teachers:1,fees:1,exams:1,syllabus:1,stock:1,expenses:1,transport:1,summary:1};
+  try{
+    var _v4=window.v4sections;
+    if(typeof _v4==='function'){
+      window.v4sections=function(){
+        return _v4().filter(function(s){return !HIDE[s.k]});
+      };
+    }
+  }catch(e){}
+})();
+</script>
+
 <script>
 /* ============================================================
    the frame layer

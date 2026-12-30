@@ -584,6 +584,8 @@
 
     var changed = JSON.stringify(next) !== before;
     db = next;
+    /* the record just changed shape: put it back in the shape the views read */
+    try { if (window.__hkShape) window.__hkShape(); } catch (e) {}
     snap = cp(norm(db));            /* its own copy: never shares objects with db */
     if (!changed) return false;     /* same record: no save, no repaint, no DOM */
     try { if (window.__hkSaveRaw) window.__hkSaveRaw(); } catch (e) {}
@@ -630,8 +632,8 @@
     snap = cp(norm(db));
     pull();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 1200); });
-  else setTimeout(start, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); });
+  else setTimeout(start, 0);
 
   setInterval(function () { if (!document.hidden) pull(); }, POLL);
   setInterval(keepNote, 1200);
@@ -9237,6 +9239,159 @@ if(!db.v17sent||typeof db.v17sent!=='object')db.v17sent={};
 v13ensure();
 
 </script>
+<script id="hk-boot-once">
+/* one paint at load
+   ------------------------------------------------------------------
+   Every layer of this file drew the screen again as it booted: seven
+   draws in the first frame, two more a moment later, and one when the
+   cloud record landed. Each later draw faded the old screen out and the
+   new one in, which is what read as the page refreshing three or four
+   times before it settled.
+
+   From here until the record is in hand, a draw is remembered instead of
+   done, and the screen is drawn once - with the cloud record already
+   applied. Nothing about the data, its shape or the boot changes; only
+   when the first paint happens. */
+(function(){
+  if(window.__hkBootOnce)return; window.__hkBootOnce=1;
+  var P=window.paint,R=window.refresh;
+  if(typeof P!=='function')return;
+  var booting=true,want=null,timer=null;
+
+  /* nothing of the boot is shown until the screen is the finished one */
+  try{
+    var veilCss=document.createElement('style');
+    veilCss.id='hk-boot-veil';
+    veilCss.textContent='html.hk-boot #stage{opacity:0!important}'+
+      'html.hk-boot #stage *{animation:none!important}'+
+      '#stage{transition:opacity .2s ease}';
+    document.head.appendChild(veilCss);
+    document.documentElement.classList.add('hk-boot');
+    setTimeout(function(){ try{document.documentElement.classList.remove('hk-boot')}catch(e){} },3000);
+  }catch(e){}
+
+
+/* the shape every view reads
+   ------------------------------------------------------------------
+   ensureShape() runs once, at boot. The sync layer's first read then
+   replaces the record with the cloud's own shape - collections arrive as
+   index keyed objects, syllabus and exam papers as objects rather than
+   lists - and nothing normalised again, so the first paint after a pull
+   threw inside stats() and the doors silently vanished. This is the same
+   normaliser, available to run again wherever the record is replaced. */
+window.__hkShape=function(){
+  try{
+    var d=(typeof db!=='undefined'&&db)?db:null; if(!d)return;
+    function rows(v){
+      if(Object.prototype.toString.call(v)==='[object Array]')return v.filter(function(x){return x&&typeof x==='object'});
+      if(v&&typeof v==='object'){var o=[];Object.keys(v).forEach(function(k){var x=v[k];if(x&&typeof x==='object')o.push(x)});return o}
+      return [];
+    }
+    ['students','teachers','drivers','salary','tt','holidays','marks','plan','vehicles','leaves','items','issues','fees','expenses','notices','tsyl','advances','cal','diary']
+      .forEach(function(k){ d[k]=rows(d[k]); });
+    d.dash=Object.prototype.toString.call(d.dash)==='[object Array]'?d.dash.filter(function(x){return typeof x==='string'}):[];
+    ['att','rpub','auth','stamps','settings','v16sent','v17sent'].forEach(function(k){
+      if(!d[k]||typeof d[k]!=='object'||Object.prototype.toString.call(d[k])==='[object Array]')d[k]={};
+    });
+    if(!d.exams||typeof d.exams!=='object'||Object.prototype.toString.call(d.exams)==='[object Array]')d.exams={};
+    ['fa1','fa2','fa3','fa4','half','yearly'].forEach(function(k){ d.exams[k]=rows(d.exams[k]); });
+    if(!d.syl||typeof d.syl!=='object'||Object.prototype.toString.call(d.syl)==='[object Array]')d.syl={};
+    Object.keys(d.syl).forEach(function(c){ d.syl[c]=rows(d.syl[c]); });
+  }catch(e){}
+};
+function hkShape(){ try{ window.__hkShape(); }catch(e){} }
+
+  function draw(){
+    if(!booting)return; booting=false; clearTimeout(timer);
+    hkShape();
+    try{
+      if(want==='refresh'&&typeof R==='function')R(true);
+      else P(null);
+    }catch(e){ try{ if(typeof R==='function')R(true); }catch(x){} }
+    try{ if(typeof syncSide==='function')syncSide(); }catch(e){}
+    try{ if(typeof paintClock==='function')paintClock(); }catch(e){}
+    try{
+      var sc=document.querySelector('.screen:last-child');
+      if(sc&&typeof collapseRows==='function')collapseRows(sc);
+    }catch(e){}
+    /* let the first paint land, then show it - once */
+    setTimeout(function(){
+      try{document.documentElement.classList.remove('hk-boot')}catch(e){}
+    },230);
+  }
+
+  /* a draw asked for while booting is remembered, not done */
+  window.paint=function(dir){ hkShape(); if(!booting)return P(dir); want=dir; };
+  window.refresh=function(keep){ hkShape(); if(!booting)return R(keep); want='refresh'; };
+  /* the sync layer's own repaint is the moment the record has landed */
+  window.HK_REPAINT=function(){
+    hkShape();
+    if(booting){ want='refresh'; draw(); return; }
+    try{ return R(true); }catch(e){}
+  };
+
+  /* the cloud read has been parsed: the record is in hand a tick later */
+  try{
+    var J=window.Response&&window.Response.prototype&&window.Response.prototype.json;
+    if(typeof J==='function'){
+      window.Response.prototype.json=function(){
+        var self=this,pr=J.apply(this,arguments);
+        try{
+          pr.then(function(){
+            var u=String((self&&self.url)||'');
+            if(u.indexOf('firebaseio.com')>=0&&u.indexOf('data.json')>=0){
+              setTimeout(function(){ if(booting){ want='refresh'; draw(); } },200);
+            }
+          },function(){});
+        }catch(e){}
+        return pr;
+      };
+    }
+  }catch(e){}
+  /* no record to wait for (offline, or a refused read): do not hang */
+  try{
+    var _f=window.fetch;
+    if(typeof _f==='function'){
+      window.fetch=function(u,o){
+        var pr=_f.apply(this,arguments);
+        try{
+          var s=String(u||'');
+          if(s.indexOf('firebaseio.com')>=0&&s.indexOf('data.json')>=0&&s.indexOf('ts=')>=0){
+            pr.then(null,function(){ setTimeout(function(){ if(booting){ want='refresh'; draw(); } },300) });
+          }
+        }catch(e){}
+        return pr;
+      };
+    }
+  }catch(e){}
+
+  timer=setTimeout(draw,1800);
+  window.addEventListener('pointerdown',function(){ if(booting)draw(); },true);
+  document.addEventListener('keydown',function(){ if(booting)draw(); },true);
+})();
+</script>
+
+<script id="hk-sections">
+/* one short list of sections
+   ------------------------------------------------------------------
+   The school keeps a handful of pages. The empty books (fees, stock,
+   expenses, transport, exams, syllabus, summary) and the old duplicate
+   teacher page are not sections any more, so the side list, the drawer,
+   the three line menu and the dashboard all offer the same short list. */
+(function(){
+  if(window.__hkSections)return; window.__hkSections=1;
+  var HIDE={students:1,teachers:1,fees:1,exams:1,syllabus:1,stock:1,expenses:1,transport:1,summary:1};
+  try{
+    var _v4=window.v4sections;
+    if(typeof _v4==='function'){
+      window.v4sections=function(){
+        return _v4().filter(function(s){return !HIDE[s.k]});
+      };
+    }
+  }catch(e){}
+})();
+</script>
+
 <script>
 /* ============================================================
    the frame layer
@@ -10385,5 +10540,391 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
   setTimeout(hideGate,1800); setTimeout(hideGate,3200);
 })();
 </script>
+<style id="hk-wall-css">
+/* ---------- the wall: one cell per door, the add tile, arranging ---------- */
+.doors .wall-cell{position:relative;display:block;min-width:0;
+  animation:wallIn .62s cubic-bezier(.2,.75,.25,1) both}
+.doors .wall-cell .door{width:100%;animation:none}
+.doors .wall-cell:nth-child(1){animation-delay:.02s}
+.doors .wall-cell:nth-child(2){animation-delay:.06s}
+.doors .wall-cell:nth-child(3){animation-delay:.10s}
+.doors .wall-cell:nth-child(4){animation-delay:.14s}
+.doors .wall-cell:nth-child(5){animation-delay:.18s}
+.doors .wall-cell:nth-child(6){animation-delay:.22s}
+.doors .wall-cell:nth-child(7){animation-delay:.26s}
+.doors .wall-cell:nth-child(8){animation-delay:.30s}
+.doors .wall-cell:nth-child(9){animation-delay:.34s}
+.doors .wall-cell:nth-child(10){animation-delay:.38s}
+.doors .wall-cell:nth-child(11){animation-delay:.42s}
+.doors .wall-cell:nth-child(12){animation-delay:.46s}
+.doors .wall-cell:nth-child(13){animation-delay:.50s}
+.doors .wall-cell:nth-child(14){animation-delay:.54s}
+.doors .wall-cell:nth-child(15){animation-delay:.58s}
+.doors .wall-cell:nth-child(16){animation-delay:.62s}
+@keyframes wallIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+
+/* the add tile: an empty place on the wall, not a door */
+.door-add{display:block;width:100%;border:0;background:transparent;padding:0;text-align:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+.da-face{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:188px;padding:18px 14px 20px;border-radius:200px 200px 9px 9px;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FBF7EC 100%);
+  border:1.5px dashed #D8C79B;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s ease,box-shadow .3s ease,background .3s ease;
+  box-shadow:0 12px 26px -22px rgba(1,32,79,.45)}
+.da-ring{position:absolute;inset:9px 9px 0;border-radius:200px 200px 6px 6px;
+  border:1px solid rgba(241,165,4,.20);pointer-events:none;transition:border-color .3s ease}
+.da-plus{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:2;
+  background:radial-gradient(circle at 34% 28%,#FFE9B0,#F1A504 62%,#C98A05 100%);color:#3A2A05;
+  box-shadow:0 8px 16px -8px rgba(241,165,4,.85),0 0 0 5px rgba(241,165,4,.13);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
+.da-plus svg{width:22px;height:22px;display:block}
+.da-txt{position:relative;z-index:2;display:block;margin-top:12px}
+.da-name{display:block;font-family:var(--serif);font-weight:700;font-size:1.0625rem;color:var(--navy);line-height:1.15}
+.da-sub{display:block;margin-top:6px;font-size:0.6875rem;line-height:1.3;color:#8A8F98;font-weight:600}
+@media(hover:hover){
+  .door-add:hover .da-face{border-color:var(--gold);transform:translateY(-3px);
+    background:linear-gradient(180deg,#FFFEFB 0%,#FFF8E7 100%);
+    box-shadow:0 18px 30px -20px rgba(1,32,79,.5)}
+  .door-add:hover .da-ring{border-color:rgba(241,165,4,.5)}
+  .door-add:hover .da-plus{transform:scale(1.06);box-shadow:0 10px 20px -8px rgba(241,165,4,.95),0 0 0 7px rgba(241,165,4,.16)}
+}
+.door-add:active .da-face{transform:translateY(0) scale(.986)}
+.door-add:focus-visible{outline:2px solid var(--gold);outline-offset:6px;border-radius:200px 200px 9px 9px}
+@media(min-width:700px){.da-face{min-height:172px;padding:14px 14px 18px}}
+
+/* arranging: pick a tile up and drop it where you want it */
+.doors.arranging .door{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.doors.arranging .door:active{cursor:grabbing}
+.doors.arranging .wall-cell{transition:transform .18s ease,opacity .18s ease}
+.doors.arranging .wall-cell.dragging{opacity:.42;transform:scale(.96)}
+.door-x{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:6;width:29px;height:29px;border-radius:50%;
+  border:2px solid #fff;background:#A32B22;color:#fff;font-size:15px;line-height:1;font-weight:800;
+  display:grid;place-items:center;box-shadow:0 2px 7px rgba(0,0,0,.28);cursor:pointer;padding:0}
+.wall-tools{display:flex;align-items:center;gap:10px;margin:-14px 0 24px;min-height:30px}
+.wt-hint{font-size:0.75rem;color:var(--muted);line-height:1.35}
+.wt-btn{margin-left:auto;flex:0 0 auto;border:1px solid var(--line-strong);background:#fff;border-radius:999px;
+  padding:7px 15px;font-size:0.75rem;font-weight:700;color:var(--ink-2);cursor:pointer;
+  transition:background .2s ease,color .2s ease,border-color .2s ease}
+.wt-btn:hover{background:#F6F2E8;color:var(--ink)}
+.wt-btn.on{background:var(--navy);color:#FFFDF8;border-color:var(--navy)}
+.wt-btn.on:hover{background:#0A2A5C;color:#fff}
+
+/* the add a tile sheet */
+.ws-list{display:flex;flex-direction:column;gap:8px;margin:2px 0 14px}
+.ws-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);
+  background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.ws-row:hover{border-color:var(--line-strong);background:#FCFBF7}
+.ws-row:active{transform:scale(.995)}
+.ws-row.on{background:#F6F9F3;border-color:#CFE0C8}
+.ws-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.ws-ic svg{width:19px;height:19px;display:block}
+.ws-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ws-n{font-weight:700;font-size:0.875rem;color:var(--ink);line-height:1.2}
+.ws-s{font-size:0.6875rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-pill{flex:0 0 auto;border-radius:999px;padding:6px 12px;font-size:0.6875rem;font-weight:800;
+  background:#123A34;color:#fff;border:1px solid #123A34;white-space:nowrap}
+.ws-row.on .ws-pill{background:#EAF2E6;color:#2F5D2A;border-color:#CFE0C8}
+.ws-done{position:sticky;bottom:-4px;margin-top:2px;padding:10px 0 2px;
+  background:linear-gradient(180deg,rgba(255,253,248,0),#FFFDF8 38%)}
+@media(prefers-reduced-motion:reduce){
+  .doors .wall-cell,.da-face,.da-plus,.ws-row{animation:none!important;transition:none!important}
+}
+</style>
+<script id="hk-wall">
+/* the wall of doors
+   ------------------------------------------------------------------
+   Only the pages this school actually keeps are sections at all, so the
+   wall, the side list and the three line menu all offer the same short
+   list. The wall itself - which doors, in what order - is this device's
+   own: it lives in this browser's storage, never in the cloud record, so
+   moving Settings to the top on the laptop leaves every phone alone, and
+   taking every door off here takes nothing off anywhere else. */
+(function(){
+  if(window.__hkWall)return; window.__hkWall=1;
+
+  var LS='hkHind.wall.v1';
+  var PAGE={staff:'staff.html',attendance:'attendance.html',leave:'leave.html',diary:'diary.html',
+    timetable:'timetable.html',calendar:'calendar.html',holidays:'holidays.html',notices:'notices.html',
+    salary:'salary.html',backup:'backup.html',settings:'settings.html'};
+  /* every page that is built and in use, in the order the sheet offers them */
+  var AVAIL=['staff','attendance','leave','diary','timetable','calendar','holidays','notices','salary','backup','settings'];
+  /* a device that has never had a wall of its own starts with these */
+  var START=['staff','attendance','leave'];
+  /* the sections this school does not use: empty books, or the old sample data */
+  var HIDE={students:1,teachers:1,fees:1,exams:1,syllabus:1,stock:1,expenses:1,transport:1,summary:1};
+
+  /* ---------- one short list of sections, everywhere ---------- */
+  try{
+    var _v4=window.v4sections;
+    if(typeof _v4==='function'){
+      window.v4sections=function(){
+        return _v4().filter(function(s){return !HIDE[s.k]});
+      };
+    }
+  }catch(e){}
+
+  function esc2(v){try{return esc(v)}catch(e){return String(v==null?'':v)}}
+  function secOf(k){try{return v4section(k)}catch(e){return null}}
+  function toast2(m){try{toast(m)}catch(e){}}
+
+  /* ---------- this device's wall ---------- */
+  function read(){
+    try{
+      var raw=localStorage.getItem(LS);
+      if(raw===null||raw===undefined)return null;
+      var o=JSON.parse(raw);
+      if(!o||!(o.keys instanceof Array))return null;
+      return o.keys.filter(function(k){return AVAIL.indexOf(k)>=0});
+    }catch(e){return null}
+  }
+  function write(a){
+    try{localStorage.setItem(LS,JSON.stringify({v:1,keys:a}))}catch(e){}
+  }
+  function keys(){
+    var a=read();
+    if(a===null){a=START.slice();write(a)}
+    return a;
+  }
+
+  /* ---------- the one line under each door ---------- */
+  function staffCount(){
+    var n=0;
+    try{n=(db.teachers||[]).length+(db.drivers||[]).length}catch(e){}
+    try{
+      var t=db.staffTypes||[],list=t instanceof Array?t:Object.keys(t).map(function(k){return t[k]});
+      list.forEach(function(x){var a=x&&db[x.k];if(a instanceof Array)n+=a.length});
+    }catch(e){}
+    return n;
+  }
+  function t12(t){
+    try{
+      var p=String(t||'09:00').split(':'),h=+p[0],m=p[1]||'00',ap=h>=12?'pm':'am';
+      h=h%12||12;return h+':'+m+' '+ap;
+    }catch(e){return String(t||'')}
+  }
+  function sub(k){
+    try{
+      if(k==='staff')return staffCount()+' people';
+      if(k==='attendance'){
+        var a=((db.att||{})[today()]||{}),n=0;
+        var live={};db.teachers.forEach(function(p){live[p.id]=1});db.drivers.forEach(function(p){live[p.id]=1});
+        ['teachers','drivers'].forEach(function(g){var o=a[g]||{};
+          Object.keys(o).forEach(function(id){if(live[id]&&(o[id]==='P'||o[id]==='A'||o[id]==='H'))n++})});
+        return n+' of '+(db.teachers.length+db.drivers.length)+' marked today';
+      }
+      if(k==='leave'){
+        var p=db.leaves.filter(function(l){return !l.approved&&!l.rejected}).length;
+        return p?p+' waiting for you':'nobody waiting';
+      }
+      if(k==='diary'){
+        var d=null;try{d=v14diaryToday()}catch(e){}
+        if(d&&d.total)return d.filled.length+' of '+d.total+' classes filled today';
+        return "Today's diary";
+      }
+      if(k==='timetable')return 'Nursery to Class 10';
+      if(k==='calendar')return 'April to March';
+      if(k==='holidays')return db.holidays.length+' this session';
+      if(k==='notices')return db.notices.length+' on the board';
+      if(k==='salary'){
+        var sm=0;db.teachers.forEach(function(x){sm+=Number(x.salary)||0});
+        return inr(sm)+' a month';
+      }
+      if(k==='backup')return 'Export and restore';
+      if(k==='settings'){var st=db.settings||{};return t12(st.startTime)+' to '+t12(st.lock)}
+    }catch(e){}
+    var s=secOf(k);
+    try{return s&&s.m?s.m():''}catch(e){return ''}
+  }
+
+  /* ---------- the doors ---------- */
+  function door(k){
+    var s=secOf(k); if(!s)return '';
+    return '<a class="door" href="'+(PAGE[k]||'#')+'" data-k="'+k+'" aria-label="'+esc2(s.n)+'">'+
+      '<span class="door-face">'+
+        '<span class="door-lite"></span>'+
+        '<span class="door-ic">'+(s.ic||'')+'</span>'+
+        '<span class="door-knob l"></span><span class="door-knob r"></span>'+
+        '<span class="door-txt"><span class="door-name">'+esc2(s.n)+'</span>'+
+        '<span class="door-sub">'+esc2(sub(k))+'</span></span>'+
+      '</span></a>';
+  }
+  function mainDoor(){
+    var s=secOf('main'); if(!s)return '';
+    return '<a class="door" href="main.html" data-k="main" aria-label="Main">'+
+      '<span class="door-face">'+
+        '<span class="door-lite"></span>'+
+        '<span class="door-ic">'+(s.ic||'')+'</span>'+
+        '<span class="door-knob l"></span><span class="door-knob r"></span>'+
+        '<span class="door-txt"><span class="door-name">'+esc2(s.n)+'</span>'+
+        '<span class="door-sub">The school at a glance</span></span>'+
+      '</span></a>';
+  }
+  function addDoor(){
+    var plus=(window.I&&I.plus)?I.plus:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+    return '<button class="door-add" data-act="wall-add" aria-label="Add a tile">'+
+      '<span class="da-face"><span class="da-ring"></span>'+
+      '<span class="da-plus">'+plus+'</span>'+
+      '<span class="da-txt"><span class="da-name">Add a tile</span>'+
+      '<span class="da-sub">Put a section here</span></span></span></button>';
+  }
+  function cell(inner,k,arranging){
+    return '<div class="wall-cell" data-k="'+k+'">'+inner+
+      (arranging&&AVAIL.indexOf(k)>=0?'<button class="door-x" data-act="wall-rm" data-k="'+k+'" aria-label="Take this tile off">\u00D7</button>':'')+
+      '</div>';
+  }
+  function toolsRow(arranging,empty){
+    if(arranging)return '<span class="wt-hint">Drag a tile to move it. Tap \u00D7 to take one off.</span>'+
+      '<button class="wt-btn on" data-act="wall-done">Done</button>';
+    return '<span class="wt-hint">'+(empty?'The wall is empty. Tap Add a tile to put a section back.':'')+'</span>'+
+      '<button class="wt-btn" data-act="wall-arrange">Arrange</button>';
+  }
+  function wallHTML(){
+    var k=keys();
+    return '<div class="doors" id="wall">'+cell(mainDoor(),'main',false)+
+      k.map(function(x){return cell(door(x),x,false)}).join('')+cell(addDoor(),'add',false)+'</div>'+
+      '<div class="wall-tools">'+toolsRow(false,!k.length)+'</div>';
+  }
+
+  /* ---------- draw the wall again, in place ---------- */
+  function paintWall(){
+    var w=document.getElementById('wall'); if(!w)return;
+    var arr=w.classList.contains('arranging'),k=keys();
+    w.innerHTML=cell(mainDoor(),'main',false)+
+      k.map(function(x){return cell(door(x),x,arr)}).join('')+cell(addDoor(),'add',false);
+    var t=document.querySelector('.wall-tools');
+    if(t)t.innerHTML=toolsRow(arr,!k.length);
+  }
+  function arrange(on){
+    var w=document.getElementById('wall'); if(!w)return;
+    w.classList.toggle('arranging',!!on);
+    paintWall();
+    if(on)toast2('Drag a tile to move it');
+  }
+
+  /* ---------- the home page, with this device's wall in it ---------- */
+  try{
+    var _home=window.vPanelHome;
+    if(typeof _home==='function'){
+      window.vPanelHome=function(){
+        var h=_home.apply(null,arguments);
+        var i=h.indexOf('<div class="doors">');
+        if(i<0)return h;
+        var j=h.indexOf('</div>',i);
+        if(j<0)return h;
+        return h.slice(0,i)+wallHTML()+h.slice(j+6);
+      };
+      VIEWS.home=window.vPanelHome;
+    }
+  }catch(e){}
+
+  /* ---------- add a tile ---------- */
+  function sheet(keepScroll){
+    var on=keys();
+    var rows=AVAIL.map(function(k){
+      var s=secOf(k); if(!s)return '';
+      var has=on.indexOf(k)>=0;
+      return '<button class="ws-row'+(has?' on':'')+'" data-act="wall-toggle" data-k="'+k+'">'+
+        '<span class="ws-ic" style="background:'+s.b+';color:'+s.c+'">'+s.ic+'</span>'+
+        '<span class="ws-t"><span class="ws-n">'+esc2(s.n)+'</span><span class="ws-s">'+esc2(sub(k))+'</span></span>'+
+        '<span class="ws-pill">'+(has?'\u2713 On the wall':'Add')+'</span></button>';
+    }).join('');
+    var sc=0; try{sc=document.getElementById('sheet').scrollTop}catch(e){}
+    openSheet('<div class="sheet-h"><div><div class="sheet-t">Add a tile</div>'+
+      '<div class="sheet-s">'+on.length+' on the wall \u00B7 tap a row to add it or take it off</div></div>'+
+      '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">'+((window.I&&I.x)||'')+'</button></div>'+
+      '<div class="ws-list">'+rows+'</div>'+
+      '<p class="footnote">Main is always on the wall. This wall is saved on this device only, so another phone keeps its own.</p>'+
+      '<div class="ws-done"><button class="btn btn-primary btn-block" data-act="close">Done</button></div>');
+    if(keepScroll){try{document.getElementById('sheet').scrollTop=sc}catch(e){}}
+  }
+  function toggle(k){
+    if(AVAIL.indexOf(k)<0)return;
+    var a=keys(),i=a.indexOf(k);
+    if(i>=0)a.splice(i,1);else a.push(k);
+    write(a);
+    paintWall();
+    var sw=document.getElementById('sheetwrap');
+    if(sw&&sw.classList.contains('on'))sheet(true);
+    var s=secOf(k);
+    toast2((s?s.n:'Tile')+(i>=0?' taken off the wall':' added to the wall'));
+  }
+
+  /* ---------- clicks ---------- */
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+    if(!el)return;
+    var act=el.getAttribute('data-act');
+    if(act==='v4-add'||act==='wall-add'){e.preventDefault();e.stopPropagation();sheet();return}
+    if(act==='wall-toggle'||act==='wall-rm'){e.preventDefault();e.stopPropagation();toggle(el.getAttribute('data-k'));return}
+    if(act==='wall-arrange'){e.preventDefault();e.stopPropagation();arrange(true);return}
+    if(act==='wall-done'){e.preventDefault();e.stopPropagation();arrange(false);return}
+  },true);
+  /* while arranging, a tap on a door picks it up - it does not open it */
+  document.addEventListener('click',function(e){
+    var w=document.getElementById('wall');
+    if(!w||!w.classList.contains('arranging'))return;
+    var d=e.target&&e.target.closest?e.target.closest('.door'):null;
+    if(!d)return;
+    e.preventDefault();e.stopPropagation();
+  },true);
+
+  /* ---------- drag a tile where you want it ---------- */
+  var drag=null;
+  function drop(){
+    if(!drag)return; var el=drag.el,moved=drag.moved; drag=null;
+    el.classList.remove('dragging');
+    if(!moved)return;
+    var w=document.getElementById('wall'); if(!w)return;
+    var ks=[].slice.call(w.querySelectorAll('.wall-cell')).map(function(x){return x.getAttribute('data-k')})
+      .filter(function(k){return AVAIL.indexOf(k)>=0});
+    write(ks);
+    toast2('Wall saved on this device');
+  }
+  document.addEventListener('pointerdown',function(e){
+    var w=document.getElementById('wall');
+    if(!w||!w.classList.contains('arranging'))return;
+    if(e.button!==undefined&&e.button!==0)return;
+    var c=e.target&&e.target.closest?e.target.closest('.wall-cell'):null;
+    if(!c||!w.contains(c))return;
+    var k=c.getAttribute('data-k');
+    if(AVAIL.indexOf(k)<0)return;
+    if(e.target.closest('.door-x'))return;
+    e.preventDefault();
+    drag={el:c,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    c.classList.add('dragging');
+    try{c.setPointerCapture(e.pointerId)}catch(_){}
+  },true);
+  document.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.moved&&(Math.abs(e.clientX-drag.x)>4||Math.abs(e.clientY-drag.y)>4))drag.moved=true;
+    var w=document.getElementById('wall'); if(!w)return;
+    var cells=[].slice.call(w.querySelectorAll('.wall-cell')).filter(function(x){
+      return x!==drag.el&&AVAIL.indexOf(x.getAttribute('data-k'))>=0});
+    if(!cells.length)return;
+    var best=null,bd=1e9;
+    cells.forEach(function(x){
+      var r=x.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+      var d=(e.clientX-cx)*(e.clientX-cx)+(e.clientY-cy)*(e.clientY-cy);
+      if(d<bd){bd=d;best=x}
+    });
+    if(!best)return;
+    var r=best.getBoundingClientRect();
+    if(e.clientX<r.left+r.width/2)w.insertBefore(drag.el,best);
+    else w.insertBefore(drag.el,best.nextSibling);
+  },true);
+  document.addEventListener('pointerup',drop,true);
+  document.addEventListener('pointercancel',drop,true);
+
+  /* ---------- the wall survives a repaint ---------- */
+  window.HK_WALL=function(){
+    return {keys:keys(),avail:AVAIL,start:START,hidden:Object.keys(HIDE),
+      stored:(function(){try{return localStorage.getItem(LS)}catch(e){return null}})()};
+  };
+  window.HK_WALL_SET=function(a){write(a||[]);paintWall();return keys()};
+})();
+</script>
+
 </body>
 </html>
