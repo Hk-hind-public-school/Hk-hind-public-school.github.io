@@ -12521,9 +12521,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
     _startSession22(role, id, false);
     try { db.auth.remember = null; } catch (e) { }
   };
-  var _renderAuth22 = renderAuth;
-  renderAuth = function () {
-    _renderAuth22();
+  function fixAuth() {
     try {
       var c = $('#authCard'); if (!c) return;
       var rm = c.querySelector('.v3rm');
@@ -12537,7 +12535,12 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
         }
       }
     } catch (e) { }
-  };
+  }
+  var _renderAuth22 = renderAuth;
+  renderAuth = function () { _renderAuth22(); fixAuth(); };
+  /* the login was already drawn before this layer was read */
+  fixAuth();
+  setTimeout(fixAuth, 80);
 
   /* the month strip opens on the month that is showing */
   var _refresh22 = refresh;
