@@ -6035,7 +6035,7 @@ function v3recent(n){
   ensureAuth();
   stack=[{name:'blank',params:{},scroll:0}];
   try{paint(null)}catch(e){}
-  var r=db.auth.remember,ok=false;
+  var r=null,ok=false;
   if(r&&r.role==='admin'&&db.auth.adminId)ok=true;
   if(r&&(r.role==='teacher'||r.role==='driver')){
     var list=r.role==='teacher'?db.teachers:db.drivers;
@@ -6717,7 +6717,7 @@ function v5defaults(){
   if(!db.auth||typeof db.auth!=='object')db.auth={adminId:'',adminPass:'',creds:{}};
   if(db.auth.lastAdmin===undefined)db.auth.lastAdmin=null;
   if(db.auth.lastUser===undefined)db.auth.lastUser=null;
-  if(db.auth.rememberOn===undefined)db.auth.rememberOn=true;
+  if(db.auth.rememberOn===undefined)db.auth.rememberOn=false;
 }
 var _ensureAuth5=ensureAuth;
 ensureAuth=function(){_ensureAuth5();v5defaults()};
@@ -6727,7 +6727,7 @@ applyImport=function(d){_applyImport5(d);v5defaults();save()};
 /* the ID is kept so the login opens with it. The password is kept
    only while Remember me is ticked, and the saved session only then. */
 function v5store(which,id,pw){
-  var keep=(db.auth.rememberOn!==false);
+  var keep=false;
   var rec={id:String(id||'').trim(),pw:keep?String(pw||''):''};
   if(which==='admin')db.auth.lastAdmin=rec;
   else db.auth.lastUser=rec;
@@ -6759,7 +6759,7 @@ logout=function(){
 function v5storedPw(){
   var r=(AUTH.step==='login')?db.auth.lastAdmin:db.auth.lastUser;
   if(!r)return '';
-  if(db.auth.rememberOn===false)return '';
+  return '';
   return r.pw||'';
 }
 /* Show password reveals what the person typed here, never a value
@@ -11333,5 +11333,79 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 </script>
 <!-- /end hk staff leave v1 -->
 
-</body>
+<script>
+/* ---------- a visit always starts at the sign in ---------- */
+(function(){
+  'use strict';
+  function stamp(){ var v=null; try{ v=sessionStorage.getItem('hkAdminSession'); }catch(e){ v=null; }
+    if(!v) return false;
+    var t=Number(v)||0;
+    return (Date.now()-t) < 43200000;
+  }
+  function signedIn(){
+    try{ if(typeof session!=='undefined' && session && session.role) return true; }catch(e){}
+    return false;
+  }
+  function openIt(){
+    try{
+      if(typeof authEl==='undefined' || !authEl) return false;
+      if(typeof renderAuth!=='function' || typeof AUTH==='undefined') return false;
+      AUTH.step = (typeof db!=='undefined' && db && db.auth && db.auth.adminId) ? 'login' : 'setup';
+      AUTH.err=''; AUTH.show=false; AUTH.pin=''; AUTH.who=''; AUTH.role='';
+      try{ if(typeof pickQuote==='function') AUTH.quote=pickQuote(); }catch(e){}
+      authEl.hidden=false; authEl.scrollTop=0;
+      renderAuth();
+      return true;
+    }catch(e){ return false; }
+  }
+  function force(){
+    try{
+      /* the login is never remembered: nothing is kept on the phone */
+      try{ if(typeof db!=='undefined' && db && db.auth){ db.auth.rememberOn=false; db.auth.remember=null; } }catch(e){}
+      try{
+        var rm=document.getElementById('v3rm');
+        if(rm){ var row=rm.closest?rm.closest('label'):null; if(!row) row=rm.parentNode; if(row) row.style.display='none'; }
+      }catch(e){}
+      if(typeof authEl==='undefined' || !authEl) return false;
+      authEl.hidden=false;
+      authEl.removeAttribute('hidden');
+      authEl.style.display='flex';
+      return true;
+    }catch(e){ return false; }
+  }
+  function run(){
+    try{
+      var st=document.createElement('style');
+      st.textContent='#auth[hidden],.auth[hidden]{display:flex !important}';
+      (document.head||document.documentElement).appendChild(st);
+    }catch(e){}
+    force();
+    setTimeout(force,60); setTimeout(force,200); setTimeout(force,500); setTimeout(force,1200); setTimeout(force,2500);
+
+    if(!window.HK_BOOT) return;              /* only the section pages */
+    if(stamp()) return;                      /* the blackboard signed this tab in */
+    var left = 34;                           /* about eight seconds of watching */
+    var opened = 0;
+    var tick = 0;
+    var t = setInterval(function(){
+      tick++;
+      if(signedIn()){ clearInterval(t); return; }
+      if(stamp()){ clearInterval(t); return; }
+      var hidden = true;
+      try{ hidden = !authEl || authEl.hidden; }catch(e){ hidden = true; }
+      if(hidden){ if(openIt()) opened++; }
+      /* only the first moments may put the card back to the sign in, so the
+         person's own typing is never thrown away */
+      try{
+        if(tick <= 6 && typeof AUTH!=='undefined' && AUTH.step!=='login' && AUTH.step!=='setup') openIt();
+      }catch(e){}
+      if(!signedIn() && !stamp()) force();
+      if(--left <= 0) clearInterval(t);
+    }, 240);
+    setTimeout(function(){ clearInterval(t); }, 8200);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script></body>
 </html>
