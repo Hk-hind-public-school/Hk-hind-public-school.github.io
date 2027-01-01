@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061224">
+<meta name="robots" content="noindex">
+<title>Sign in · H.K Hind Public School</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2301204F'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='44' font-weight='bold' fill='%23F1A504' text-anchor='middle'%3EHK%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#01204F; --navy-d:#061224; --gold:#F1A504; --gold-l:#F9CE63; --gold-d:#A9750F;
+  --paper:#FFFCF2; --ink:#16233F; --muted:#6C7A8D; --line:rgba(1,32,79,.13); --bad:#A32B22;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100dvh;padding:20px 14px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:radial-gradient(120% 80% at 50% -10%,#2C3644 0%,#1A2432 46%,#0B1017 100%);
+  color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.sheet{position:relative;width:min(100%,416px);background:var(--paper);border-radius:18px;padding:20px 18px 18px;
+  box-shadow:0 26px 60px -30px rgba(0,0,0,.78),0 0 0 1px rgba(241,165,4,.20);overflow:hidden;
+  animation:in .5s cubic-bezier(.2,.8,.25,1) both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sheet::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(1,32,79,0) 0 27px,rgba(1,32,79,.05) 27px 28px)}
+.sheet>*{position:relative}
+
+.head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.head .crest{width:36px;height:36px;flex:0 0 auto;display:block}
+.head b{display:block;font-family:var(--serif);font-size:13.5px;letter-spacing:.01em;color:var(--navy);line-height:1.2}
+.head em{display:block;font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.19em;color:var(--gold-d);text-transform:uppercase;margin-top:3px}
+.head .ses{margin-left:auto;font-size:7.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:rgba(1,32,79,.42);text-align:right;line-height:1.5}
+
+h1{font-family:var(--serif);font-size:1.42rem;line-height:1.15;margin:16px 0 4px;color:var(--navy);letter-spacing:-.01em}
+.sub{margin:0 0 16px;font-size:.8125rem;line-height:1.5;color:var(--muted)}
+
+label{display:block;font-size:.6875rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:rgba(1,32,79,.55);margin:0 0 6px}
+.field{margin-bottom:13px}
+.inp{width:100%;height:48px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:0 13px;
+  font:600 1rem/1 var(--sans);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+.inp::placeholder{color:#A9B2BE;font-weight:500}
+.inp:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(241,165,4,.16)}
+.inp.id{letter-spacing:.08em;text-transform:uppercase}
+.inp.pin{letter-spacing:.55em;font-size:1.25rem;text-align:center;padding-left:.55em;font-variant-numeric:tabular-nums}
+
+.btn{width:100%;height:50px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:800 .9375rem/1 var(--sans);
+  letter-spacing:.02em;cursor:pointer;transition:transform .1s,opacity .15s;box-shadow:0 10px 22px -14px rgba(1,32,79,.9)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line);box-shadow:none;font-weight:700}
+.btn.gold{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#3B2A00}
+.row{display:flex;gap:9px}
+.row .btn{flex:1 1 0}
+
+.err{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#FBEBE9;color:var(--bad);
+  font-size:.8125rem;line-height:1.45;font-weight:600}
+.err.on{display:block}
+.note{margin:14px 0 0;font-size:.75rem;line-height:1.55;color:var(--muted)}
+.linkish{background:none;border:0;padding:0;font:700 .8125rem/1.4 var(--sans);color:var(--gold-d);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.who{display:flex;align-items:center;gap:11px;margin:14px 0 16px;padding:12px;border-radius:12px;background:rgba(1,32,79,.045);border:1px solid var(--line)}
+.who .av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--navy);color:var(--gold-l);
+  font:800 .875rem/1 var(--sans);letter-spacing:.02em}
+.who b{display:block;font-size:.9375rem;color:var(--navy);line-height:1.25}
+.who span{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+.pill{display:inline-block;font-size:.625rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 7px;border-radius:6px;background:rgba(241,165,4,.18);color:#7A5300;margin-left:auto;flex:0 0 auto}
+
+.list{margin:12px 0 0;display:flex;flex-direction:column;gap:7px}
+.pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:11px;padding:10px 11px;cursor:pointer;font-family:var(--sans)}
+.pick:active{background:#FFF7E2}
+.pick b{display:block;font-size:.875rem;color:var(--navy)}
+.pick span{display:block;font-size:.6875rem;color:var(--muted);margin-top:1px;letter-spacing:.02em}
+.pick i{margin-left:auto;font-style:normal;font-size:.6875rem;font-weight:800;color:var(--gold-d);letter-spacing:.06em}
+
+.foot{font-size:.6875rem;color:rgba(255,255,255,.42);text-align:center;line-height:1.6;letter-spacing:.02em}
+.foot b{color:rgba(255,255,255,.62);font-weight:700}
+.busy{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;
+  animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{font-size:.6875rem;color:var(--muted);margin:6px 0 0;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+</style>
+</head>
+<body>
+
+<main class="sheet">
+  <div class="head">
+    <svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M9 38A23 23 0 0 1 55 38" stroke="#F1A504" stroke-width="7" stroke-linecap="round"/>
+      <path d="M32 54C23 45 13 43 6 48" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M32 54C41 45 51 43 58 48" stroke="#01204F" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M32 46C25 39 16 38 10 42" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M32 46C39 39 48 38 54 42" stroke="#F1A504" stroke-width="4.5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <b>H.K Hind Public School</b>
+      <em>Learn &middot; Grow &middot; Excel</em>
+    </div>
+    <div class="ses">Session<br><span id="ses">2027-28</span></div>
+  </div>
+  <div id="stage"></div>
+</main>
+
+<div class="foot"><b>H.K Hind Public School</b><br>Vidhipur, Bisawar, Sadabad &middot; Hathras, Uttar Pradesh</div>
+
+<script>
+(function(){
+'use strict';
+
+var RTDB = 'https://hk-hind-school-default-rtdb.firebaseio.com/school/';
+var SKEY = 'hk-user-session';
+var LOCK = 'hk-user-lock';
+var HOME = 'signedin.html';
+
+var S = {
+  step: 'boot',      /* boot | id | find | pin | setup | done */
+  id: '', who: null, pin: '', pin2: '', phone4: '',
+  err: '', busy: false, raw: null, people: null, find: '', lockUntil: 0, tries: 0
+};
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function asList(x){
+  var out=[];
+  if(x instanceof Array){ out=x.slice(); }
+  else if(x && typeof x==='object'){ Object.keys(x).forEach(function(k){ var r=x[k]; if(r&&typeof r==='object'){ if(!r.id) r.id=k; out.push(r); } }); }
+  return out;
+}
+function initials(n){
+  var p=String(n||'').trim().split(/\s+/);
+  return ((p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'')).toUpperCase();
+}
+
+/* ---------- the lock on repeated guesses ---------- */
+function lockLeft(){
+  var v=0;
+  try{ v=+(localStorage.getItem(LOCK)||0); }catch(e){ v=0; }
+  return Math.max(0, Math.ceil((v-Date.now())/1000));
+}
+function lockFor(sec){
+  try{ localStorage.setItem(LOCK, String(Date.now()+sec*1000)); }catch(e){}
+}
+
+/* ---------- reading the school ---------- */
+function pull(){
+  var url = RTDB + 'data.json?ts=' + Date.now();
+  return fetch(url, {cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .catch(function(){ return null; })
+    .then(function(raw){
+      S.raw = (raw && typeof raw==='object') ? raw : {};
+      return S.raw;
+    });
+}
+
+/* everyone the school has, cloud first, then whatever the office app on this
+   phone already holds. A person who has signed in before is also a person. */
+function buildPeople(){
+  var raw = S.raw || {}, out = [], have = {};
+  function add(p, type, typeName, src){
+    if(!p || !p.name || !p.id) return;
+    var id = String(p.id);
+    if(have[id]) return;
+    have[id]=1;
+    out.push({ id:id, name:String(p.name), type:type||'', typeName:typeName||'Staff',
+      phone:String(p.phone||''), cls:String(p.cls||p.class||''), subject:String(p.subject||''),
+      vehicle:String(p.vehicle||p.bus||''), route:String(p.route||''), raw:p, src:src||'cloud' });
+  }
+  asList(raw.teachers).forEach(function(p){ add(p,'teachers','Teacher','cloud'); });
+  asList(raw.drivers).forEach(function(p){ add(p,'drivers','Driver','cloud'); });
+  asList(raw.staffTypes).forEach(function(t){
+    if(!t||!t.k||!t.n) return;
+    if(t.k==='teachers'||t.k==='drivers'||t.k==='students') return;
+    asList(raw[t.k]).forEach(function(p){ add(p, String(t.k), String(t.n), 'cloud'); });
+  });
+  /* the office app on this phone */
+  try{
+    var loc = JSON.parse(localStorage.getItem('hkHind.app.v2')||'null');
+    if(loc){
+      asList(loc.teachers).forEach(function(p){ add(p,'teachers','Teacher','phone'); });
+      asList(loc.drivers).forEach(function(p){ add(p,'drivers','Driver','phone'); });
+      asList(loc.staffTypes).forEach(function(t){
+        if(!t||!t.k||!t.n) return;
+        if(t.k==='teachers'||t.k==='drivers'||t.k==='students') return;
+        asList(loc[t.k]).forEach(function(p){ add(p, String(t.k), String(t.n), 'phone'); });
+      });
+    }
+  }catch(e){}
+  /* anyone who has signed in before */
+  asList(raw.logins).forEach(function(l){
+    if(!l||!l.id) return;
+    if(have[String(l.id)]){
+      out.forEach(function(x){ if(x.id===String(l.id)){ if(!x.phone) x.phone=String(l.phone||''); x.login=l; } });
+      return;
+    }
+    add(l, l.type||'', l.typeName||'Staff', 'login');
+    out.forEach(function(x){ if(x.id===String(l.id)) x.login=l; });
+  });
+  out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
+  S.people = out;
+  return out;
+}
+function personById(id){
+  var k = String(id||'').trim().toUpperCase();
+  if(!k) return null;
+  var list = S.people || [];
+  for(var i=0;i<list.length;i++){
+    if(String(list[i].id).toUpperCase()===k) return list[i];
+  }
+  return null;
+}
+function loginOf(p){
+  var raw = S.raw||{}, logs = raw.logins;
+  if(!logs || typeof logs!=='object') return null;
+  return logs[p.id] || logs[String(p.id)] || null;
+}
+
+/* ---------- the PIN, hashed ---------- */
+function hashPin(salt, pin){
+  var txt = 'hk|' + salt + '|' + pin;
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function(buf){
+      var b = new Uint8Array(buf), h='';
+      for(var i=0;i<b.length;i++) h += (b[i]<16?'0':'') + b[i].toString(16);
+      return h;
+    }).catch(function(){ return fallbackHash(txt); });
+  }
+  return Promise.resolve(fallbackHash(txt));
+}
+function fallbackHash(t){
+  var h1=0x811c9dc5, h2=0x01000193;
+  for(var i=0;i<t.length;i++){
+    h1 ^= t.charCodeAt(i); h1 = (h1*16777619)>>>0;
+    h2 = ((h2<<5)+h2+t.charCodeAt(i))>>>0;
+  }
+  return ('00000000'+h1.toString(16)).slice(-8) + ('00000000'+h2.toString(16)).slice(-8);
+}
+function newSalt(){
+  var a = new Uint8Array(12);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(var i=0;i<12;i++) a[i] = Math.floor(Math.random()*256);
+  var s='';
+  for(var j=0;j<a.length;j++) s += (a[j]<16?'0':'')+a[j].toString(16);
+  return s;
+}
+
+/* ---------- writing ---------- */
+function put(path, body){
+  return fetch(RTDB + path + '.json', {
+    method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json().catch(function(){ return null; }); });
+}
+function patch(path, body){
+  return fetch(RTDB + path + '.json', {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json().catch(function(){ return null; }); });
+}
+
+/* ---------- the session ---------- */
+function startSession(p, rec){
+  var s = {
+    id: p.id, name: (rec && rec.name) || p.name || '',
+    role: (p.type==='drivers' ? 'driver' : (p.type==='teachers' ? 'teacher' : 'staff')),
+    type: p.type || '', typeName: p.typeName || 'Staff',
+    at: Date.now()
+  };
+  try{ sessionStorage.setItem(SKEY, JSON.stringify(s)); }catch(e){}
+  try{ localStorage.removeItem(LOCK); }catch(e){}
+  location.replace(HOME + '?welcome=1');
+}
+function liveSession(){
+  try{ return JSON.parse(sessionStorage.getItem(SKEY)||'null'); }catch(e){ return null; }
+}
+
+/* ---------- the page ---------- */
+function shell(inner){
+  $('stage').innerHTML = inner;
+  var f = $('stage').querySelector('.inp');
+  if(f && !/Mobi|Android/i.test(navigator.userAgent)){ try{ f.focus(); }catch(e){} }
+}
+function errBox(){
+  return '<p class="err'+(S.err?' on':'')+'" id="err" role="alert">'+esc(S.err)+'</p>';
+}
+function whoBox(p){
+  return '<div class="who"><span class="av">'+esc(initials(p.name))+'</span>'
+    + '<div><b>'+esc(p.name)+'</b><span>'+esc(p.typeName)+(p.cls?' &middot; Class '+esc(p.cls):'')+'</span></div>'
+    + '<span class="pill">'+esc(p.id)+'</span></div>';
+}
+
+function render(){
+  if(S.step==='boot'){
+    shell('<h1>Opening&hellip;</h1><p class="sub">Reading the school&rsquo;s list.</p>');
+    return;
+  }
+  if(S.step==='done'){
+    var l = liveSession();
+    shell('<h1>You are signed in</h1>'
+      + '<p class="sub">'+(l?esc(l.name||'Signed in'):'')+' &middot; '+(l?esc(l.typeName||''):'')+'</p>'
+      + '<div class="row" style="margin-top:6px"><button class="btn" type="button" data-act="open">Open my page</button></div>'
+      + '<p class="note"><button class="linkish" type="button" data-act="out">Sign out of this phone</button></p>');
+    return;
+  }
+  if(S.step==='id'){
+    shell('<h1>Sign in</h1>'
+      + '<p class="sub">Your own staff ID and your 4-digit PIN. The office gives the ID; you choose the PIN the first time.</p>'
+      + '<form data-form="id" novalidate>'
+      + '<div class="field"><label for="fId">Staff ID</label>'
+      + '<input class="inp id" id="fId" name="id" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="TE-08591" value="'+esc(S.id)+'"></div>'
+      + '<button class="btn" type="submit">'+(S.busy?'<span class="busy"></span>':'')+'Continue</button>'
+      + '</form>'
+      + errBox()
+      + '<p class="note"><button class="linkish" type="button" data-act="find">I do not know my ID</button></p>');
+    return;
+  }
+  if(S.step==='find'){
+    var q = S.find.trim().toLowerCase();
+    var hits = q.length>1 ? (S.people||[]).filter(function(p){ return p.name.toLowerCase().indexOf(q)>=0; }).slice(0,8) : [];
+    shell('<h1>Find your ID</h1>'
+      + '<p class="sub">Type your name. Your ID is written under it.</p>'
+      + '<form data-form="find" novalidate><div class="field"><label for="fFind">Your name</label>'
+      + '<input class="inp" id="fFind" name="find" autocomplete="off" spellcheck="false" placeholder="Akash" value="'+esc(S.find)+'"></div>'
+      + '<button class="btn ghost" type="submit">Search</button></form>'
+      + (q.length>1
+          ? (hits.length
+              ? '<div class="list">'+hits.map(function(p){
+                  return '<button class="pick" type="button" data-id="'+esc(p.id)+'"><div><b>'+esc(p.name)+'</b><span>'+esc(p.typeName)+(p.cls?' &middot; Class '+esc(p.cls):'')+'</span></div><i>'+esc(p.id)+'</i></button>';
+                }).join('')+'</div>'
+              : '<p class="note">No name like that. Check the spelling, or ask the office.</p>')
+          : '<p class="hint">Two letters are enough.</p>')
+      + '<p class="note"><button class="linkish" type="button" data-act="back">Back to sign in</button></p>');
+    return;
+  }
+  if(S.step==='pin'){
+    var p = S.who, left = lockLeft();
+    shell('<h1>Your PIN</h1>'
+      + '<p class="sub">'+(left?'Too many wrong tries. Wait '+left+' seconds.':'Four digits. Nobody else sees it.')+'</p>'
+      + whoBox(p)
+      + '<form data-form="pin" novalidate>'
+      + '<div class="field"><label for="fPin">PIN</label>'
+      + '<input class="inp pin" id="fPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="&#8226;&#8226;&#8226;&#8226;" value="'+esc(S.pin)+'"'+(left?' disabled':'')+'></div>'
+      + '<button class="btn" type="submit"'+(left?' disabled':'')+'>'+(S.busy?'<span class="busy"></span>':'')+'Sign in</button>'
+      + '</form>'
+      + errBox()
+      + '<p class="note"><button class="linkish" type="button" data-act="back">Not you? Go back</button></p>');
+    return;
+  }
+  if(S.step==='setup'){
+    var p2 = S.who, needPhone = !!(p2 && p2.phone && String(p2.phone).replace(/\D/g,'').length>=4);
+    var last4 = needPhone ? String(p2.phone).replace(/\D/g,'').slice(-4) : '';
+    shell('<h1>First time here</h1>'
+      + '<p class="sub">Choose a 4-digit PIN. You will use it every time you open your page, on any phone.</p>'
+      + whoBox(p2)
+      + '<form data-form="setup" novalidate>'
+      + '<div class="field"><label for="fPin">Choose a PIN</label>'
+      + '<input class="inp pin" id="fPin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="&#8226;&#8226;&#8226;&#8226;" value="'+esc(S.pin)+'"></div>'
+      + '<div class="field"><label for="fPin2">Same PIN again</label>'
+      + '<input class="inp pin" id="fPin2" name="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="&#8226;&#8226;&#8226;&#8226;" value="'+esc(S.pin2)+'"></div>'
+      + (needPhone
+          ? '<div class="field"><label for="fPh">Last 4 digits of your phone</label>'
+            + '<input class="inp pin" id="fPh" name="phone4" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="'+(last4.length===4?'&#8226;&#8226;&#8226;&#8226;':'----')+'" value="'+esc(S.phone4)+'">'
+            + '<p class="hint">The number the office has for you. It proves the ID is yours.</p></div>'
+          : '<p class="hint" style="margin:-4px 0 12px">No phone number is on your record, so the ID alone is enough this once. The office can add your number later.</p>')
+      + '<button class="btn gold" type="submit">'+(S.busy?'<span class="busy" style="border-top-color:#3B2A00;border-color:rgba(59,42,0,.3);border-top-color:#3B2A00"></span>':'')+'Save my PIN and open my page</button>'
+      + '</form>'
+      + errBox()
+      + '<p class="note"><button class="linkish" type="button" data-act="back">Not you? Go back</button></p>');
+    return;
+  }
+}
+
+/* ---------- the steps ---------- */
+function goId(id){
+  S.id = id; S.err=''; S.step='id'; render();
+}
+function submitId(v){
+  var id = String(v||'').trim();
+  S.id = id; S.err='';
+  if(!id){ S.err='Type your staff ID.'; render(); return; }
+  if(!S.people){
+    S.err='One second, the list is still opening.';
+    render();
+    pull().then(function(){ buildPeople(); submitId(id); });
+    return;
+  }
+  var p = personById(id);
+  if(!p){ S.err='That ID is not in the school list. Check it, or tap “I do not know my ID”.'; render(); return; }
+  S.who = p;
+  var rec = loginOf(p);
+  S.pin=''; S.pin2=''; S.phone4='';
+  if(rec && rec.pinHash){ S.step='pin'; }
+  else { S.step='setup'; }
+  render();
+}
+function submitPin(v){
+  var pin = String(v||'').trim();
+  S.pin = pin; S.err='';
+  if(lockLeft()){ render(); return; }
+  if(!/^\d{4}$/.test(pin)){ S.err='The PIN is 4 digits.'; render(); return; }
+  var p = S.who, rec = loginOf(p);
+  if(!rec || !rec.pinHash){ S.step='setup'; render(); return; }
+  S.busy=true; render();
+  hashPin(rec.salt||'', pin).then(function(h){
+    S.busy=false;
+    if(h !== rec.pinHash){
+      S.tries++;
+      if(S.tries>=5){ lockFor(60); S.tries=0; S.err='Too many wrong tries. Wait a minute.'; }
+      else S.err = 'That PIN is not right. ' + (5-S.tries) + ' tries left.';
+      S.pin=''; render(); return;
+    }
+    S.tries=0;
+    patch('data/logins/'+encodeURIComponent(p.id), { lastLoginAt: Date.now() }).catch(function(){});
+    startSession(p, rec);
+  });
+}
+function submitSetup(v){
+  S.pin = v.pin||''; S.pin2 = v.pin2||''; S.phone4 = v.phone4||''; S.err='';
+  if(!/^\d{4}$/.test(S.pin)){ S.err='Choose exactly 4 digits.'; render(); return; }
+  if(S.pin !== S.pin2){ S.err='The two PINs are not the same.'; render(); return; }
+  var p = S.who;
+  var need = !!(p.phone && String(p.phone).replace(/\D/g,'').length>=4);
+  if(need){
+    var last4 = String(p.phone).replace(/\D/g,'').slice(-4);
+    if(String(S.phone4||'').trim() !== last4){ S.err='Those are not the last 4 digits of the number the office has.'; render(); return; }
+  }
+  S.busy=true; render();
+  var salt = newSalt();
+  hashPin(salt, S.pin).then(function(h){
+    var rec = {
+      id: p.id, name: p.name, role: (p.type==='drivers'?'driver':(p.type==='teachers'?'teacher':'staff')),
+      type: p.type||'', typeName: p.typeName||'Staff',
+      cls: p.cls||'', subject: p.subject||'', vehicle: p.vehicle||'', route: p.route||'',
+      phone: p.phone||'', salt: salt, pinHash: h,
+      createdAt: Date.now(), updatedAt: Date.now(), cardSeenAt: 0, lastLoginAt: Date.now()
+    };
+    return put('data/logins/'+encodeURIComponent(p.id), rec).then(function(){
+      S.busy=false;
+      startSession(p, rec);
+    });
+  }).catch(function(){
+    S.busy=false;
+    S.err='Could not save the PIN. Check the internet and try again.';
+    render();
+  });
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('submit', function(e){
+  var f = e.target.closest ? e.target.closest('form[data-form]') : null;
+  if(!f) return;
+  e.preventDefault();
+  var d = {};
+  new FormData(f).forEach(function(v,k){ d[k]=String(v); });
+  var kind = f.getAttribute('data-form');
+  if(kind==='id') submitId(d.id);
+  else if(kind==='find'){ S.find = d.find||''; render(); }
+  else if(kind==='pin') submitPin(d.pin);
+  else if(kind==='setup') submitSetup(d);
+}, false);
+
+document.addEventListener('click', function(e){
+  var el = e.target && e.target.closest ? e.target.closest('[data-act],[data-id]') : null;
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  if(el.hasAttribute('data-id')){
+    S.id = el.getAttribute('data-id'); S.step='id'; S.err=''; render(); return;
+  }
+  if(act==='find'){ S.step='find'; S.find=''; S.err=''; render(); return; }
+  if(act==='back'){ S.step='id'; S.err=''; S.pin=''; S.pin2=''; S.phone4=''; render(); return; }
+  if(act==='open'){ location.href = HOME; return; }
+  if(act==='out'){
+    try{ sessionStorage.removeItem(SKEY); }catch(err){}
+    S.step='id'; S.id=''; S.err=''; render(); return;
+  }
+}, false);
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(!t || !t.id) return;
+  if(t.id==='fFind'){ S.find = t.value; var q=S.find.trim().toLowerCase();
+    if(q.length>1){ render(); var f=$('fFind'); if(f){ f.focus(); try{ f.setSelectionRange(f.value.length,f.value.length); }catch(err){} } }
+    return;
+  }
+  if(t.id==='fPin'||t.id==='fPin2'||t.id==='fPh'){ t.value = t.value.replace(/\D/g,'').slice(0,4); }
+  if(t.id==='fId'){ t.value = t.value.toUpperCase(); }
+}, false);
+
+function boot(){
+  if(liveSession()){ S.step='done'; render(); }
+  else { S.step='id'; render(); }
+  pull().then(function(raw){
+    var ses = raw && raw.session;
+    if(ses && $('ses')) $('ses').textContent = String(ses);
+    buildPeople();
+    if(S.step==='id' && S.busy){ S.busy=false; }
+    /* a person who came back from a reload keeps the step they were on */
+    if(S.who){ var again = personById(S.who.id); if(again) S.who = again; }
+    render();
+  });
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+setInterval(function(){ if(S.step==='pin' && lockLeft()===0 && /Wait \d+ second/.test(S.err||'')){ S.err=''; render(); } }, 1000);
+})();
+</script>
+</body>
+</html>
