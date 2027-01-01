@@ -6035,15 +6035,10 @@ function v3recent(n){
   ensureAuth();
   stack=[{name:'blank',params:{},scroll:0}];
   try{paint(null)}catch(e){}
-  var r=db.auth.remember,ok=false;
-  if(r&&r.role==='admin'&&db.auth.adminId)ok=true;
-  if(r&&(r.role==='teacher'||r.role==='driver')){
-    var list=r.role==='teacher'?db.teachers:db.drivers;
-    var p=list.filter(function(x){return x.id===r.id})[0];
-    if(p&&p.active!==false&&db.auth.creds[r.id]&&db.auth.creds[r.id].id)ok=true;
-  }
-  if(ok)startSession(r.role,r.id,true);
-  else{if(db.auth.remember){db.auth.remember=null;save()}openAuth();}
+  /* the page opens on the login every time. A remembered sign-in is dropped
+     instead of being resumed, and nothing is written for it. */
+  if(db.auth.remember)db.auth.remember=null;
+  openAuth();
 })();
 /* ============================================================
    v4 layer: dashboard and menu, yearly calendar, ID login,
@@ -10671,12 +10666,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 </script>
 
 <script>
-/* gate-free: open straight into the page */
-(function(){
-  function kill(){var a=document.getElementById('auth');if(a){a.hidden=true;a.style.display='none';}}
-  try{ openAuth=function(){ kill(); }; }catch(e){}
-  setTimeout(kill,60); setTimeout(kill,300); setTimeout(kill,900); setTimeout(kill,1800); setTimeout(kill,3000);
-})();
+/* this page is behind the login. No gate-free opening, no automatic sign-in. */
 </script>
 
 <!-- hk calendar v20 -->
@@ -11714,5 +11704,54 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 })();
 </script>
 <!-- /hk notice board v21 first paint -->
+
+<!-- no automatic sign-in -->
+<script>
+/* ============================================================================
+   The page opens on the login every time.
+   ----------------------------------------------------------------------------
+   Nothing starts a session by itself: a remembered sign-in is dropped on load,
+   the password is not kept in the box, and a session started by the login is
+   never stored. Nothing is written to the record for any of it.
+   ============================================================================ */
+(function () {
+  'use strict';
+  try {
+    if (!db.auth || typeof db.auth !== 'object') db.auth = {};
+    db.auth.remember = null;
+    db.auth.rememberOn = false;
+    if (db.auth.lastAdmin) db.auth.lastAdmin.pw = '';
+    if (db.auth.lastUser) db.auth.lastUser.pw = '';
+  } catch (e) { }
+
+  var _start = startSession;
+  startSession = function (role, id) {
+    _start(role, id, false);
+    try { db.auth.remember = null; } catch (e) { }
+  };
+
+  function fixAuth() {
+    try {
+      var c = $('#authCard'); if (!c) return;
+      var rm = c.querySelector('.v3rm');
+      if (rm && rm.parentNode) rm.parentNode.removeChild(rm);
+      var nt = c.querySelector('.v5note');
+      if (nt && nt.parentNode) nt.parentNode.removeChild(nt);
+      var notes = c.querySelectorAll('.auth-note');
+      for (var i = 0; i < notes.length; i++) {
+        if (/remembers who signed in/i.test(notes[i].textContent)) {
+          notes[i].textContent = 'Nothing is kept from the last sign-in. Everyone signs in here.';
+        }
+      }
+    } catch (e) { }
+  }
+  var _render = renderAuth;
+  renderAuth = function () { _render(); fixAuth(); };
+  fixAuth();
+  setTimeout(fixAuth, 80);
+})();
+</script>
+<!-- /no automatic sign-in -->
+
 </body>
 </html>
