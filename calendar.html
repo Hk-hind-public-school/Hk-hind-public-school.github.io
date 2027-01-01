@@ -6035,15 +6035,10 @@ function v3recent(n){
   ensureAuth();
   stack=[{name:'blank',params:{},scroll:0}];
   try{paint(null)}catch(e){}
-  var r=db.auth.remember,ok=false;
-  if(r&&r.role==='admin'&&db.auth.adminId)ok=true;
-  if(r&&(r.role==='teacher'||r.role==='driver')){
-    var list=r.role==='teacher'?db.teachers:db.drivers;
-    var p=list.filter(function(x){return x.id===r.id})[0];
-    if(p&&p.active!==false&&db.auth.creds[r.id]&&db.auth.creds[r.id].id)ok=true;
-  }
-  if(ok)startSession(r.role,r.id,true);
-  else{if(db.auth.remember){db.auth.remember=null;save()}openAuth();}
+  /* v22: the calendar opens on the login every time. A remembered sign-in
+     is dropped instead of being resumed, and nothing is written for it. */
+  if(db.auth.remember)db.auth.remember=null;
+  openAuth();
 })();
 /* ============================================================
    v4 layer: dashboard and menu, yearly calendar, ID login,
@@ -10671,12 +10666,7 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 </script>
 
 <script>
-/* gate-free: open straight into the page */
-(function(){
-  function kill(){var a=document.getElementById('auth');if(a){a.hidden=true;a.style.display='none';}}
-  try{ openAuth=function(){ kill(); }; }catch(e){}
-  setTimeout(kill,60); setTimeout(kill,300); setTimeout(kill,900); setTimeout(kill,1800); setTimeout(kill,3000);
-})();
+/* v22: this page is behind the login. No gate-free opening, no automatic sign-in. */
 </script>
 
 <!-- hk calendar v20 -->
@@ -11714,5 +11704,856 @@ window.addEventListener('pageshow',function(e){ if(e.persisted) hkShutDrawer(); 
 })();
 </script>
 <!-- /hk notice board v21 first paint -->
+
+<!-- hk calendar v22 -->
+<script>
+/* ============================================================================
+   v22 - the calendar as a wall planner you turn
+   ----------------------------------------------------------------------------
+   One month on the sheet, in date boxes, the month at the top. The month
+   changes like a page of paper: the sheet lifts and turns over, with the
+   sound of paper. Festivals are drawn on their own date: colour for Holi,
+   lamps and crackers and sweets for Diwali, and so on. The days the school
+   marks itself (db.cal, db.holidays) sit on the same sheet as a coloured
+   band and their own name, so they never fight the festival art.
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var CSS = [
+  /* ---------- the card ---------- */
+  '.c22{max-width:980px;margin:0 auto}',
+  '.c22 *{box-sizing:border-box}',
+  '.c22-card{position:relative;border-radius:18px;overflow:hidden;',
+  '  background:linear-gradient(180deg,#FFFDF8 0%,#FBF6E9 100%);',
+  '  border:1px solid #EBD9B4;box-shadow:0 18px 36px -26px rgba(1,32,79,.6),0 1px 0 #fff inset}',
+  '.c22-top{display:flex;align-items:center;gap:7px;padding:13px 12px 9px;border-bottom:1px solid rgba(169,138,75,.22)}',
+  '.c22-mi{flex:1 1 auto;min-width:0}',
+  '.c22-mon{font-family:var(--serif);font-size:1.5rem;line-height:1.05;font-weight:700;color:var(--navy);letter-spacing:-.01em}',
+  '.c22-yr{margin-top:4px;font-size:.5625rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d,#A9750F)}',
+  '.c22-nav{width:38px;height:38px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:var(--navy);',
+  '  background:#fff;border:1px solid #D2C9B4;box-shadow:0 1px 2px rgba(1,32,79,.09)}',
+  '.c22-nav svg{width:17px;height:17px}',
+  '.c22-nav:active{background:#F4EFE2;transform:scale(.95)}',
+  '.c22-nav[disabled]{opacity:.26;pointer-events:none}',
+  '.c22-snd{width:34px;height:34px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:var(--gold-d,#A9750F);',
+  '  background:#fff;border:1px solid #D2C9B4;margin-right:1px}',
+  '.c22-snd svg{width:16px;height:16px}',
+  '.c22-snd.off{color:#B9B2A2}',
+  '.c22-strip{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}',
+  '.c22-strip::-webkit-scrollbar{display:none}',
+  '.c22-chip{flex:0 0 auto;height:29px;padding:0 11px;border-radius:999px;border:1px solid #D9D0BB;background:#fff;',
+  '  color:var(--ink-2);font-size:.71875rem;font-weight:800;letter-spacing:.01em}',
+  '.c22-chip.on{background:var(--navy);border-color:var(--navy);color:#FFFDF8;box-shadow:0 4px 10px -6px rgba(1,32,79,.9)}',
+  '.c22-chip .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);display:inline-block;margin-left:5px;vertical-align:1px}',
+  '.c22-chip.on .dot{background:#FFC63F}',
+
+  /* ---------- the sheet ---------- */
+  '.c22-desk{padding:9px 9px 11px}',
+  '.c22-pw{position:relative;perspective:2400px;perspective-origin:50% 46%}',
+  '.c22-page{position:relative;border-radius:12px;padding:9px 8px 10px;transform-origin:left center;overflow:hidden;',
+  '  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF7 100%);',
+  '  box-shadow:0 12px 24px -16px rgba(1,32,79,.55),0 0 0 1px rgba(214,205,184,.95);',
+  '  transform-style:preserve-3d;will-change:transform}',
+  '.c22-pg-in{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}',
+  '.c22-page::before{content:"";position:absolute;left:10px;right:10px;top:4px;height:1px;background:linear-gradient(90deg,transparent,#E7D9B4,transparent)}',
+  '.c22-dow,.c22-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}',
+  '.c22-dow div{text-align:center;font-size:.5rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d,#A9750F);padding:2px 0 4px}',
+  '.c22-d{position:relative;min-height:57px;border-radius:9px;border:1px solid #E7DFCC;background:#FFFDF8;',
+  '  display:flex;flex-direction:column;padding:4px 4px 6px;overflow:hidden;text-align:left;',
+  '  transition:transform .12s ease,box-shadow .12s ease}',
+  '.c22-d.pad{background:transparent;border-color:transparent;pointer-events:none}',
+  '.c22-d.sun{background:#F6F2E8;border-color:#EBE3D2}',
+  '.c22-d:active{transform:scale(.955)}',
+  '.c22-d.today{box-shadow:inset 0 0 0 2px #F1A504}',
+  '.c22-n{font-size:.8125rem;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}',
+  '.c22-d.sun .c22-n{color:#8A8577}',
+  '.c22-art{position:absolute;right:2px;bottom:6px;width:27px;height:27px;pointer-events:none}',
+  '.c22-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--b,#EAE3D4)}',
+  '.c22-lbl{display:none}',
+  '@media(min-width:760px){',
+  '  .c22-d{min-height:86px;padding:6px 7px 8px}',
+  '  .c22-n{font-size:.8125rem}',
+  '  .c22-art{width:34px;height:34px;right:4px;bottom:8px}',
+  '  .c22-lbl{display:block;margin-top:3px;max-width:calc(100% - 6px);font-size:.59375rem;line-height:1.2;',
+  '    font-weight:750;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '  .c22-d.has .c22-lbl{padding-right:26px}',
+  '}',
+  '.c22-pw::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;opacity:0;',
+  '  background:linear-gradient(95deg,rgba(1,32,79,.18),rgba(1,32,79,.04) 45%,transparent 70%)}',
+  '.c22-pw.turning::after{animation:c22Shade .68s ease forwards}',
+  '@keyframes c22Shade{0%{opacity:0}35%{opacity:1}100%{opacity:0}}',
+  '@keyframes c22Fwd{0%{transform:rotateY(0deg);opacity:1}',
+  '  62%{opacity:1}100%{transform:rotateY(-126deg);opacity:0}}',
+  '.c22-page.flip-fwd{position:absolute;inset:0;z-index:3;animation:c22Fwd .74s cubic-bezier(.36,.02,.34,1) forwards;',
+  '  box-shadow:-18px 10px 30px -12px rgba(1,32,79,.5)}',
+  '@keyframes c22Back{0%{transform:rotateY(-126deg);opacity:0}',
+  '  38%{opacity:1}100%{transform:rotateY(0deg);opacity:1}}',
+  '.c22-page.flip-back{position:absolute;inset:0;z-index:3;animation:c22Back .74s cubic-bezier(.36,.02,.34,1) forwards;',
+  '  box-shadow:-18px 10px 30px -12px rgba(1,32,79,.5)}',
+  '@media(prefers-reduced-motion:reduce){',
+  '  .c22-page.flip-fwd{animation:c22Fwd .22s ease forwards}',
+  '  .c22-page.flip-back{animation:c22Back .22s ease forwards}',
+  '  .c22-pw.turning::after{animation:none}',
+  '}',
+
+  /* ---------- legend ---------- */
+  '.c22-legend{display:flex;flex-wrap:wrap;gap:7px 13px;padding:2px 12px 12px}',
+  '.c22-legend span{display:inline-flex;align-items:center;gap:6px;font-size:.65625rem;font-weight:750;color:var(--ink-2)}',
+  '.c22-legend i{width:14px;height:4px;border-radius:2px;flex:0 0 auto}',
+
+  /* ---------- the numbers under the sheet ---------- */
+  '.c22-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0;border-radius:14px;overflow:hidden;',
+  '  background:#FFFDF8;border:1px solid var(--line,#E3DCCB)}',
+  '.c22-stat{padding:11px 10px 12px;text-align:center;border-left:1px solid var(--line,#E3DCCB)}',
+  '.c22-stat:first-child{border-left:0}',
+  '.c22-stat b{display:block;font-family:var(--serif);font-size:1.375rem;line-height:1;color:var(--navy);font-weight:700}',
+  '.c22-stat span{display:block;margin-top:6px;font-size:.53125rem;letter-spacing:.1em;text-transform:uppercase;',
+  '  font-weight:800;color:var(--muted);line-height:1.35}',
+
+  /* ---------- sections ---------- */
+  '.c22-sec{margin-top:20px}',
+  '.c22-h{display:flex;align-items:baseline;gap:8px;margin:0 0 9px}',
+  '.c22-h .t{font-family:var(--serif);font-size:1.0625rem;font-weight:700;color:var(--navy)}',
+  '.c22-h .s{font-size:.625rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}',
+  '.c22-rows{background:#FFFDF8;border:1px solid var(--line,#E3DCCB);border-radius:15px;padding:3px 13px;overflow:hidden}',
+  '.c22-row{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line,#E3DCCB)}',
+  '.c22-row:first-child{border-top:0}',
+  '.c22-tile{flex:0 0 auto;align-self:flex-start;min-height:0;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;overflow:hidden}',
+  '.c22-tile svg{width:30px;height:30px}',
+  '.c22-rm{flex:1 1 auto;min-width:0}',
+  '.c22-rt{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-family:var(--serif);font-size:.9375rem;',
+  '  font-weight:700;color:var(--ink);line-height:1.25}',
+  '.c22-tag{font-size:.5rem;letter-spacing:.07em;text-transform:uppercase;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap}',
+  '.c22-rs{font-size:.71875rem;color:var(--muted);margin-top:3px;line-height:1.4}',
+  '.c22-ra{display:flex;gap:6px;margin-top:7px}',
+  '.c22-empty{padding:18px 6px;text-align:center;color:var(--muted);font-size:.8125rem;line-height:1.5}',
+  '.c22-next{display:grid;gap:8px}',
+  '@media(min-width:640px){.c22-next{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+  '.c22-nx{display:flex;align-items:center;gap:9px;background:#FFFDF8;border:1px solid var(--line,#E3DCCB);',
+  '  border-radius:13px;padding:9px 11px;min-width:0}',
+  '.c22-nx .tile{flex:0 0 auto;align-self:center;min-height:0;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}',
+  '.c22-nx .tile svg{width:24px;height:24px}',
+  '.c22-nx .tx{min-width:0}',
+  '.c22-nx b{display:block;font-family:var(--serif);font-size:.84375rem;font-weight:700;color:var(--ink);line-height:1.25;',
+  '  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+  '.c22-nx span{display:block;margin-top:2px;font-size:.625rem;font-weight:750;color:var(--muted)}',
+  '.c22-foot{font-size:.75rem;color:var(--muted);line-height:1.6;margin:16px 0 0}',
+
+  /* ---------- the day sheet ---------- */
+  '.c22-sh-d{font-size:.5625rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--gold-d,#A9750F)}',
+  '.c22-sh-t{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:var(--navy);margin-top:4px;line-height:1.2}',
+  '.c22-sh-list{margin-top:12px;display:flex;flex-direction:column;gap:9px}',
+  '.c22-sh-i{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border-radius:12px;',
+  '  background:#FFFDF8;border:1px solid var(--line,#E3DCCB)}',
+  '.c22-sh-i .tile{flex:0 0 auto;align-self:flex-start;min-height:0;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}',
+  '.c22-sh-i .tile svg{width:27px;height:27px}',
+  '.c22-sh-add{width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1.5px dashed #D2C9B4;',
+  '  background:#FFFDF8;color:var(--navy);font-weight:800;font-size:.875rem}'
+  ].join('\n');
+
+  var tag = document.createElement('style');
+  tag.id = 'hk-cal-v22';
+  tag.textContent = CSS;
+  document.head.appendChild(tag);
+
+  /* ---------- the art ----------
+     Each festival is drawn small, in its own colours, so a month reads at a
+     glance: colour for Holi, lamps and crackers and sweets for Diwali, a
+     crescent for Eid, the flag for the two national days. */
+  function svg(inner) { return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' + inner + '</svg>'; }
+
+  var ART = {
+    holi: svg(
+      '<path d="M8 4.6c2.5 0 4.4 1.8 4.4 4.1 0 2.4-2.1 4.1-4.7 4.1S3.2 11.1 3.2 8.7C3.2 6.4 5.5 4.6 8 4.6Z" fill="#E91E63" opacity=".9"/>' +
+      '<path d="M16 5.2c1.9 0 3.3 1.4 3.3 3.1s-1.5 3.1-3.5 3.1-3.3-1.4-3.3-3.1S14.1 5.2 16 5.2Z" fill="#FFC107" opacity=".95"/>' +
+      '<path d="M12 12.2c2.3 0 4 1.6 4 3.6s-1.9 3.5-4.2 3.5-4-1.6-4-3.5 1.9-3.6 4.2-3.6Z" fill="#00BCD4" opacity=".9"/>' +
+      '<circle cx="19" cy="16.4" r="2.1" fill="#8BC34A"/>' +
+      '<circle cx="5.4" cy="17.6" r="1.5" fill="#FF5722"/>'),
+    diwali: svg(
+      '<circle cx="4.6" cy="6.4" r=".9" fill="#FF8F00"/><circle cx="19.2" cy="6.8" r=".8" fill="#FF8F00"/>' +
+      '<circle cx="17.4" cy="3.8" r=".7" fill="#FFC107"/><circle cx="7.2" cy="3.4" r=".6" fill="#FFC107"/>' +
+      '<path d="M12 2.6c2 2.6 3.1 4.3 3.1 5.9 0 2-1.4 3.4-3.1 3.4s-3.1-1.4-3.1-3.4c0-1.6 1.1-3.3 3.1-5.9Z" fill="#FFB300"/>' +
+      '<path d="M12 5.6c1.1 1.5 1.7 2.5 1.7 3.4 0 1.2-.8 2-1.7 2s-1.7-.8-1.7-2c0-.9.6-1.9 1.7-3.4Z" fill="#FFF0B8"/>' +
+      '<path d="M3.4 15.2c0 2.7 3.8 4.6 8.6 4.6s8.6-1.9 8.6-4.6c-2.8 1.1-5.6 1.6-8.6 1.6s-5.8-.5-8.6-1.6Z" fill="#A6521F"/>' +
+      '<path d="M3.4 15.2c2.8 1.1 5.6 1.6 8.6 1.6s5.8-.5 8.6-1.6" stroke="#C9762F" stroke-width="1" stroke-linecap="round"/>' +
+      '<circle cx="19.6" cy="19.6" r="2.2" fill="#E9A63A"/><circle cx="18.9" cy="19" r=".4" fill="#FFF0C4"/><circle cx="20.3" cy="20" r=".4" fill="#FFF0C4"/>'),
+    crescent: svg(
+      '<path fill-rule="evenodd" fill="#46618F" d="M3 12a8.6 8.6 0 1 0 17.2 0 8.6 8.6 0 1 0-17.2 0Z ' +
+      'M9.4 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0Z"/>' +
+      '<path d="M19.4 6.6l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2Z" fill="#F1A504"/>'),
+    tricolor: svg(
+      '<rect x="3" y="4.4" width="15.6" height="3.6" rx="1.6" fill="#E07A2F"/>' +
+      '<rect x="3" y="8.4" width="15.6" height="3.6" rx="1.6" fill="#FBF7EE"/>' +
+      '<rect x="3" y="12.4" width="15.6" height="3.6" rx="1.6" fill="#1C6B4B"/>' +
+      '<path d="M3 4v17" stroke="#8A5A12" stroke-width="1.6" stroke-linecap="round"/>'),
+    christmas: svg(
+      '<circle cx="12" cy="2.8" r="1.3" fill="#F1A504"/>' +
+      '<path d="M12 4.2 6.4 10.6h11.2Z" fill="#1C6B4B"/>' +
+      '<path d="M12 8 5 15h14Z" fill="#17604A"/>' +
+      '<rect x="10.9" y="15" width="2.2" height="3.4" fill="#8A5A12"/>' +
+      '<circle cx="4.6" cy="18.4" r="1.1" fill="#BBD6E8"/><circle cx="19.4" cy="19.4" r="1.2" fill="#BBD6E8"/>' +
+      '<circle cx="8" cy="20.6" r=".9" fill="#BBD6E8"/>'),
+    rakhi: svg(
+      '<path d="M8.2 12H2.8M15.8 12h5.4" stroke="#C0392B" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M4.4 9.6 5.8 12l-1.4 2.4M19.6 9.6 18.2 12l1.4 2.4" stroke="#C0392B" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="12" r="4.6" fill="#C0392B"/><circle cx="12" cy="12" r="2.3" fill="#F1A504"/>' +
+      '<circle cx="12" cy="12" r=".8" fill="#C0392B"/>'),
+    flute: svg(
+      '<path d="M3.6 19.4 18.4 4.6" stroke="#C9A227" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="15" cy="7.8" r="1" fill="#7A5A12"/><circle cx="12" cy="10.8" r="1" fill="#7A5A12"/>' +
+      '<circle cx="9" cy="13.8" r="1" fill="#7A5A12"/>' +
+      '<path d="M17.4 3.2c2 .4 3.2 1.7 3.4 3.6" stroke="#4C3F9E" stroke-width="1.4" stroke-linecap="round"/>'),
+    modak: svg(
+      '<path d="M12 3.6c3.7 0 6.5 3.4 6.5 7.6 0 4-2.8 7.2-6.5 7.2s-6.5-3.2-6.5-7.2c0-4.2 2.8-7.6 6.5-7.6Z" fill="#E9C46A"/>' +
+      '<path d="M12 3.6c1.6 2 2.4 4.6 2.4 7.6 0 3-.8 5.6-2.4 7.2" stroke="#C99A2E" stroke-width="1"/>' +
+      '<path d="M8.6 4.6c-.9 2.8-1 8.2 0 11" stroke="#C99A2E" stroke-width="1"/>' +
+      '<path d="M15.4 4.6c.9 2.8 1 8.2 0 11" stroke="#C99A2E" stroke-width="1"/>' +
+      '<path d="M12 18.4c1.7 0 3.1.9 3.7 2.4H8.3c.6-1.5 2-2.4 3.7-2.4Z" fill="#1C6B4B"/>'),
+    bow: svg(
+      '<path d="M6.6 3.4c3.7 2 5.7 5 5.7 8.6s-2 6.6-5.7 8.6" stroke="#8A5A12" stroke-width="1.9" stroke-linecap="round"/>' +
+      '<path d="M6.6 3.4v17.2" stroke="#C9A227" stroke-width="1.2"/>' +
+      '<path d="M4.4 12h15.2" stroke="#B03A1E" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M20.4 12 17 10.1v3.8Z" fill="#B03A1E"/>'),
+    lamp: svg(
+      '<path d="M9 3.6h6l1.5 3.2h-9L9 3.6Z" fill="#C9A227"/>' +
+      '<rect x="6.8" y="7.4" width="10.4" height="9" rx="2.4" fill="#F1A504" opacity=".9"/>' +
+      '<path d="M7.6 16.6h8.8l-1.1 3H8.7l-1.1-3Z" fill="#C9A227"/>' +
+      '<path d="M12 9.4c1 1.2 1.5 2 1.5 2.9 0 1-.7 1.7-1.5 1.7s-1.5-.7-1.5-1.7c0-.9.5-1.7 1.5-2.9Z" fill="#FFF6D2"/>'),
+    sunwater: svg(
+      '<circle cx="12" cy="10.2" r="4.6" fill="#F0A02A"/>' +
+      '<g stroke="#F5C070" stroke-width="1.2" stroke-linecap="round"><path d="M12 2.6v1.8M4.4 4.4l1.3 1.3M19.6 4.4l-1.3 1.3"/></g>' +
+      '<path d="M3.4 17c2 0 2.6 1.4 4.6 1.4S10.6 17 12.6 17s2.6 1.4 4.6 1.4S19.8 17 21 17" stroke="#4C8FA8" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M3.4 20.4c2 0 2.6 1.2 4.6 1.2s2.6-1.2 4.6-1.2 2.6 1.2 4.6 1.2 2.4-.6 3.6-.8" stroke="#7FB6C8" stroke-width="1.3" stroke-linecap="round"/>'),
+    kite: svg(
+      '<path d="M12 2.6 18.8 9.4 12 16.2 5.2 9.4Z" fill="#2E7BD6"/>' +
+      '<path d="M12 2.6v13.6M5.2 9.4h13.6" stroke="#BBD6E8" stroke-width=".9"/>' +
+      '<path d="M12 16.2c1.5 1.7-.7 2.9.7 4.2" stroke="#8A5A12" stroke-width="1.1"/>' +
+      '<circle cx="13.6" cy="18.2" r=".9" fill="#C0392B"/><circle cx="12.4" cy="20.6" r=".9" fill="#C0392B"/>'),
+    trishul: svg(
+      '<path d="M12 6.2v15" stroke="#4C4A6B" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M6.6 3.6v4.2c0 2.6 2.4 4.6 5.4 4.6s5.4-2 5.4-4.6V3.6" stroke="#4C4A6B" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M9.2 4.2v2.6M14.8 4.2v2.6" stroke="#4C4A6B" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="20" r="1.7" fill="#4C4A6B"/>'),
+    fireworks: svg(
+      '<g stroke="#E8A33D" stroke-width="1.5" stroke-linecap="round"><path d="M12 2.6v4M12 17.4v4M2.6 12h4M17.4 12h4"/>' +
+      '<path d="M5.4 5.4 8.2 8.2M15.8 15.8l2.8 2.8M18.6 5.4 15.8 8.2M8.2 15.8l-2.8 2.8"/></g>' +
+      '<circle cx="12" cy="12" r="2.4" fill="#C0392B"/>' +
+      '<circle cx="4.2" cy="18.8" r="1.1" fill="#2E7BD6"/><circle cx="19.8" cy="18.2" r="1.1" fill="#1C6B4B"/>'),
+    lotus: svg(
+      '<path d="M12 5.6c2 2 3 3.8 3 5.5 0 1.8-1.4 3.2-3 3.2s-3-1.4-3-3.2c0-1.7 1-3.5 3-5.5Z" fill="#E06C9F"/>' +
+      '<path d="M6.6 9.6c2.6.7 4.2 1.8 4.9 3.3.7 1.5.1 3-1.3 3.7-1.4.7-3.1 0-3.9-1.7-.8-1.5-.7-3.3.3-5.3Z" fill="#F0A0C0"/>' +
+      '<path d="M17.4 9.6c-2.6.7-4.2 1.8-4.9 3.3-.7 1.5-.1 3 1.3 3.7 1.4.7 3.1 0 3.9-1.7.8-1.5.7-3.3-.3-5.3Z" fill="#F0A0C0"/>' +
+      '<path d="M5 17.6c2.3-1 4.6-.9 7 .6 2.4-1.5 4.7-1.6 7-.6" stroke="#C0392B" stroke-width="1.2" stroke-linecap="round"/>'),
+    charkha: svg(
+      '<circle cx="12" cy="10.6" r="7.4" stroke="#8A5A12" stroke-width="1.7"/>' +
+      '<g stroke="#C9A227" stroke-width="1"><path d="M12 3.2v14.8M4.6 10.6h14.8M6.8 5.4l10.4 10.4M17.2 5.4 6.8 15.8"/></g>' +
+      '<circle cx="12" cy="10.6" r="1.7" fill="#8A5A12"/>' +
+      '<path d="M4.4 20.4h15.2" stroke="#8A5A12" stroke-width="1.7" stroke-linecap="round"/>'),
+    book: svg(
+      '<path d="M4 5.4c2.7-1.3 5.2-1.2 8 .5v13.7c-2.8-1.7-5.3-1.8-8-.5Z" fill="#F3EFFB" stroke="#553C8B" stroke-width="1.2"/>' +
+      '<path d="M20 5.4c-2.7-1.3-5.2-1.2-8 .5v13.7c2.8-1.7 5.3-1.8 8-.5Z" fill="#FBF9FE" stroke="#553C8B" stroke-width="1.2"/>' +
+      '<path d="M12 5.9v13.7" stroke="#553C8B" stroke-width="1"/>'),
+    medal: svg(
+      '<path d="M8 2.8h3.2l.9 5.2H9L8 2.8Z" fill="#C0392B"/>' +
+      '<path d="M16 2.8h-3.2l-.9 5.2H15l1-5.2Z" fill="#2E7BD6"/>' +
+      '<circle cx="12" cy="14.2" r="5.6" fill="#F1A504"/><circle cx="12" cy="14.2" r="3.6" fill="#FFDB96"/>' +
+      '<path d="M12 11.8l.9 2 2.1.3-1.5 1.5.4 2.1-1.9-1-1.9 1 .4-2.1-1.5-1.5 2.1-.3Z" fill="#A9750F"/>'),
+    bus: svg(
+      '<rect x="2.8" y="5.2" width="18.4" height="11.2" rx="2.4" fill="#123A34"/>' +
+      '<rect x="5.2" y="7.4" width="5.2" height="4.2" rx="1" fill="#BFE3DA"/>' +
+      '<rect x="13.6" y="7.4" width="5.2" height="4.2" rx="1" fill="#BFE3DA"/>' +
+      '<circle cx="7.4" cy="17.8" r="2" fill="#0B2A26"/><circle cx="16.6" cy="17.8" r="2" fill="#0B2A26"/>'),
+    flask: svg(
+      '<path d="M10 2.8h4v5.4l4.5 8.4c.6 1.1-.2 2.4-1.4 2.4H6.9c-1.2 0-2-1.3-1.4-2.4L10 8.2Z" fill="#E4F2F8" stroke="#1D5A7A" stroke-width="1.2"/>' +
+      '<path d="M8 14.4h8l2.1 4c.3.6-.1 1.2-.8 1.2H6.7c-.7 0-1.1-.6-.8-1.2Z" fill="#4FB3D9"/>'),
+    star: svg('<path d="M12 3 14.7 8.6l6 .9-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6L3.3 9.5l6-.9Z" fill="#F1A504"/>'),
+    sun: svg(
+      '<circle cx="12" cy="12" r="4.7" fill="#F1A504"/>' +
+      '<g stroke="#F1A504" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M18.6 5.4l-1.7 1.7M7.1 16.9l-1.7 1.7"/></g>'),
+    case: svg(
+      '<rect x="2.8" y="7.4" width="18.4" height="12.4" rx="2.4" fill="#8A5A12"/>' +
+      '<path d="M9 7.2V5.4c0-.9.7-1.6 1.6-1.6h2.8c.9 0 1.6.7 1.6 1.6v1.8" stroke="#8A5A12" stroke-width="1.7" fill="none"/>' +
+      '<path d="M2.8 12.6h18.4" stroke="#F1E3C4" stroke-width="1.2"/>' +
+      '<circle cx="8" cy="16.8" r=".9" fill="#F1E3C4"/><circle cx="16" cy="16.8" r=".9" fill="#F1E3C4"/>'),
+    school: svg(
+      '<path d="M3 9.4 12 4l9 5.4v9.4H3Z" fill="#F4F6FA" stroke="#01204F" stroke-width="1.2"/>' +
+      '<rect x="9.6" y="13.2" width="4.8" height="5.6" fill="#01204F"/>' +
+      '<path d="M12 4v3.2" stroke="#A9750F" stroke-width="1.4"/>' +
+      '<rect x="5" y="11.6" width="2.4" height="2.4" fill="#A9B6C8"/><rect x="16.6" y="11.6" width="2.4" height="2.4" fill="#A9B6C8"/>')
+  };
+
+  var PAL = {
+    holi:      ['#FFF1F7', '#FFF8EA', '#C2185B'],
+    diwali:    ['#FFF6E4', '#FFEFE2', '#C2410C'],
+    crescent:  ['#EEF4FF', '#F8FBFF', '#3A5A8C'],
+    tricolor:  ['#F3F8F1', '#FFF6EC', '#A15C00'],
+    christmas: ['#EFF7F2', '#F8FCF9', '#1C6B4B'],
+    rakhi:     ['#FFF1F1', '#FFF8F0', '#C0392B'],
+    flute:     ['#EEF0FF', '#F8F6FF', '#4C3F9E'],
+    modak:     ['#FFF5E6', '#FFFBF2', '#A9750F'],
+    bow:       ['#FFF1EC', '#FFF8F2', '#B03A1E'],
+    lamp:      ['#FFF6E0', '#FFFBEF', '#A9750F'],
+    sunwater:  ['#FFF4E6', '#FFFBF4', '#B45309'],
+    kite:      ['#EFF6FF', '#F8FBFF', '#2563A8'],
+    trishul:   ['#F2F1F8', '#FAFAFD', '#4C4A6B'],
+    fireworks: ['#FFF3E6', '#FFF9F2', '#B45309'],
+    lotus:     ['#FFF1F6', '#FFFAFC', '#B02B5B'],
+    charkha:   ['#F5F1E7', '#FBF9F3', '#7A5A12'],
+    book:      ['#F2EEFA', '#FAF8FE', '#553C8B'],
+    medal:     ['#FFF6E3', '#FFFBEF', '#A9750F'],
+    bus:       ['#EFF6F4', '#F8FBFB', '#123A34'],
+    flask:     ['#EEF6FA', '#F8FCFE', '#1D5A7A'],
+    star:      ['#FFF3E0', '#FFFBF2', '#A9750F'],
+    sun:       ['#FFF7E6', '#FFFCF5', '#B45309'],
+    case:      ['#F7F1E4', '#FCF9F2', '#8A5A12'],
+    school:    ['#F2F4F8', '#FAFBFD', '#01204F']
+  };
+
+  var RULES = [
+    [/\bholi\b|rangwali|dulhandi/i, 'holi'],
+    [/diwali|deepavali|deepawali|laxmi ?puja|govardhan/i, 'diwali'],
+    [/christmas|xmas/i, 'christmas'],
+    [/eid|id-ul|id ul|bakrid|muharram|milad|ramzan|ramadan/i, 'crescent'],
+    [/republic|independence/i, 'tricolor'],
+    [/rakhi|raksha/i, 'rakhi'],
+    [/janmashtami|krishna/i, 'flute'],
+    [/ganesh|ganpati/i, 'modak'],
+    [/dussehra|vijaya|ram ?navami|navratri|durga/i, 'bow'],
+    [/gandhi/i, 'charkha'],
+    [/chhath/i, 'sunwater'],
+    [/guru ?(nanak|purab|parab)|mahavir|mahaveer|jain/i, 'lamp'],
+    [/buddha|saraswati/i, 'lotus'],
+    [/sankranti|lohri|pongal|basant|bihu/i, 'kite'],
+    [/shivratri|shiv ?ratri|mahashiv/i, 'trishul'],
+    [/new ?year/i, 'fireworks'],
+    [/reopen|re-open/i, 'school'],
+    [/summer/i, 'sun'],
+    [/vacation|break|winter/i, 'case'],
+    [/exam|half ?yearly|yearly|\bfa ?[1-4]\b|test|paper/i, 'book'],
+    [/sports|tournament|match|athletic/i, 'medal'],
+    [/trip|tour|excursion|picnic/i, 'bus'],
+    [/science|exhibition|fair/i, 'flask'],
+    [/annual ?day|function|celebration|assembly|foundation/i, 'star']
+  ];
+
+  function artKey(name) {
+    var s = String(name || '');
+    for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(s)) return RULES[i][1];
+    return '';
+  }
+  function artOf(name) {
+    var k = artKey(name);
+    if (!k || !ART[k]) return null;
+    var p = PAL[k] || ['#FFFDF8', '#FFFDF8', '#A9750F'];
+    return { k: k, svg: ART[k], bg1: p[0], bg2: p[1], ac: p[2] };
+  }
+
+  /* ---------- the days ----------
+     Three sources, one sheet: what the school marks itself (db.cal), the older
+     holiday list (db.holidays), and the Central Government gazetted list. */
+  var GOV = [
+    ['2027-04-15', 'Ram Navami', 0], ['2027-04-19', 'Mahavir Jayanti', 0],
+    ['2027-05-17', 'Id-ul-Zuha (Bakrid)', 1], ['2027-05-20', 'Buddha Purnima', 0],
+    ['2027-06-16', 'Muharram', 1], ['2027-08-15', 'Independence Day', 0],
+    ['2027-08-15', 'Id-e-Milad', 1], ['2027-08-25', 'Janmashtami', 0],
+    ['2027-10-02', 'Gandhi Jayanti', 0], ['2027-10-09', 'Dussehra', 0],
+    ['2027-10-29', 'Diwali', 0], ['2027-11-14', 'Guru Nanak Jayanti', 0],
+    ['2027-12-25', 'Christmas Day', 0], ['2028-01-26', 'Republic Day', 0],
+    ['2028-02-23', 'Maha Shivaratri', 0], ['2028-02-27', 'Id-ul-Fitr', 1],
+    ['2028-03-11', 'Holi', 0]
+  ];
+
+  var TYPES = {
+    holiday:  { n: 'Holiday',      c: '#A32B22', bg: '#FBEBE9', bar: '#C0392B' },
+    public:   { n: 'Govt holiday', c: '#A32B22', bg: '#FDF2F0', bar: '#DA8A82' },
+    exam:     { n: 'Exam',         c: '#553C8B', bg: '#F0EBF8', bar: '#7A5FC0' },
+    event:    { n: 'Event',        c: '#A8305C', bg: '#FCE8EF', bar: '#D4658C' },
+    function: { n: 'Function',     c: '#8A5A12', bg: '#FBF2E2', bar: '#D9A02A' }
+  };
+  function typeOf(t) { return TYPES[t] || TYPES.holiday; }
+  function closed(e) { return e.type === 'holiday' || e.type === 'public'; }
+  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function session() {
+    var y = v4yearStart();
+    return { y: y, from: y + '-04-01', to: (y + 1) + '-03-31' };
+  }
+  function inSession(d, s) { return d >= s.from && d <= s.to; }
+  function isSun(d) { var x = parseISO(d); return !!x && x.getDay() === 0; }
+  function fullDate(d) {
+    var x = parseISO(d); if (!x) return '';
+    return DOW[x.getDay()] + ', ' + x.getDate() + ' ' + MON[x.getMonth()] + ' ' + x.getFullYear();
+  }
+  function gapDays(a, b) {
+    var x = parseISO(a), y = parseISO(b);
+    if (!x || !y) return 0;
+    return Math.round((y - x) / 86400000);
+  }
+
+  function allItems() {
+    var s = session(), out = [], seen = {};
+    function key(d, n) { return d + '|' + norm(n); }
+    (db.cal || []).forEach(function (e) {
+      if (!e || !e.date) return;
+      var d = String(e.date);
+      if (!inSession(d, s)) return;
+      seen[key(d, e.name)] = 1;
+      var mirrored = String(e.id || '').indexOf('hkm:') === 0;
+      out.push({
+        id: mirrored ? String(e.id).slice(4) : e.id, date: d, name: e.name || '',
+        type: TYPES[e.type] ? e.type : 'holiday', src: mirrored ? 'hol' : 'cal'
+      });
+    });
+    (db.holidays || []).forEach(function (h) {
+      if (!h || !h.date) return;
+      var d = String(h.date);
+      if (!inSession(d, s)) return;
+      if (seen[key(d, h.title)]) return;
+      seen[key(d, h.title)] = 1;
+      out.push({ id: h.id, date: d, name: h.title || '', type: h.type === 'function' ? 'function' : 'holiday', src: 'hol' });
+    });
+    GOV.forEach(function (g) {
+      if (!inSession(g[0], s)) return;
+      if (seen[key(g[0], g[1])]) return;
+      seen[key(g[0], g[1])] = 1;
+      out.push({ id: 'gov-' + g[0], date: g[0], name: g[1], type: 'public', src: 'gov', tent: !!g[2] });
+    });
+    out.sort(function (a, b) { return a.date.localeCompare(b.date) || a.name.localeCompare(b.name); });
+    return out;
+  }
+  function inMonth(list, m) { return list.filter(function (e) { return e.date.slice(0, 7) === m; }); }
+  function statusOf(e) {
+    if (/reopen/i.test(e.name)) return 'school reopens';
+    if (closed(e)) return isSun(e.date) ? 'closed \u00b7 it is a Sunday' : 'school closed';
+    if (e.type === 'exam') return 'exam day';
+    if (e.type === 'function') return 'school open \u00b7 special day';
+    return 'school open';
+  }
+  function schoolDays(m, list) {
+    var n = daysInMonth(m), off = 0, seen = {};
+    for (var d = 1; d <= n; d++) {
+      var iso = m + '-' + pad(d);
+      if (isSun(iso)) { off++; continue; }
+      var hit = list.some(function (e) { return e.date === iso && closed(e); });
+      if (hit && !seen[iso]) { off++; seen[iso] = 1; }
+    }
+    return n - off;
+  }
+  function closedCount(list) {
+    var seen = {}, n = 0;
+    list.forEach(function (e) {
+      if (!closed(e) || isSun(e.date) || seen[e.date]) return;
+      seen[e.date] = 1; n++;
+    });
+    return n;
+  }
+  function monthLabel(m) { return MON[(+String(m).slice(5, 7) || 1) - 1]; }
+
+  /* ---------- the sheet ---------- */
+  function cellHTML(iso, day, isSunday) {
+    var n = +iso.slice(8, 10);
+    var top = day[0] || null;
+    var art = null, i;
+    for (i = 0; i < day.length; i++) { art = artOf(day[i].name); if (art) break; }
+    var t = top ? typeOf(top.type) : null;
+    var cls = 'c22-d', style = '';
+    if (isSunday) cls += ' sun';
+    if (iso === today()) cls += ' today';
+    if (day.length) {
+      cls += ' has';
+      var b1 = art ? art.bg1 : t.bg, b2 = art ? art.bg2 : t.bg;
+      style = ' style="background:linear-gradient(160deg,' + b1 + ' 0%,' + b2 + ' 100%);border-color:' +
+        (art ? art.bg1 : t.bg) + ';--b:' + t.bar + '"';
+    }
+    var num = ' style="color:' + (art ? art.ac : (t ? t.c : '')) + '"';
+    var label = '';
+    if (day.length) {
+      label = '<span class="c22-lbl">' + esc(top.name) + (day.length > 1 ? ' +' + (day.length - 1) : '') + '</span>';
+    }
+    var tip = day.length ? day.map(function (e) { return e.name; }).join(' \u00b7 ') : 'Add something on ' + fmtLong(iso);
+    return '<button class="' + cls + '"' + style + ' data-act="c22-day" data-id="' + esc(iso) + '" title="' + esc(tip) + '">' +
+      '<span class="c22-n"' + num + '>' + n + '</span>' + label +
+      (art ? '<span class="c22-art">' + art.svg + '</span>' : '') +
+      (day.length ? '<span class="c22-bar"></span>' : '') +
+      '</button>';
+  }
+
+  function pageInner(m, list) {
+    var first = parseISO(m + '-01');
+    var lead = ((first ? first.getDay() : 1) + 6) % 7;
+    var n = daysInMonth(m), cells = [], i, d;
+    var byDay = {};
+    inMonth(list, m).forEach(function (e) {
+      var dd = +e.date.slice(8, 10);
+      (byDay[dd] = byDay[dd] || []).push(e);
+    });
+    var order = { public: 0, holiday: 0, exam: 1, event: 2, function: 3 };
+    for (i = 0; i < lead; i++) cells.push('<div class="c22-d pad"></div>');
+    for (d = 1; d <= n; d++) {
+      var iso = m + '-' + pad(d);
+      var day = (byDay[d] || []).slice().sort(function (a, b) {
+        var oa = order[a.type] === undefined ? 9 : order[a.type];
+        var ob = order[b.type] === undefined ? 9 : order[b.type];
+        return oa - ob;
+      });
+      cells.push(cellHTML(iso, day, isSun(iso)));
+    }
+    var last = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, n).getDay();
+    var tail = (7 - ((lead + n) % 7)) % 7;
+    for (i = 0; i < tail; i++) cells.push('<div class="c22-d pad"></div>');
+    return '<div class="c22-dow">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (x) {
+      return '<div>' + x + '</div>';
+    }).join('') + '</div><div class="c22-grid">' + cells.join('') + '</div>';
+  }
+
+  /* ---------- one row of the month, with its art ---------- */
+  function rowHTML(e) {
+    var t = typeOf(e.type), art = artOf(e.name);
+    var dd = parseISO(e.date) || new Date();
+    var acts = '';
+    if (e.src === 'cal' || e.src === 'hol') {
+      acts = '<div class="c22-ra">' +
+        '<button class="btn btn-sm btn-ghost" data-act="c22-edit" data-src="' + e.src + '" data-id="' + esc(e.id) + '">' + I.edit + ' Edit</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="c22-del" data-src="' + e.src + '" data-id="' + esc(e.id) + '">' + I.trash + ' Delete</button></div>';
+    }
+    return '<div class="c22-row">' +
+      '<div class="c22-tile" style="background:linear-gradient(160deg,' + (art ? art.bg1 : t.bg) + ',' + (art ? art.bg2 : t.bg) + ')">' +
+        (art ? art.svg : '') + '</div>' +
+      '<div class="c22-rm"><div class="c22-rt">' + esc(e.name) +
+        '<span class="c22-tag" style="background:' + t.bg + ';color:' + t.c + '">' + esc(t.n) + '</span></div>' +
+        '<div class="c22-rs">' + esc(DOW[dd.getDay()].slice(0, 3) + ' ' + dd.getDate() + ' ' + MONS[dd.getMonth()]) +
+          ' \u00b7 ' + esc(statusOf(e)) + (e.tent ? ' \u00b7 date to be confirmed' : '') + '</div>' +
+        acts + '</div></div>';
+  }
+
+  function monthListHTML(m, list) {
+    var rows = inMonth(list, m);
+    if (!rows.length) {
+      return '<div class="c22-rows"><div class="c22-empty">Nothing marked in ' + esc(monthLabel(m)) + ' yet.' +
+        '<br>Tap any date on the sheet to add it.</div></div>';
+    }
+    return '<div class="c22-rows">' + rows.map(rowHTML).join('') + '</div>';
+  }
+
+  function statsHTML(m, list) {
+    var events = list.filter(function (e) { return !closed(e); }).length;
+    return '<div class="c22-stat"><b>' + closedCount(list) + '</b><span>Holidays<br>this session</span></div>' +
+      '<div class="c22-stat"><b>' + schoolDays(m, list) + '</b><span>School days<br>in ' + esc(monthLabel(m)) + '</span></div>' +
+      '<div class="c22-stat"><b>' + events + '</b><span>Exams, sports<br>and functions</span></div>';
+  }
+
+  function comingUpHTML(list) {
+    var t = today(), out = [], seen = {};
+    for (var i = 0; i < list.length && out.length < 3; i++) {
+      var e = list[i];
+      if (e.date < t || seen[e.date]) continue;
+      seen[e.date] = 1; out.push(e);
+    }
+    if (!out.length) return '';
+    return '<section class="c22-sec"><div class="c22-h"><span class="t">Coming up</span>' +
+      '<span class="s">next on the calendar</span></div><div class="c22-next">' +
+      out.map(function (e) {
+        var art = artOf(e.name), t2 = typeOf(e.type);
+        var gap = gapDays(t, e.date);
+        return '<div class="c22-nx">' +
+          '<div class="tile" style="background:linear-gradient(160deg,' + (art ? art.bg1 : t2.bg) + ',' + (art ? art.bg2 : t2.bg) + ')">' +
+            (art ? art.svg : '') + '</div>' +
+          '<div class="tx"><b>' + esc(e.name) + '</b><span>' + esc(fmtLong(e.date)) +
+            (gap > 0 ? ' \u00b7 ' + gap + ' days' : ' \u00b7 today') + '</span></div></div>';
+      }).join('') + '</div></section>';
+  }
+
+  function legendHTML() {
+    return '<div class="c22-legend">' +
+      ['holiday', 'public', 'exam', 'event', 'function'].map(function (k) {
+        return '<span><i style="background:' + typeOf(k).bar + '"></i>' + esc(typeOf(k).n) + '</span>';
+      }).join('') +
+      '<span><i style="background:#E3D9C4"></i>Sunday</span></div>';
+  }
+
+  /* ---------- the page ---------- */
+  function chipsHTML(m, months, list) {
+    return months.map(function (mm) {
+      var rows = inMonth(list, mm);
+      var dot = rows.some(closed) || rows.some(function (e) { return !!artOf(e.name); });
+      return '<button class="c22-chip' + (mm === m ? ' on' : '') + '" data-act="c22-jump" data-id="' + esc(mm) + '">' +
+        esc(monthLabel(mm)) + (dot ? '<i class="dot"></i>' : '') + '</button>';
+    }).join('');
+  }
+
+  function v22Calendar() {
+    var months = v4months(), cur = monthKey(new Date());
+    if (!ui.cal) ui.cal = { m: '' };
+    if (!ui.cal.m || months.indexOf(ui.cal.m) < 0) ui.cal.m = months.indexOf(cur) >= 0 ? cur : months[0];
+    var m = ui.cal.m, list = allItems(), idx = months.indexOf(m);
+    var sub = 'Session ' + v4yearStart() + '\u2013' + String(v4yearStart() + 1).slice(2);
+    return header({ title: 'Calendar', sub: sub, action: { act: 'add-calday', label: 'Add a day' } }) +
+      '<div class="body"><div class="c22">' +
+        '<section class="c22-card">' +
+          '<div class="c22-top">' +
+            '<div class="c22-mi"><div class="c22-mon" data-c22="mon">' + esc(monthLabel(m)) + '</div>' +
+              '<div class="c22-yr" data-c22="yr">' + esc(m.slice(0, 4)) + ' \u00b7 ' + esc(sub) + '</div></div>' +
+            '<button class="c22-snd' + (muted ? ' off' : '') + '" data-act="c22-sound" aria-label="Sound when the page turns">' + sndIcon() + '</button>' +
+            '<button class="c22-nav" data-act="c22-prev" aria-label="The month before"' + (idx <= 0 ? ' disabled' : '') + '>' + I.left + '</button>' +
+            '<button class="c22-nav" data-act="c22-next" aria-label="The month after"' + (idx >= months.length - 1 ? ' disabled' : '') + '>' + I.right + '</button>' +
+          '</div>' +
+          '<div class="c22-strip" data-c22="strip">' + chipsHTML(m, months, list) + '</div>' +
+          '<div class="c22-desk"><div class="c22-pw" data-c22="pw"><div class="c22-page"><div class="c22-pg-in">' + pageInner(m, list) + '</div></div></div></div>' +
+          legendHTML() +
+        '</section>' +
+        '<div class="c22-stats" data-c22="stats">' + statsHTML(m, list) + '</div>' +
+        '<section class="c22-sec"><div class="c22-h"><span class="t" data-c22="intitle">In ' + esc(monthLabel(m)) + '</span>' +
+          '<span class="s" data-c22="cnt">' + inMonth(list, m).length + ' marked</span></div>' +
+          '<div data-c22="list">' + monthListHTML(m, list) + '</div></section>' +
+        comingUpHTML(list) +
+        '<p class="c22-foot">Government holidays follow the Central Government gazetted list. A holiday that falls on a Sunday ' +
+          'is shown but is not an extra day off. A day you add here goes on the notice board by itself, so every family ' +
+          'sees that the school is closed.</p>' +
+      '</div></div>';
+  }
+  VIEWS.calendar = v22Calendar;
+
+  /* ---------- the sound of paper ---------- */
+  var SND_KEY = 'hkHind.cal.sound.v1';
+  var muted = (function () { try { return localStorage.getItem(SND_KEY) === '0'; } catch (e) { return false; } })();
+  var actx = null;
+  function audio() {
+    if (actx) { if (actx.state === 'suspended') { try { actx.resume(); } catch (e) { } } return actx; }
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      actx = new C();
+    } catch (e) { return null; }
+    return actx;
+  }
+  function sndIcon() {
+    return muted
+      ? svg('<path d="M4 9.4h3.4L12 5.6v12.8L7.4 14.6H4Z" fill="currentColor"/>' +
+            '<path d="M16 9.4l4 5M20 9.4l-4 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>')
+      : svg('<path d="M4 9.4h3.4L12 5.6v12.8L7.4 14.6H4Z" fill="currentColor"/>' +
+            '<path d="M15.2 8.6a5 5 0 0 1 0 6.8M17.8 6.2a8.4 8.4 0 0 1 0 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>');
+  }
+  /* a sheet of paper: a breath of air, then the paper landing */
+  function playTurn(dir) {
+    if (muted) return;
+    var c = audio(); if (!c) return;
+    var t0 = c.currentTime + 0.01, dur = 0.52;
+    try {
+      var n = Math.floor(c.sampleRate * dur);
+      var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0), i;
+      for (i = 0; i < n; i++) {
+        var p = i / n;
+        var env = (p < 0.06 ? p / 0.06 : 1) * Math.pow(1 - p, 1.4);
+        d[i] = (Math.random() * 2 - 1) * env;
+      }
+      var src = c.createBufferSource(); src.buffer = buf;
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q = 0.9;
+      bp.frequency.setValueAtTime(dir > 0 ? 620 : 1900, t0);
+      bp.frequency.exponentialRampToValueAtTime(dir > 0 ? 2400 : 560, t0 + dur);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.17, t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t0); src.stop(t0 + dur);
+    } catch (e) { }
+    try {
+      var o = c.createOscillator(), og = c.createGain();
+      var ts = t0 + dur * 0.8;
+      o.type = 'sine';
+      o.frequency.setValueAtTime(150, ts);
+      o.frequency.exponentialRampToValueAtTime(62, ts + 0.16);
+      og.gain.setValueAtTime(0.0001, ts);
+      og.gain.exponentialRampToValueAtTime(0.075, ts + 0.03);
+      og.gain.exponentialRampToValueAtTime(0.0001, ts + 0.2);
+      o.connect(og); og.connect(c.destination);
+      o.start(ts); o.stop(ts + 0.22);
+    } catch (e) { }
+  }
+  function toggleSound() {
+    muted = !muted;
+    try { localStorage.setItem(SND_KEY, muted ? '0' : '1'); } catch (e) { }
+    var b = document.querySelector('[data-act="c22-sound"]');
+    if (b) { b.classList.toggle('off', muted); b.innerHTML = sndIcon(); }
+    if (!muted) { var c = audio(); if (c) { try { c.resume(); } catch (e) { } } playTurn(1); }
+  }
+
+  /* ---------- turning the month ---------- */
+  function setMonth(next, dir) {
+    var months = v4months();
+    if (months.indexOf(next) < 0) return;
+    ui.cal.m = next;
+    var list = allItems(), idx = months.indexOf(next);
+    var pw = document.querySelector('[data-c22="pw"]');
+    var old = pw ? pw.querySelector('.c22-page') : null;
+    if (!pw || !old) { refresh(); return; }
+    var root = pw.closest('.c22') || document;
+
+    var page = document.createElement('div');
+    page.className = 'c22-page' + (dir < 0 ? ' flip-back' : '');
+    page.innerHTML = '<div class="c22-pg-in">' + pageInner(next, list) + '</div>';
+    if (pw.querySelectorAll('.c22-page').length > 1) {
+      pw.innerHTML = ''; pw.appendChild(page); dir = 0;
+    }
+
+    if (!dir) {
+      pw.innerHTML = ''; pw.appendChild(page);
+    } else {
+      pw.appendChild(page);
+      if (dir > 0) old.classList.add('flip-fwd');
+      pw.classList.add('turning');
+      playTurn(dir);
+      setTimeout(function () {
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        page.classList.remove('flip-back');
+        pw.classList.remove('turning');
+      }, 800);
+    }
+
+    var mon = root.querySelector('[data-c22="mon"]'); if (mon) mon.textContent = monthLabel(next);
+    var yr = root.querySelector('[data-c22="yr"]');
+    if (yr) yr.textContent = next.slice(0, 4) + ' \u00b7 Session ' + v4yearStart() + '\u2013' + String(v4yearStart() + 1).slice(2);
+    var strip = root.querySelector('[data-c22="strip"]'); if (strip) strip.innerHTML = chipsHTML(next, months, list);
+    var stats = root.querySelector('[data-c22="stats"]'); if (stats) stats.innerHTML = statsHTML(next, list);
+    var listEl = root.querySelector('[data-c22="list"]'); if (listEl) listEl.innerHTML = monthListHTML(next, list);
+    var cnt = root.querySelector('[data-c22="cnt"]'); if (cnt) cnt.textContent = inMonth(list, next).length + ' marked';
+    var it = root.querySelector('[data-c22="intitle"]'); if (it) it.textContent = 'In ' + monthLabel(next);
+    var prevB = root.querySelector('[data-act="c22-prev"]'); if (prevB) prevB.disabled = idx <= 0;
+    var nextB = root.querySelector('[data-act="c22-next"]'); if (nextB) nextB.disabled = idx >= months.length - 1;
+    var onChip = root.querySelector('.c22-chip.on');
+    if (onChip && onChip.scrollIntoView) { try { onChip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) { } }
+  }
+  function step(dir) {
+    var months = v4months(), i = months.indexOf(ui.cal.m) + dir;
+    if (i < 0 || i >= months.length) return;
+    setMonth(months[i], dir);
+  }
+  function jumpTo(m) {
+    var months = v4months(), a = months.indexOf(ui.cal.m), b = months.indexOf(m);
+    if (b < 0 || b === a) return;
+    setMonth(m, b > a ? 1 : -1);
+  }
+
+  /* ---------- one day, opened ---------- */
+  function openDay(iso) {
+    var list = allItems(), day = list.filter(function (e) { return e.date === iso; });
+    var head = '<div class="sheet-h"><div><div class="c22-sh-d">' + esc(fmtLong(iso)) + '</div>' +
+      '<div class="c22-sh-t">' + esc(day.length ? day[0].name : 'Nothing marked') + '</div></div>' +
+      '<button class="hdr-btn" data-act="close" aria-label="Close" style="margin-left:auto">' + I.x + '</button></div>';
+    var body = '';
+    if (day.length) {
+      body = '<div class="c22-sh-list">' + day.map(function (e) {
+        var t = typeOf(e.type), art = artOf(e.name);
+        var acts = (e.src === 'cal' || e.src === 'hol')
+          ? '<div class="c22-ra">' +
+            '<button class="btn btn-sm btn-ghost" data-act="c22-edit" data-src="' + e.src + '" data-id="' + esc(e.id) + '">' + I.edit + ' Edit</button>' +
+            '<button class="btn btn-sm btn-danger" data-act="c22-del" data-src="' + e.src + '" data-id="' + esc(e.id) + '">' + I.trash + ' Delete</button></div>'
+          : '';
+        return '<div class="c22-sh-i"><div class="tile" style="background:linear-gradient(160deg,' +
+          (art ? art.bg1 : t.bg) + ',' + (art ? art.bg2 : t.bg) + ')">' + (art ? art.svg : '') + '</div>' +
+          '<div style="flex:1 1 auto;min-width:0"><div class="c22-rt">' + esc(e.name) +
+          '<span class="c22-tag" style="background:' + t.bg + ';color:' + t.c + '">' + esc(t.n) + '</span></div>' +
+          '<div class="c22-rs">' + esc(statusOf(e)) + (e.tent ? ' \u00b7 date to be confirmed' : '') + '</div>' + acts + '</div></div>';
+      }).join('') + '</div>';
+    } else {
+      body = '<p class="c22-foot" style="margin-top:12px">' +
+        (isSun(iso) ? 'A Sunday, so the school is closed.' : 'A school day with nothing marked on it.') + '</p>';
+    }
+    openSheet(head + body +
+      '<button class="c22-sh-add" data-act="c22-add" data-id="' + esc(iso) + '">+ Add something on this day</button>');
+  }
+
+  function delDay(src, id) {
+    askDelete('Remove this day?', 'It comes off the calendar, and its notice comes off the board.', function () {
+      if (src === 'cal') db.cal = (db.cal || []).filter(function (x) { return x.id !== id; });
+      else db.holidays = (db.holidays || []).filter(function (x) { return x.id !== id; });
+      db.notices = (db.notices || []).filter(function (x) { return x.calId !== id; });
+      save(); refresh(); toast('Day removed');
+    });
+  }
+
+  /* ---------- what a tap does ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), src = el.getAttribute('data-src');
+    if (act === 'c22-prev') { ev.preventDefault(); ev.stopPropagation(); step(-1); return; }
+    if (act === 'c22-next') { ev.preventDefault(); ev.stopPropagation(); step(1); return; }
+    if (act === 'c22-jump') { ev.preventDefault(); ev.stopPropagation(); jumpTo(id); return; }
+    if (act === 'c22-day') { ev.preventDefault(); ev.stopPropagation(); openDay(id); return; }
+    if (act === 'c22-sound') { ev.preventDefault(); ev.stopPropagation(); toggleSound(); return; }
+    if (act === 'c22-add') { ev.preventDefault(); ev.stopPropagation(); closeSheet(); openForm('calday', null, { date: id }); return; }
+    if (act === 'c22-edit') { ev.preventDefault(); ev.stopPropagation(); closeSheet(); openForm(src === 'cal' ? 'calday' : 'holiday', id); return; }
+    if (act === 'c22-del') { ev.preventDefault(); ev.stopPropagation(); closeSheet(); delDay(src, id); return; }
+  }, true);
+
+  /* a finger across the sheet turns it too */
+  var tx = 0, ty = 0, tracking = false;
+  document.addEventListener('touchstart', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-c22="pw"]') : null;
+    tracking = !!t;
+    if (!tracking || !e.touches || !e.touches[0]) return;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { capture: true, passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    var dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
+  }, { capture: true, passive: true });
+
+  /* ---------- no automatic sign-in ----------
+     The page opens on the login every time. The ID is left in the box so it is
+     quick to type, the password is not, and nothing starts a session by itself. */
+  try {
+    if (!db.auth || typeof db.auth !== 'object') db.auth = {};
+    db.auth.remember = null;
+    db.auth.rememberOn = false;
+    if (db.auth.lastAdmin) db.auth.lastAdmin.pw = '';
+    if (db.auth.lastUser) db.auth.lastUser.pw = '';
+  } catch (e) { }
+
+  var _startSession22 = startSession;
+  startSession = function (role, id) {
+    _startSession22(role, id, false);
+    try { db.auth.remember = null; } catch (e) { }
+  };
+  var _renderAuth22 = renderAuth;
+  renderAuth = function () {
+    _renderAuth22();
+    try {
+      var c = $('#authCard'); if (!c) return;
+      var rm = c.querySelector('.v3rm');
+      if (rm && rm.parentNode) rm.parentNode.removeChild(rm);
+      var nt = c.querySelector('.v5note');
+      if (nt && nt.parentNode) nt.parentNode.removeChild(nt);
+      var notes = c.querySelectorAll('.auth-note');
+      for (var i = 0; i < notes.length; i++) {
+        if (/remembers who signed in/i.test(notes[i].textContent)) {
+          notes[i].textContent = 'Nothing is kept from the last sign-in. Everyone signs in here.';
+        }
+      }
+    } catch (e) { }
+  };
+
+  /* the month strip opens on the month that is showing */
+  var _refresh22 = refresh;
+  refresh = function (keep) {
+    _refresh22(keep);
+    try {
+      var c = document.querySelector('.c22-chip.on');
+      if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'center' });
+    } catch (e) { }
+  };
+
+  /* ---------- first paint ---------- */
+  try { if (window.HK_BOOT === 'calendar' && typeof refresh === 'function') refresh(false); } catch (e) { }
+})();
+</script>
+<!-- /hk calendar v22 -->
+
 </body>
 </html>
